@@ -1,0 +1,15 @@
+# Секреты и локальные настройки
+.env
+.env.*
+!.env.example
+
+# Временные файлы
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Зависимости и редакторы
+node_modules/
+.vscode/
