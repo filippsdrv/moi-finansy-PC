@@ -3736,7 +3736,9 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  /* тихое переподключение Drive */
  let lastTry=0;
  function reconnect(){if(window.driveAccessToken||!localStorage.getItem(GR)||!gId())return;if(Date.now()-lastTry<60000)return;lastTry=Date.now();gToken(false).then(ok=>{if(ok&&typeof uploadDriveBackup==='function')uploadDriveBackup(false)})}
- 
+
+window.restoreDrive = restoreDrive;
+
 })();
 ;
 (function(){
@@ -4372,6 +4374,7 @@ function goalSignals(){const c=C(),out=[],t=today();
 (function() {
     // ВШИТЫЙ CLIENT ID (замените на свой, если нужно)
     const GOOGLE_CLIENT_ID = '467543103633-7bta1l8o740dapfn56tfkgvodc6c8iqi.apps.googleusercontent.com';
+	const DRIVE_CLIENT_KEY = 'moi-finansy-drive-client-id';
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
     const BACKUP_FILE_NAME = 'moi-finansy-backup.json';
     const BACKUP_FOLDER_NAME = 'MoiFinansyBackups';
@@ -4830,15 +4833,20 @@ function goalSignals(){const c=C(),out=[],t=today();
     function initRestoreModule() {
         if (window.__restoreModuleInit) return; window.__restoreModuleInit = true;
         const btnRestDrive = document.getElementById('restDrive');
+        const btnRestDriveBackup = document.getElementById('restDriveBackup');
         const btnClose = document.getElementById('driveRestoreClose');
         const btnCancel = document.getElementById('driveRestoreCancel');
 
+        const restoreFromDrive = () => {
+            if (typeof restoreDrive === 'function') return restoreDrive();
+            return openRestoreModal();
+        };
+
         if (btnRestDrive) {
-            btnRestDrive.addEventListener('click', () => {
-                // use the simple sheet-based restore (works without extra modal markup)
-                if (typeof restoreDrive === 'function') return restoreDrive();
-                return openRestoreModal();
-            });
+            btnRestDrive.addEventListener('click', restoreFromDrive);
+        }
+        if (btnRestDriveBackup) {
+            btnRestDriveBackup.addEventListener('click', restoreFromDrive);
         }
         if (btnClose) {
             btnClose.addEventListener('click', closeModal);
