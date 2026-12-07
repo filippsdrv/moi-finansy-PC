@@ -1,4 +1,14 @@
 ﻿(function(){
+function fixTabBarPosition() {
+  const tabs = document.querySelector('.tabs');
+  if (!tabs) return;
+  tabs.style.transform = 'translateZ(0)';
+  requestAnimationFrame(() => { tabs.style.transform = ''; });
+}
+document.addEventListener('DOMContentLoaded', fixTabBarPosition);
+window.addEventListener('load', fixTabBarPosition);
+window.addEventListener('orientationchange', () => setTimeout(fixTabBarPosition, 100));
+window.addEventListener('pageshow', fixTabBarPosition);
 var K='moi-finansy-theme-v1',G='moi-finansy-geo-v1',m='auto',geo=null;
 m='dark';try{localStorage.removeItem(K)}catch(e){}
 try{geo=JSON.parse(localStorage.getItem(G)||'null')}catch(e){}
