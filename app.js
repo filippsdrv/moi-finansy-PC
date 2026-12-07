@@ -4911,3 +4911,9 @@ function goalSignals(){const c=C(),out=[],t=today();
     }, 250);
   });
 })();
+// iOS visualViewport stability для нижней навигации
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => {
+    document.documentElement.style.setProperty('--vh', window.visualViewport.height * 0.01 + 'px');
+  });
+}
