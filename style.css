@@ -3433,3 +3433,6 @@ html[data-theme="light"] .backup-block .csv-range-row input{border-color:#D3DCF0
   border-radius: inherit;
   pointer-events: none;
 }
+
+.tabs { opacity: 0; transition: opacity 0.15s ease; }
+.tabs.tabs-ready { opacity: 1; }

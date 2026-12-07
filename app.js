@@ -2,13 +2,23 @@
 function fixTabBarPosition() {
   const tabs = document.querySelector('.tabs');
   if (!tabs) return;
-  tabs.style.transform = 'translateZ(0)';
-  requestAnimationFrame(() => { tabs.style.transform = ''; });
+  // Ждём два кадра + небольшую задержку, чтобы iOS пересчитала safe-area
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        tabs.classList.add('tabs-ready');
+      }, 50);
+    });
+  });
 }
 document.addEventListener('DOMContentLoaded', fixTabBarPosition);
 window.addEventListener('load', fixTabBarPosition);
-window.addEventListener('orientationchange', () => setTimeout(fixTabBarPosition, 100));
 window.addEventListener('pageshow', fixTabBarPosition);
+window.addEventListener('orientationchange', () => {
+  const tabs = document.querySelector('.tabs');
+  if (tabs) tabs.classList.remove('tabs-ready');
+  setTimeout(fixTabBarPosition, 100);
+});
 var K='moi-finansy-theme-v1',G='moi-finansy-geo-v1',m='auto',geo=null;
 m='dark';try{localStorage.removeItem(K)}catch(e){}
 try{geo=JSON.parse(localStorage.getItem(G)||'null')}catch(e){}
