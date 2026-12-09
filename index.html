@@ -447,7 +447,7 @@ button.primary{background:linear-gradient(100deg,#2fb6ff,#70cdff);color:#07152b;
  <div class="hm-card"><div class="hm-wm" id="hmWm" aria-hidden="true">МЕСЯЦ</div>
   <button type="button" class="coach-orb new" id="coachOrb" aria-label="Наставник: что сделать сейчас"><i></i><i class="r2"></i><span>✦</span><em id="coachBadge" hidden></em></button>
   <div class="hm-kick"><span>ТЕКУЩИЙ МЕСЯЦ<em id="hmMonth"></em></span></div>
-  <div class="hm-bufwrap"><small>БУФЕР · МОЖНО ТРАТИТЬ</small><b id="dashBuffer">0 ₽</b></div>
+  <div class="hm-bufrow"><div class="hm-bufwrap"><small>БУФЕР · МОЖНО ТРАТИТЬ</small><b id="dashBuffer">0 ₽</b></div><button type="button" class="hm-apart" data-go="accounts" aria-label="Отдельно: всё кроме буфера"><span>Отдельно</span><b id="dashApart">0 ₽</b><small>всё кроме буфера</small></button></div>
   <div class="hm-stats"><div><b id="dashTotalBalance">0 ₽</b><span>Общий баланс</span></div><div><b id="hmAvgExp">0 ₽</b><span>Расход в день · 30 дн</span></div><div><b id="hmAvgInc">0 ₽</b><span>Заработок в день · 30 дн</span></div></div>
  </div>
  <div class="hm-pair">
@@ -1742,6 +1742,7 @@ const customTotal=(state.customAccounts||[]).reduce((sum,acc)=>sum+(state.accoun
 const reserveDebtDeduction=['wantsSmall','people'].reduce((sum,key)=>sum+((state.accountVisibility?.[key]===false)?0:Math.max(0,Number(state.reserveDebtByAccount?.[key])||0)),0);
 const total=builtInTotal+customTotal-reserveDebtDeduction;
 $('dashTotalBalance').textContent=fmt(total);
+$('dashApart').textContent=fmt(total-(Number(b.buffer)||0));
 $('dashRent').textContent=fmt(b.rent||0);
 $('dashReserveDebt').textContent=fmt(b.reserveDebt||0);
 $('dashCushion').textContent=fmt(b.cushion||0);
@@ -3615,6 +3616,13 @@ html[data-theme="light"] .csv-range-row input{color-scheme:light}
 .hm-bufwrap{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}
 .hm-bufwrap small{order:2;font-size:10px;font-weight:700;letter-spacing:2.2px;color:#FC734D}
 .hm-bufwrap b{order:1;display:block;width:fit-content;max-width:100%;white-space:nowrap;font-size:clamp(44px,15vw,66px);font-weight:800;letter-spacing:-1.5px;line-height:1.02;background:linear-gradient(180deg,#fff 8%,#ffd2c4 45%,#FC734D 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 14px rgba(252,115,77,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.7))}
+.hm-bufrow{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-width:0}
+.hm-bufrow .hm-bufwrap{flex:1 1 auto}
+.hm-apart{flex:none;max-width:42%;display:flex;flex-direction:column;gap:2px;margin:0 0 4px;padding:8px 11px;text-align:left;font:inherit;cursor:pointer;border:1px solid rgba(2,151,222,.32);border-radius:14px;background:linear-gradient(160deg,rgba(2,151,222,.14),rgba(255,255,255,.02))}
+.hm-apart span{font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#37b6f5}
+.hm-apart b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(15px,4.6vw,19px);font-weight:750;letter-spacing:-.3px;color:#fff}
+.hm-apart small{font-size:8px;letter-spacing:.4px;color:#7f93b3}
+.hm-apart:active{transform:scale(.97)}
 .hm-stats{position:relative;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
 .hm-stats>div{min-width:0;padding:9px 10px 8px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015))}
 .hm-stats b{display:block;font-size:clamp(13px,4vw,16px);font-weight:750;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6073,6 +6081,10 @@ html[data-theme="light"] .hm-card{border:1px solid rgba(9,49,141,0.342);backgrou
 html[data-theme="light"] .hm-wm{background:linear-gradient(180deg,rgba(9,49,141,0.07),rgba(9,49,141,0.007) 85%);-webkit-background-clip:text !important;background-clip:text !important}
 html[data-theme="light"] .hm-kick span{color:#09318D}
 html[data-theme="light"] .hm-kick em{color:rgba(9,49,141,0.45)}
+html[data-theme="light"] .hm-apart{border-color:#D3DCF0;background:#F3F6FC}
+html[data-theme="light"] .hm-apart span{color:#5B6D9E}
+html[data-theme="light"] .hm-apart b{color:#09318D}
+html[data-theme="light"] .hm-apart small{color:#5B6D9E}
 html[data-theme="light"] .hm-bufwrap small{color:#D6589E}
 html[data-theme="light"] .hm-bufwrap b{background:linear-gradient(180deg,#09318D 30%,#F59ACC 115%);filter:drop-shadow(0 4px 14px rgba(245,154,204,0.45)) drop-shadow(0 2px 2px rgba(9,49,141,0.078));-webkit-background-clip:text !important;background-clip:text !important}
 html[data-theme="light"] .hm-stats>div{border:1px solid rgba(9,49,141,0.09);background:linear-gradient(160deg,rgba(9,49,141,0.022),rgba(9,49,141,0.005))}
