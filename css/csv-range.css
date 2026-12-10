@@ -1,0 +1,8 @@
+.csv-range{margin-top:14px;padding:14px;border:1px solid #2c3e5b;border-radius:16px;background:#ffffff08}
+.csv-range-title{font-weight:600;margin-bottom:10px}
+.csv-range-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.csv-range-row label{min-width:0}.csv-range-row input{box-sizing:border-box;max-width:100%;-webkit-appearance:none;appearance:none;min-height:44px;font-size:15px!important}
+.csv-range-row label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#8ea0bd}
+.csv-range-row input{min-width:0;width:100%;padding:11px 10px;border:1px solid #2c3e5b;border-radius:12px;background:#0f1a2e;color:#fff;font:inherit;color-scheme:dark}
+html[data-theme="light"] .csv-range-row input{color-scheme:light}
+.csv-range-hint{margin:8px 0 2px;font-size:12px;color:#8ea0bd}
+.csv-range .actions{margin-top:10px}

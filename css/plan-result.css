@@ -1,0 +1,14 @@
+.plan-result-card #reconcile{margin-bottom:16px!important}
+.plan-result-card #reconcile{margin-bottom:10px!important}.plan-result-card .actions{gap:8px!important;margin-bottom:4px!important}
+.plan-success-modal{position:fixed;inset:0;z-index:12000;background:#020713d9;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px}
+.plan-success-modal[hidden]{display:none}
+.plan-success-sheet{width:min(100%,440px);max-height:min(84dvh,720px);overflow:auto;border:1px solid #344968;border-radius:22px;background:linear-gradient(145deg,#172943,#0c1627);padding:24px 22px 20px;box-shadow:0 24px 80px #0009;text-align:center}
+.plan-success-icon{width:56px;height:56px;margin:0 auto 14px;border:1.5px solid #43bdff;border-radius:50%;display:grid;place-items:center;color:#73ceff;font-size:30px;line-height:1;box-shadow:inset 0 0 20px #2db5ff22}
+.plan-success-sheet h2{margin:0 0 8px;font-size:21px}
+.plan-success-copy{margin:0;color:#c4cede;line-height:1.5}
+.plan-success-total{margin:16px 0 10px;padding:11px 12px;border:1px solid #344968;border-radius:13px;background:#ffffff08;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left}
+.plan-success-total span{color:#aebbd0;font-size:13px}.plan-success-total strong{font-size:18px;white-space:nowrap}
+.plan-success-list{margin:0 0 18px;padding:0;list-style:none;text-align:left;border-top:1px solid #ffffff16}
+.plan-success-list li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #ffffff16;font-size:13px}
+.plan-success-list li span{color:#d5deec}.plan-success-list li strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan-success-close{width:100%;min-height:46px}.plan-tags-field{margin-top:0}.plan-tags-row{display:flex;align-items:center;gap:7px;min-width:0}.plan-tag-choices{display:flex;align-items:center;gap:5px;min-width:0;flex:1;overflow-x:auto;white-space:nowrap}.plan-tag-choice{flex:0 0 auto;border:1px solid #34435d;border-radius:16px;padding:5px 9px;background:#111d2e;color:#cbd8ec;font-size:11px;cursor:pointer}.plan-tag-choice.selected{border-color:#43bdff;background:#1e3a61;color:#f1f7ff}.plan-tag-empty{font-size:10px;color:#8fa0b8}.plan-tag-create{display:flex;gap:5px;align-items:center;flex:0 0 42%}.plan-tag-create input{min-width:0;width:100%;height:32px;min-height:32px!important;padding:5px 8px!important;font-size:11px!important}.plan-tag-create button{flex:0 0 34px;width:34px!important;min-height:32px!important;height:32px;padding:4px!important;font-size:18px;line-height:1}

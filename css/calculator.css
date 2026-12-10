@@ -1,0 +1,23 @@
+.exp-calc{position:absolute;right:0;top:2px;z-index:3;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.07);color:#cfe3fb;cursor:pointer}
+.exp-calc svg{width:22px;height:22px}.exp-calc:active{transform:scale(.93)}
+#calcSheet{position:fixed;inset:0;z-index:3500;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,14,.8)}#calcSheet[hidden]{display:none}
+#calcSheet .sh{width:100%;max-width:480px;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border:1px solid rgba(2,151,222,.38);border-radius:26px 26px 0 0;background:radial-gradient(120% 60% at 0 0,rgba(2,151,222,.22),transparent 55%),linear-gradient(160deg,#0f1f45,#050a16)}
+#calcSheet .scr{padding:6px 8px 12px;text-align:right;min-height:74px}
+#calcSheet .ex{font-size:20px;color:#9fb4d1;min-height:26px;word-break:break-all;font-variant-numeric:tabular-nums}
+#calcSheet .rs{font-size:40px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
+#calcSheet .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#calcSheet .pad button{min-height:54px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#calcSheet .pad button:active{background:rgba(255,255,255,.16)}
+#calcSheet .pad .op{background:rgba(2,151,222,.2);border-color:rgba(2,151,222,.45);color:#7fd0fb}
+#calcSheet .pad .fn{color:#ffb59c}
+#calcSheet .pad .ok{grid-column:span 2;background:linear-gradient(135deg,#FC734D,#ff9b6e);border:0;font-size:17px;box-shadow:0 8px 22px rgba(252,115,77,.4)}
+#calcSheet .pad .z{grid-column:span 1}
+.exp-splitbtn{display:block;margin:4px auto 2px;border:0;background:none;color:#7fd0fb;font:inherit;font-size:13px;font-weight:700;padding:8px;cursor:pointer}
+#expSplit{margin:2px 0 6px}
+#expSplit .rw{display:grid;grid-template-columns:1fr 104px 28px;gap:6px;align-items:center;margin-bottom:8px}
+#expSplit select,#expSplit input{min-width:0;width:100%;box-sizing:border-box;min-height:44px;padding:0 10px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:15px}
+#expSplit .rw select.sub{grid-column:1/2;margin-top:-2px;min-height:38px;font-size:13px;color:#b4c4dd}
+#expSplit .rw .rm{border:0;background:none;color:#8aa0bf;font-size:20px;cursor:pointer}
+#expSplit .ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9fb4d1}
+#expSplit .ft button{border:0;background:none;color:#7fd0fb;font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:6px 0}
+#expSplit .left{font-weight:700;color:#37b6f5}#expSplit .left.bad{color:#FC734D}

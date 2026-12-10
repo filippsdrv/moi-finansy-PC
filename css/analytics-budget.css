@@ -1,0 +1,29 @@
+.an3-btn{display:block;width:100%;min-height:46px;margin-top:10px;border:1px solid rgba(55,182,245,.7);border-radius:16px;background:linear-gradient(135deg,#0273ad,#0297DE 55%,#37b6f5);color:#fff;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.an3-btn.ghost{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#c5d4ea}
+.an3-bd-empty b{display:block;font-size:15px;font-weight:750;color:#fff}.an3-bd-empty p{margin:6px 0 0;font-size:12px;line-height:1.5;color:#8ea0bd}.an3-bd-empty small{display:block;margin-top:10px;font-size:10px;line-height:1.4;color:#7f93b3}
+.an3-bd-foot{padding:4px 14px 14px}.an3-bd-foot .an3-btn{margin-top:10px}
+.an3-bhero{position:relative;overflow:hidden}
+.an3-bhero>small{display:block;font-size:10px;font-weight:700;letter-spacing:2px;color:#37b6f5}
+.an3-bhero>b{display:block;margin:4px 0 10px;font-size:clamp(34px,11vw,46px);font-weight:800;letter-spacing:-1px;line-height:1.05;background:linear-gradient(180deg,#fff 8%,#c6ecff 45%,#0297DE 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 14px rgba(2,151,222,.5))}
+.an3-bhero.warn>small{color:#ffa88f}.an3-bhero.bad{border-color:rgba(252,115,77,.55)}.an3-bhero.bad>small{color:#FC734D}
+.an3-bhero.bad>b{background:linear-gradient(180deg,#fff 8%,#ffd2c3 45%,#FC734D 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 14px rgba(252,115,77,.5))}
+.an3-bhero .bar{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:visible}
+.an3-bhero .bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#0273ad,#37b6f5)}
+.an3-bhero.warn .fill{background:linear-gradient(90deg,#0297DE,#ffa88f)}.an3-bhero.bad .fill{background:linear-gradient(90deg,#FC734D,#ff9b6e)}
+.an3-bhero .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:#fff;opacity:.85;text-decoration:none}
+.an3-bhero .row{margin-top:8px;font-size:11px;color:#8ea0bd}
+.an3-bhero p{margin:8px 0 0;font-size:12px;line-height:1.5;color:#c5d4ea}.an3-bhero p b{color:#fff}
+.an3-bdc{height:130px}.an3-bdc svg{display:block;width:100%;height:100%;overflow:visible}
+.an3-avg.bdl{border-top-color:#FC734D}.an3-avg.bdl u{color:#FC734D}
+.an3-tbl.bud .th,.an3-tbl.bud .tr{grid-template-columns:1.45fr .8fr .75fr .7fr}
+.an3-tbl .nm i.bd{background:linear-gradient(90deg,#0297DE,#37b6f5)}
+.an3-tbl .nm i.bd.warn{background:linear-gradient(90deg,#0297DE,#ffa88f)}.an3-tbl .nm i.bd.over{background:linear-gradient(90deg,#FC734D,#ff9b6e)}.an3-tbl .nm i.bd.none{background:rgba(255,255,255,.2)}
+.bd-lim{min-width:44px;padding:4px 8px;border:1px solid rgba(2,151,222,.45);border-radius:10px;background:rgba(2,151,222,.12);color:#37b6f5;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.an3-bdg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.an3-bdg>div{padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.03);opacity:.6}
+.an3-bdg>div.on{opacity:1;border-color:rgba(55,182,245,.5);background:radial-gradient(100% 120% at 0 0,rgba(2,151,222,.22),transparent 70%),rgba(255,255,255,.03)}
+.an3-bdg span{display:block;font-size:20px}.an3-bdg b{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#fff}.an3-bdg small{display:block;margin-top:2px;font-size:10px;line-height:1.3;color:#8ea0bd}
+#an3Lim{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,14,.78)}#an3Lim[hidden]{display:none}
+#an3Lim .sh{width:100%;max-width:480px;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid rgba(2,151,222,.38);border-radius:26px 26px 0 0;background:radial-gradient(120% 70% at 0 0,rgba(2,151,222,.22),transparent 55%),linear-gradient(160deg,#0f1f45,#050a16)}
+#an3Lim small{font-size:10px;font-weight:700;letter-spacing:1.9px;color:#37b6f5}#an3Lim h3{margin:4px 0 10px;font-size:18px;color:#fff}
+#an3Lim input{width:100%;box-sizing:border-box;min-height:56px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:26px;font-weight:800}

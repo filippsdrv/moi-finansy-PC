@@ -1,0 +1,1 @@
+(function(){var o=window.showPage;if(typeof o!=='function')return;window.showPage=function(n){var r=o.apply(this,arguments);if(String(n)==='analytics'){[0,150,500].forEach(function(t){setTimeout(function(){if(window.__centerTab)window.__centerTab()},t)})}return r}})();

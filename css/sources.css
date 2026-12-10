@@ -1,0 +1,7 @@
+#srcSheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,14,.78)}#srcSheet[hidden]{display:none}
+#srcSheet .sh{width:100%;max-width:480px;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid rgba(2,151,222,.38);border-radius:26px 26px 0 0;background:radial-gradient(120% 70% at 0 0,rgba(2,151,222,.22),transparent 55%),linear-gradient(160deg,#0f1f45,#050a16)}
+#srcSheet small{font-size:10px;font-weight:700;letter-spacing:1.9px;color:#37b6f5}
+#srcSheet input{width:100%;box-sizing:border-box;min-height:52px;margin:8px 0 12px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:18px;font-weight:700}
+#srcSheet .save{width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#FC734D,#ff9b6e);color:#fff;font:inherit;font-weight:800;box-shadow:0 8px 24px rgba(252,115,77,.4)}
+#srcSheet .row2{display:flex;justify-content:flex-end;margin-top:6px}
+#srcSheet .lnk{border:0;background:none;color:#ff8a8a;font:inherit;font-size:13px;font-weight:600;padding:12px 6px;cursor:pointer}

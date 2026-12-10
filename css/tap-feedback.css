@@ -1,0 +1,4 @@
+html{-webkit-tap-highlight-color:transparent}
+.tap-on{transform:scale(var(--tap-s,.97))!important;filter:brightness(1.14)!important;transition:transform .09s ease-out,filter .09s ease-out!important}
+.tap-off{transition:transform .22s ease,filter .22s ease!important}
+@media(prefers-reduced-motion:reduce){.tap-on{transform:none!important}}

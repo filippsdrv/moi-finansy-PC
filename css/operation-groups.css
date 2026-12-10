@@ -1,0 +1,13 @@
+#history .op-group{border-top:1px solid #ffffff0d}
+#history .op-group:first-child,#history .history-day-head+.op-group{border-top:0}
+#history .op-group>.operation-row{border-top:0!important}
+#history .op-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 9px;border:1px solid #0297de66;border-radius:20px;background:#0297de1f;color:#7cc9f2;font:inherit;font-size:10.5px;line-height:1.5;cursor:pointer}
+#history .op-toggle i{font-style:normal;display:inline-block;transition:transform .2s}
+#history .op-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
+#history .op-children{margin:0 0 8px 16px;padding:2px 0 2px 10px;border-left:2px solid #0297de66}
+#history .op-children[hidden]{display:none}
+#history .op-children .operation-row{padding:4px 8px 4px 4px!important;border-top:0!important;background:none!important}
+#history .op-children .operation-main small{display:none}
+#history .op-children .operation-main strong{font-weight:400;color:#c3d2ea}
+#history .op-children .operation-amount{color:#8ea0bd!important;font-weight:400}
+#history .op-children-head{font-size:10px;color:#6f87ad;margin:2px 0 2px 4px;letter-spacing:.3px}

@@ -1,0 +1,17 @@
+@media(max-width:620px){
+#debts #debtsLanding:not([hidden]){display:grid!important;grid-template-rows:minmax(110px,1fr) auto auto auto;gap:10px!important;flex:1 1 0;min-height:0!important;overflow:hidden}
+#debts #debtsLanding:not([hidden])>*{flex:none!important;min-height:0!important;height:auto!important;margin:0!important;box-sizing:border-box;min-width:0}
+#debts #debtsLanding:not([hidden])>.vd-landing-note{display:none!important}
+#debts #debtsLanding:not([hidden])>.dv-card{min-height:0!important;overflow:hidden}
+#debts #debtsLanding:not([hidden])>.dv-pair{min-height:92px!important}
+#debts #debtsLanding:not([hidden])>.debt-quick-operations{display:block!important}
+#debts #debtsLanding:not([hidden]) .debt-action-grid{height:auto!important;grid-template-rows:repeat(3,50px)!important}
+#debts #debtsLanding:not([hidden])>.debt-list-link{height:60px!important}
+.dv-stats{display:none!important}
+}
+@media(max-height:780px){
+#debts #debtsLanding:not([hidden])>.dv-pair{min-height:80px!important}
+#debts #debtsLanding:not([hidden]) .debt-action-grid{grid-template-rows:repeat(3,44px)!important}
+#debts #debtsLanding:not([hidden])>.debt-list-link{height:50px!important}
+.dv-main b{font-size:clamp(36px,12vw,48px)}
+}

@@ -1,0 +1,6 @@
+.an3-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.an3-cal i.h{font-style:normal;font-size:9px;font-weight:700;text-align:center;color:#7f93b3;padding-bottom:2px}
+.an3-cal .c{position:relative;aspect-ratio:1;min-width:0;padding:3px 2px;border:1px solid rgba(255,255,255,.07);border-radius:9px;background:rgba(255,255,255,.03);color:#8ea0bd;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.an3-cal .c b{font-size:11px;font-weight:600}.an3-cal .c small{font-size:8px;font-weight:700}
+.an3-cal .c.on{border-color:rgba(55,182,245,.55);background:linear-gradient(160deg,rgba(2,151,222,calc(.18 + var(--a)*.6)),rgba(2,151,222,calc(.06 + var(--a)*.25)));color:#fff}
+.an3-cal .c.fut{opacity:.35}

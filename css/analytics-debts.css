@@ -1,0 +1,10 @@
+.an3-seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+.an3-seg2 button{min-height:38px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.04);color:#aab9d1;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.an3-seg2 button.active{border-color:#37b6f5;background:linear-gradient(135deg,#0273ad,#0297DE);color:#fff}
+.an3-tbl.deb .th,.an3-tbl.deb .tr{grid-template-columns:1.4fr .9fr .9fr .8fr}
+.an3-next em.hl{font-style:normal;font-weight:800;color:#fff}
+.an3-next.ok{border-color:rgba(55,182,245,.4)}.an3-next.ok>small{color:#37b6f5}
+.an-help details{margin:8px 0;padding:0 12px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.03)}
+.an-help summary{padding:12px 0;font-size:14px;font-weight:700;cursor:pointer}
+.an-help details[open] summary{border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
+.an-help p,.an-help li{font-size:13px;line-height:1.55;color:#c5d4ea}.an-help ul{margin:6px 0 10px;padding-left:18px}.an-help b{color:#fff}

@@ -1,0 +1,9 @@
+.hist-active{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.hist-active[hidden]{display:none}
+.hist-chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 6px 3px 11px;border:1px solid #4a78b8;border-radius:15px;background:#183456;color:#dcebff;font:inherit;font-size:12px;cursor:pointer}
+.hist-chip i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffffff1c;font-size:12px;line-height:1}
+.an-tap{cursor:pointer}
+.an-tap:active{background:#ffffff0c}
+#analytics .an-row.an-tap .an-row-top span:after{content:" ›";color:#6f87ad}
+.month-flow-item[role=button]{cursor:pointer}
+#history .history-secondary{display:none!important}

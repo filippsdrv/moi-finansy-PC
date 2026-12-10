@@ -1,0 +1,12 @@
+.add-menu{background:rgba(2,5,14,.78)!important;backdrop-filter:blur(8px)}
+.add-menu-sheet{border:1px solid rgba(2,151,222,.38)!important;border-radius:26px!important;background:radial-gradient(120% 70% at 0 0,rgba(2,151,222,.22),transparent 55%),radial-gradient(90% 60% at 100% 100%,rgba(252,115,77,.14),transparent 60%),linear-gradient(160deg,#0f1f45 0%,#070d1d 58%,#000 100%)!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 24px 70px rgba(0,0,0,.7)!important}
+.am-title{font-size:10px!important;font-weight:700!important;letter-spacing:1.9px;text-transform:uppercase;color:#37b6f5!important}
+.add-menu-sheet .am-btn{border-radius:20px!important;color:#fff!important;box-shadow:inset 0 1px rgba(255,255,255,.12)}
+.add-menu-sheet .am-ic{background:rgba(255,255,255,.16)!important}
+.add-menu-sheet .am-tx small{color:rgba(255,255,255,.72)!important}
+.add-menu-sheet .am-exp{background:linear-gradient(135deg,#e9552e 0%,#FC734D 55%,#ff9b6e 100%)!important;border-color:rgba(255,155,110,.7)!important;box-shadow:inset 0 1px rgba(255,255,255,.18),0 8px 22px rgba(252,115,77,.28)!important}
+.add-menu-sheet .am-inc{background:linear-gradient(135deg,#0273ad 0%,#0297DE 55%,#37b6f5 100%)!important;border-color:rgba(55,182,245,.7)!important;box-shadow:inset 0 1px rgba(255,255,255,.18),0 8px 22px rgba(2,151,222,.28)!important}
+.add-menu-sheet .am-tr{background:radial-gradient(110% 90% at 0 0,rgba(2,151,222,.28),transparent 60%),linear-gradient(135deg,#12306a,#0a1430)!important;border-color:rgba(2,151,222,.5)!important}
+.add-menu-sheet .am-debt{background:radial-gradient(110% 90% at 0 0,rgba(252,115,77,.3),transparent 60%),linear-gradient(135deg,#3a1a1c,#0a1430)!important;border-color:rgba(252,115,77,.5)!important;color:#fff!important}
+.add-menu-sheet .am-debt .am-ic{background:rgba(252,115,77,.22)!important}
+.add-menu-sheet .am-tr .am-ic{background:rgba(2,151,222,.25)!important}

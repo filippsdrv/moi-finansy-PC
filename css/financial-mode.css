@@ -1,0 +1,8 @@
+.home-financial-mode{position:absolute;z-index:3;left:14px;right:14px;bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 10px 7px;border:1px solid rgba(133,193,226,.24);border-radius:13px;background:linear-gradient(100deg,rgba(8,18,34,.88),rgba(10,27,44,.78));backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);box-shadow:0 5px 18px rgba(0,0,0,.2);color:#dceaff;font-family:inherit}
+.home-financial-mode-label{font-size:9px;font-weight:700;letter-spacing:1.15px;text-transform:uppercase;color:#99b9de}
+.home-financial-mode-name{font-size:12px;font-weight:700;color:#f4f8ff;white-space:nowrap}
+.home-financial-mode-detail{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;color:#a9bdd7;font-size:9px;line-height:1.25}
+.home-financial-mode-detail span{white-space:nowrap}
+.home-financial-mode-track{grid-column:1/-1;height:3px;overflow:hidden;border-radius:99px;background:rgba(126,157,194,.2)}
+.home-financial-mode-progress{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ff7f58 0%,#b97ef3 48%,#249fe2 100%);box-shadow:0 0 8px rgba(36,159,226,.48);transition:width .35s ease}
+@media(max-width:380px){.home-financial-mode{left:10px;right:10px;padding:7px 8px}.home-financial-mode-detail{font-size:8px;gap:5px}}

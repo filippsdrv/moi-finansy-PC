@@ -1,0 +1,44 @@
+@media(max-width:620px){
+html:has(#history.active){height:100%;overflow:hidden}
+body:has(#history.active){height:100dvh!important;overflow:hidden!important;padding-bottom:0!important}
+body:has(#history.active) main{position:fixed!important;top:var(--art-h);left:0;right:0;bottom:0;height:auto!important;max-width:780px;margin:0 auto!important;background:#0a1430;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;padding:10px 15px calc(88px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:621px){#history{padding-top:var(--art-h)}}
+#history .history-main-card{margin-top:0;padding:12px 12px 8px}
+#history .history-top{margin-bottom:6px}
+#history .history-search{margin:6px 0 4px}
+.history-tap-hint{font-size:10px;color:#74839a;margin:0 2px 8px}
+#history .operation-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;padding:0 2px;border:0}
+#history .operation-summary .hint{font-size:11px;margin:0}
+#history .operation-summary small{font-size:11px;color:var(--muted)}
+.history-month{margin-top:14px}
+.history-month:first-child{margin-top:0}
+.history-month-head{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 11px;margin-bottom:2px;border:1px solid #2f4466;border-radius:11px;background:linear-gradient(135deg,#1b2f4d,#142237);font-size:13px;font-weight:700;color:#e5eeff}
+.hm-sums{display:flex;gap:9px;font-size:11px;font-weight:600}
+.hm-sums i{font-style:normal}
+.pos{color:#8dc4e2}.neg{color:#ffb29b}
+.history-day{margin-top:9px}
+.history-day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px 3px;border-bottom:1px solid #34445b;font-size:10px;font-weight:600;color:#9fb4d1}
+.history-day-head>span:first-child:before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:#5ba7d0;vertical-align:middle}
+.history-day-head .hm-sums{font-size:10px}
+#history .operation-row{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:1px solid #222a35}
+#history .history-day-head+.operation-row{border-top:0}
+#history .operation-row.tappable{cursor:pointer}
+#history .operation-row.tappable:active{background:#ffffff0c}
+#history .operation-main{flex:1;min-width:0}
+#history .operation-main strong{display:block;font-size:12px;font-weight:500;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#history .operation-main small{display:block;margin-top:1px;font-size:10px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#history .operation-amount{font-size:12px;font-weight:500;flex-shrink:0}
+#history .history-secondary{margin-top:18px}
+#history .history-secondary .summary{padding:9px 11px;margin-bottom:6px}
+#history .history-secondary .summary .big{font-size:20px;margin:3px 0}
+#history .history-record{cursor:pointer;align-items:center;padding:7px 0}
+#history .history-record:active{background:#ffffff0c}
+#history .history-record strong{font-size:12px;margin-bottom:2px}
+#history .history-record span{font-size:10px}
+.history-record-chevron{font-size:22px;line-height:1;color:#8ea7ca;flex-shrink:0}
+#history .history-secondary>.actions{display:none}
+.expense-modal .actions{flex-wrap:wrap}
+.danger-btn{border-color:#664a41!important;background:#342520!important;color:#ffd1c3!important}
+#expenseDelete,#incomeDelete,#transferDelete,#opActionDelete{flex:1 1 100%}
+#expenseDelete[hidden],#incomeDelete[hidden],#transferDelete[hidden]{display:none!important}

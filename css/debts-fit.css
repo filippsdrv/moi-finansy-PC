@@ -1,0 +1,10 @@
+#debts .debt-action span{width:34px!important;height:34px!important;flex:none}
+#debts .debt-action span svg{width:20px;height:20px}
+#debts .debt-action{gap:9px!important}
+.dv-card{min-height:0!important}.dv-pair{min-height:0!important}
+#debts .debt-quick-operations{min-height:0!important}
+@media(max-width:620px){
+body:has(#debts.active #debtsLanding:not([hidden])) main{overflow:hidden!important}
+#debts #debtsLanding:not([hidden]){overflow:hidden}
+}
+@media(max-height:760px){.dv-main b{font-size:clamp(36px,12vw,50px)}#debts .debt-action{font-size:12px!important;gap:7px!important}.dv-stats,.dv-tile small,#debts .debt-list-link small{display:none!important}.dv-card{padding:12px 14px!important}.dv-tile{padding:10px 12px!important}#debts .debt-action span{width:28px!important;height:28px!important}#debts .debt-list-link{padding:10px 14px!important}#debtsLanding:not([hidden]){gap:8px!important}#debts .debt-quick-operations{min-height:158px!important;flex:0 0 auto!important}.dv-pair{flex:0 0 auto!important;height:84px}.dv-card{flex:1 1 0!important}}

@@ -1,0 +1,4 @@
+html:has(#invest.active){height:100%;overflow:hidden}
+body:has(#invest.active){height:100dvh!important;overflow:hidden!important;padding-bottom:0!important;background-image:none!important;background-color:#0a1430!important}
+body:has(#invest.active) main{position:fixed!important;top:0!important;padding-top:calc(var(--art-h) + 8px)!important;left:0;right:0;bottom:0;height:auto!important;max-width:780px;margin:0 auto!important;background:#0a1430;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;padding-left:15px!important;padding-right:15px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+#invest.active{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}

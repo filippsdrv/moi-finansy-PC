@@ -1,0 +1,38 @@
+.exp-compact{padding:14px 14px 16px;border-radius:20px;max-height:94dvh}
+.exp-compact .expense-head{margin-bottom:8px;align-items:center}
+.exp-compact .expense-head h2{margin:0;font-size:16px;font-weight:650}
+.exp-compact .expense-close{font-size:26px;padding:0 2px}
+.exp-compact .expense-form{gap:8px}
+.exp-amount{position:relative}
+.exp-compact .exp-amount input{min-height:54px;padding:6px 40px 6px 14px;font-size:28px;font-weight:600;letter-spacing:.3px;border-radius:14px;appearance:textfield;-moz-appearance:textfield}
+.exp-amount input::-webkit-outer-spin-button,.exp-amount input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.exp-amount span{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:20px;color:#7f93b3;pointer-events:none}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exp-f{min-width:0}
+.exp-f label{display:block;margin:0 0 3px 3px;font-size:10px;color:#8aa0bf;text-transform:uppercase;letter-spacing:.5px}
+.exp-compact select,.exp-compact input[type=text],.exp-compact input[type=date]{min-height:40px!important;padding:7px 10px!important;font-size:14px!important;border-radius:11px!important}
+.exp-compact select{text-overflow:ellipsis}
+.exp-grid-note{grid-template-columns:minmax(0,1fr) 124px}
+.exp-compact input[type=date]{min-width:0;padding-right:6px!important;font-size:13px!important}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;max-height:68px;overflow-y:auto}
+.tag-row .tag-choices{display:contents}
+.tag-row .hint{margin:0;font-size:11px}
+.exp-compact .tag-choice,.tag-plus{position:relative;display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border:1px solid #34435d;border-radius:14px;background:#111d2e;color:#c5d4ea;font-size:12px;line-height:1;cursor:pointer;gap:0}
+.exp-compact .tag-choice input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+.exp-compact .tag-choice:has(input:checked){background:#1f4d86;border-color:#5bbcf0;color:#fff}
+.tag-plus{border-style:dashed;color:#8fcef0;background:transparent;font-family:inherit}
+.tag-add{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:6px}
+.tag-add[hidden]{display:none}
+.tag-add button{min-height:40px;padding:0!important}
+.exp-reserve{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 0}
+.exp-reserve-line{display:flex;align-items:center;gap:9px;font-size:13px;color:#e6b8a6;cursor:pointer;flex:1}
+.exp-reserve-line input{width:18px;height:18px;accent-color:#ff956b;margin:0;flex-shrink:0}
+.exp-info{width:24px;height:24px;border:1px solid #4a5a75;border-radius:50%;background:transparent;color:#9fb4d1;font-size:12px;padding:0;cursor:pointer}
+.exp-reserve-text{font-size:11px;line-height:1.45;color:#aeb8c9;padding:8px 10px;border-radius:10px;background:#141c2b}
+.exp-reserve-text[hidden]{display:none}
+.exp-actions{display:flex;gap:8px;margin-top:2px}
+.exp-actions .primary{min-height:46px;font-size:15px}
+.exp-actions #expenseCancel{display:none}
+.exp-actions .danger-btn{flex:0 0 auto!important;min-height:46px;padding:0 16px!important}
+.exp-actions .danger-btn[hidden]{display:none!important}
+#expenseStatus:not(.show){display:none}

@@ -1,0 +1,18 @@
+#debts{width:min(100%,430px)!important;margin-left:auto!important;margin-right:auto!important}
+#debts #debtsLanding:not([hidden]){width:100%;max-width:410px;margin:0 auto;gap:0}
+#debts .debt-overview-card{margin:0 0 8px!important;padding:12px 13px!important}
+#debts .debt-overview-card .sectionhead{margin-bottom:7px!important}
+#debts .debt-overview-card .sectionhead h2{font-size:17px!important}
+#debts .debt-summary{gap:8px!important;margin:7px 0 0!important}
+#debts .debt-total{padding:10px 11px!important;border-radius:13px!important}
+#debts .debt-total small{margin-bottom:5px!important}
+#debts .debt-total b{font-size:18px!important}
+#debts .debt-quick-operations{margin:6px 0 3px!important}
+#debts .debt-quick-operations h3{margin:0 0 6px 2px!important;font-size:12px!important}
+#debts .debt-action-grid{gap:6px!important}
+#debts .debt-action{min-height:42px!important;padding:6px 7px!important;border-radius:10px!important}
+#debts .debt-legacy-action{min-height:30px!important;margin:3px 0 0!important;padding:4px 8px!important}
+#debts .debt-list-link{min-height:68px;margin:3px 0 0!important;padding:10px 12px!important;border-radius:15px!important}
+#debts .debt-list-link-icon{font-size:20px!important}
+#debts .debt-list-link small{margin-top:2px!important}
+@media(max-width:620px){#debts #debtsLanding:not([hidden]){max-width:390px}#debts .debt-overview-card{margin-bottom:6px!important}#debts .debt-list-link{min-height:64px}}

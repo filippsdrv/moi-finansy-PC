@@ -1,0 +1,14 @@
+.add-menu-sheet{gap:10px;padding:16px 14px 14px}
+.am-title{font-size:15px;font-weight:700;color:#c9d8ef;margin:0 2px 2px}
+.add-menu-sheet .am-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:10px 16px;border:1px solid transparent;border-radius:20px;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.add-menu-sheet .am-btn:active{transform:scale(.98)}
+.am-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ffffff2e}
+.am-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.am-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.am-tx b{font-size:19px;line-height:1.15}
+.am-tx small{font-size:12.5px;line-height:1.25;opacity:.88;font-weight:500}
+.add-menu-sheet .am-exp{background:linear-gradient(135deg,#b92f45,#f05263);border-color:#ff6978}
+.add-menu-sheet .am-inc{background:linear-gradient(135deg,#147d61,#22b98b);border-color:#36c79b}
+.add-menu-sheet .am-tr{background:linear-gradient(135deg,#1f5fd1,#4f9bff);border-color:#6aaaff}
+.add-menu-sheet .am-debt{background:linear-gradient(135deg,#c08a0a,#f2c230);border-color:#ffd65a;color:#1b1400}
+.add-menu-sheet .am-debt .am-ic{background:#1b140026}

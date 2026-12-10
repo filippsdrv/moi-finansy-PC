@@ -1,0 +1,8 @@
+.an3-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.an3-tile{display:block;min-width:0;padding:11px 12px;text-align:left;border:1px solid rgba(255,255,255,.1);border-left:3px solid #37b6f5;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));color:#fff;font:inherit;cursor:pointer}
+.an3-tile.warn{border-left-color:#ffa88f}.an3-tile.bad{border-left-color:#FC734D;background:linear-gradient(160deg,rgba(252,115,77,.14),rgba(255,255,255,.015))}
+.an3-tile>span{display:block;font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#8ea0bd}
+.an3-tile>b{display:block;margin-top:4px;font-size:clamp(16px,5vw,20px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an3-tile .an3-d{display:block;margin-top:3px;font-size:10px}
+.an3-hbtn{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.an3-ins.an3-gt{cursor:pointer}

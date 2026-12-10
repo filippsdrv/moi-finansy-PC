@@ -1,0 +1,1 @@
+@media(max-width:620px){body:has(#home.active) main{height:100dvh!important;overflow:hidden!important;padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}body:has(#home.active) #home{height:auto!important;max-height:calc(100dvh - 68px - env(safe-area-inset-bottom))!important;overflow:hidden!important}}

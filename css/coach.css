@@ -1,0 +1,39 @@
+.coach{margin:0}
+.coach-orb{position:absolute;z-index:5;top:12px;right:14px;width:40px;height:40px;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5fc8f5,#0297DE 60%,#065a8a);color:#fff;font-size:18px;line-height:40px;text-align:center;cursor:pointer;box-shadow:0 0 14px rgba(2,151,222,.55)}
+.coach-orb span{position:relative;z-index:2}
+.coach-orb i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(95,200,245,.7);animation:coachPulse 2.6s ease-out infinite;pointer-events:none}.coach-orb i.r2{animation-delay:1.3s}
+.coach-orb em{position:absolute;z-index:3;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fc734d;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;box-shadow:0 0 0 2px #0a1430}
+.coach-orb.hot{background:radial-gradient(circle at 35% 30%,#ffb199,#fc734d 60%,#b8421f);box-shadow:0 0 18px rgba(252,115,77,.75)}.coach-orb.hot i{border-color:rgba(252,115,77,.85);animation-duration:1.5s}.coach-orb.hot i.r2{animation-delay:.75s}
+.coach-orb.calm i{animation:none;opacity:0}.coach-orb.calm{box-shadow:0 0 8px rgba(2,151,222,.3);opacity:.85}
+@keyframes coachPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.coach-orb i{animation:none;opacity:0}}
+#coachBody .fc{margin:0 0 6px;padding:14px;border:1px solid rgba(2,151,222,.4);border-radius:20px;background:radial-gradient(120% 120% at 0 0,rgba(2,151,222,.18),transparent 60%),linear-gradient(160deg,#0e2447,#0a1430)}
+#coachBody .fh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#coachBody .fh b{font-size:14px;color:#fff}#coachBody .fh span{font-size:12px;color:#9fb1cf;white-space:nowrap}
+#coachBody .fb{height:8px;margin:10px 0;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}#coachBody .fb u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#0297DE,#5fc8f5)}
+#coachBody .fc p{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:#9fb1cf}#coachBody .fc p b{color:#fff}
+html[data-theme="light"] #coachBody .fc{background:#fff;border-color:rgba(9,49,141,.16)}html[data-theme="light"] #coachBody .fh b,html[data-theme="light"] #coachBody .fc p b{color:#09318D}
+.coach .cs{margin:14px 2px 8px;font-size:11px;font-weight:800;letter-spacing:2px;color:#37b6f5}.coach .cs.hotk{color:#fc734d}
+.coach .cm{margin:2px 2px 12px;font-size:13px;line-height:1.45;color:#9fb1cf}.coach .cm b{color:#fff}
+.coach .cset{display:block;width:100%;min-height:44px;margin:14px 0 4px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:none;color:#aab9d1;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.coach .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.coach .ch b{font-size:11px;font-weight:800;letter-spacing:2px;color:#37b6f5}
+.coach .ch span{display:flex;align-items:center;gap:8px;min-width:0}
+.coach .ch em{font-style:normal;font-size:11px;color:#8ea0bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.coach .cg{flex:none;width:30px;height:30px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:none;color:#aab9d1;font-size:14px;cursor:pointer}
+.coach .ca{display:flex;gap:12px;margin:0 0 9px;padding:13px 14px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015))}
+.coach .ca.hot{border-color:rgba(252,115,77,.55);background:radial-gradient(120% 120% at 100% 0,rgba(252,115,77,.18),transparent 60%),linear-gradient(160deg,#16244f,#0a1430)}
+.coach .ci{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(2,151,222,.18);font-size:18px}
+.coach .ca.hot .ci{background:rgba(252,115,77,.2)}
+.coach .cb{flex:1;min-width:0}.coach .cb h4{margin:0 0 3px;font-size:15px;font-weight:750;color:#fff}.coach .cb p{margin:0 0 10px;font-size:12px;line-height:1.45;color:#9fb1cf}
+.coach .cr{display:flex;gap:8px}.coach .cr button{min-height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.coach .go{border:0;background:linear-gradient(135deg,#fc734d,#ff9a78);color:#fff}.coach .lt{border:1px solid rgba(255,255,255,.16);background:none;color:#aab9d1}
+.coach .ok,.coach .setup{padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.012));font-size:13px;line-height:1.45;color:#aab9d1}
+.coach .ok b,.coach .setup b{display:block;margin-bottom:3px;font-size:15px;color:#fff}.coach .setup button{margin-top:10px;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#fc734d,#ff9a78);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#coachSurvey .sh h3{margin:2px 0 4px;font-size:20px;font-weight:800;color:#fff}#coachSurvey .sh small{display:block;font-size:10px;font-weight:700;letter-spacing:1.8px;color:#37b6f5}
+#coachSurvey .q{margin:14px 0 6px;font-size:13px;font-weight:700;color:#fff}#coachSurvey .q i{font-style:normal;font-weight:500;color:#8ea0bd;font-size:11px}
+#coachSurvey .ch2{display:flex;flex-wrap:wrap;gap:8px}#coachSurvey .ch2 button{min-height:38px;padding:0 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.04);color:#c4d0e4;font:inherit;font-size:12.5px;cursor:pointer}
+#coachSurvey .ch2 button.on{border-color:#fc734d;background:rgba(252,115,77,.2);color:#fff;font-weight:700}
+#coachSurvey .sv{display:block;width:100%;min-height:46px;margin-top:16px;border:0;border-radius:16px;background:linear-gradient(135deg,#fc734d,#ff9a78);color:#fff;font:inherit;font-size:15px;font-weight:750;cursor:pointer}
+html[data-theme="light"] .coach .cb h4,html[data-theme="light"] .coach .ok b,html[data-theme="light"] .coach .setup b,html[data-theme="light"] #coachSurvey .sh h3,html[data-theme="light"] #coachSurvey .q{color:#09318D}
+html[data-theme="light"] .coach .ca,html[data-theme="light"] .coach .ok,html[data-theme="light"] .coach .setup{background:#fff;border-color:rgba(9,49,141,.14)}html[data-theme="light"] .coach .ca.hot{background:#FFF1EC}
+html[data-theme="light"] #coachSurvey .ch2 button{color:#09318D;border-color:rgba(9,49,141,.25);background:#fff}

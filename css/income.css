@@ -1,0 +1,17 @@
+.inc-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:1px solid #34435d;border-radius:12px;background:#0b1423}
+.inc-seg[hidden]{display:none}
+.inc-seg button{min-height:34px;border:0;border-radius:9px;background:transparent;color:#9fb4d1;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.inc-seg button.active{background:#1f4d86;color:#fff}
+.inc-chip{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border:1px solid #34435d;border-radius:14px;background:#111d2e;color:#c5d4ea;font:inherit;font-size:12px;line-height:1;cursor:pointer}
+.inc-chip.on{background:#1f4d86;border-color:#5bbcf0;color:#fff}
+#incomeSheet.mode-dist .inc-account{display:none}
+#incomeSheet.mode-dist #incomeGrid{grid-template-columns:1fr}
+#incomeModalDistribute{display:none!important}
+#incomeModeHint[hidden]{display:none}
+@media(max-width:620px){
+html:has(#distribution.active){height:100%;overflow:hidden}
+body:has(#distribution.active){height:100dvh!important;overflow:hidden!important;padding-bottom:0!important}
+body:has(#distribution.active) main{position:fixed!important;top:var(--art-h);left:0;right:0;bottom:0;height:auto!important;max-width:780px;margin:0 auto!important;background:#0a1430;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;padding:10px 15px calc(88px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:621px){#distribution{padding-top:var(--art-h)}}
+@media(max-width:620px){#distribution.active{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;justify-content:flex-start!important}#distribution .plan-screen:not([hidden]){width:100%!important;max-width:none!important;margin:0!important;min-height:0!important;justify-content:flex-start!important;padding-bottom:96px}#planResultScreen .card{max-width:none}}

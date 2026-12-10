@@ -1,0 +1,4 @@
+#history .op-toggle{flex:none;display:grid;place-items:center;width:26px;height:26px;margin:0 0 0 2px;padding:0;border:1px solid #fc734d66;border-radius:50%;background:#fc734d1f;color:#fc734d}
+#history .op-toggle svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#history .op-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+#history .op-toggle[aria-expanded="true"]{background:#fc734d33}

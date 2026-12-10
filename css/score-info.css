@@ -1,0 +1,12 @@
+.an3-score[data-scinfo]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.an3-score .sc-i{text-decoration:none;color:#7fc4ee;font-size:11px;margin-left:3px}
+.scx h3{margin:0 0 4px;font-size:18px;color:#fff}.scx .sub{font-size:12.5px;color:#9db0cc;line-height:1.45;margin-bottom:12px}
+.scx .it{background:rgba(255,255,255,.04);border-radius:14px;padding:11px 12px;margin-bottom:9px}
+.scx .it .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.scx .it b{font-size:14px;color:#fff}.scx .it em{font-style:normal;font-weight:800;font-size:15px;color:#5fc8f5}
+.scx .it small{display:block;color:#7f93b3;font-size:11px;margin-top:1px}.scx .it p{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:#cfe0f5}.scx .it p.t{color:#9db0cc}
+.scx .note{font-size:12px;line-height:1.5;color:#9db0cc;margin:4px 0 12px}.scx .note b{color:#cfe0f5}
+.scx .trw{margin:0 0 12px;padding:11px 12px;border-radius:14px;background:rgba(2,151,222,.07)}.scx .trw>b{display:block;font-size:14px;color:#fff}.scx .trw>small{display:block;margin:2px 0 6px;font-size:11px;line-height:1.4;color:#8fa6c4}
+.scx .tsv{width:100%;height:auto;display:block}.scx .tsv .gl{stroke:rgba(255,255,255,.1);stroke-width:1}.scx .tsv .ax{fill:#7f93b3;font-size:9px}.scx .tsv .ln{fill:none;stroke:#37b6f5;stroke-width:2;stroke-linejoin:round}.scx .tsv .dt.up,.scx .tsv .dt.eq{fill:#37b6f5}.scx .tsv .dt.dn{fill:#FC734D}.scx .tsv .lv{fill:#fff;font-size:11px;font-weight:800}
+.scx .trl{max-height:300px;overflow:auto;margin-top:6px}.scx .tr1{padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.scx .tr1 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.scx .tr1 b{font-size:13px;color:#fff}.scx .tr1 em{font-style:normal;font-weight:800;font-size:13px}.scx .tr1 em.up{color:#5fc8f5}.scx .tr1 em.dn{color:#ff9b7a}
+.scx .tr1 small{display:block;color:#8fa6c4;font-size:11px;margin-top:1px}.scx .tr1 p{margin:4px 0 0;font-size:12px;line-height:1.4;color:#cfe0f5}
+.scx .ok{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:0;border-radius:14px;font:inherit;font-weight:750;font-size:14px;color:#fff;background:linear-gradient(135deg,#0297DE,#1b6fe0)}

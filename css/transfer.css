@@ -1,0 +1,7 @@
+.tr-hint{margin:-2px 2px 0;font-size:11px;color:#8aa0bf;line-height:1.35}
+#transferReserveDebtField .exp-reserve-text{display:block;margin-top:6px}
+#transferReserveDebtField .exp-reserve-text[hidden]{display:none}
+#transferReserveDebtField .exp-reserve-line input{accent-color:#69caff}
+#transferModal .exp-actions #transferCancel{display:none}
+#transferModal .exp-actions .danger-btn[hidden]{display:none!important}
+#transferModal .exp-actions .primary{min-height:46px}

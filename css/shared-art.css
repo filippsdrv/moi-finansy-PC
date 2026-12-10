@@ -1,0 +1,2 @@
+body,body:has(#home.active){background-color:#0a1430!important;background-image:linear-gradient(180deg,rgba(8,15,29,.12) 0%,transparent 16%,transparent 68%,rgba(8,15,29,.35) 87%,#0a1430 100%),var(--art-dark)!important;background-size:100% 50vw,100% auto!important;background-position:center top,center top!important;background-repeat:no-repeat,no-repeat!important;background-attachment:fixed,fixed!important}
+#home .dashboard-intro{background:transparent!important}

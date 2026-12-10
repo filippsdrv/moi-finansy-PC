@@ -1,0 +1,11 @@
+.acc-tile .acc-sub{font-size:10px;color:#8ea0bd;margin-top:-6px;line-height:1.3}
+.acc-tile.wide{grid-column:1/-1}
+.acc-bar{height:5px;border-radius:5px;background:#ffffff14;overflow:hidden;margin-top:-2px}
+.acc-bar i{display:block;height:100%;border-radius:5px;background:var(--c)}
+.acc-tile .acc-prog{font-size:10px;color:#9fb4d1;margin-top:-6px}
+.acc-tile .acc-prog.ok{color:#7dbadb}
+.acc-list.big .acc-row2{padding:15px 16px}
+.acc-list.big .acc-row2 span{font-size:14px;color:#d0dcef}
+.acc-list.big .acc-row2 b{font-size:17px}
+.acc-group-hint{margin:-4px 4px 8px;font-size:11px;color:#5f7090}
+.acc-group-gap{height:10px}

@@ -1,0 +1,48 @@
+@media(max-width:620px){
+html:has(#debts.active){height:100%;overflow:hidden}
+body:has(#debts.active){height:100dvh!important;overflow:hidden!important;padding-bottom:0!important}
+body:has(#debts.active) main{position:fixed!important;top:var(--art-h);left:0;right:0;bottom:0;height:auto!important;max-width:780px;margin:0 auto!important;background:#0a1430;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;padding:10px 15px calc(88px + env(safe-area-inset-bottom))!important}
+#debts.active{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;justify-content:flex-start!important}
+#debts #debtsLanding:not([hidden]){min-height:0!important;justify-content:flex-start!important}
+#debts .debt-subpage:not([hidden]){min-height:0!important;max-height:none!important;height:auto!important;overflow:visible!important}
+#debts .debt-subpage-heading{margin-top:0!important}
+}
+@media(min-width:621px){#debts{padding-top:var(--art-h)}}
+#debts .debt-action-legacy{border-color:#3b4658;background:linear-gradient(135deg,#212a38,#171c25)}
+#debts .debt-action-voluntary,.vd-open{border-color:#7a3c24!important;background:linear-gradient(135deg,#3a1d12,#231712)!important;color:#ffb79a!important}
+#debts .debt-action-voluntary span{color:#ff7f4d}
+.vd-landing-note{display:grid;grid-template-columns:1fr auto;gap:1px 10px;align-items:center;width:100%;margin:0 0 8px;padding:9px 12px;border:1px solid #6e3822;border-radius:13px;background:linear-gradient(135deg,#2f1910,#1c1512);color:#ffb79a;font:inherit;font-size:12px;text-align:left;cursor:pointer;box-sizing:border-box}
+.vd-landing-note[hidden]{display:none!important}
+.vd-landing-note b{font-size:15px;color:#ff7f4d}
+.vd-landing-note small{grid-column:1/-1;color:#b9806a;font-size:10px}
+#debts .vd-link{border-color:#6e3822;background:linear-gradient(135deg,#2c170f,#18171a)}
+#debts .vd-link b{color:#ffb79a}
+.vd-summary{margin-top:8px;border-color:#6e3822!important;background:linear-gradient(135deg,#301a11,#1c1b17)!important;text-align:center}
+.vd-summary small{display:block;color:#c98b73;font-size:11px}
+.vd-summary b{display:block;margin:4px 0 2px;font-size:26px;color:#ff7f4d}
+.vd-summary span{font-size:10px;color:#a97a68}
+.vd-add{width:100%;margin:8px 0 10px}
+.vd-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;margin:0 0 7px;padding:10px 12px;border:1px solid #6e3822;border-radius:13px;background:linear-gradient(135deg,#2c170f,#1a1a1c);color:#ffccb8;font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.vd-row:active{border-color:#b8562f}
+.vd-row b{font-size:14px;color:#ff7f4d;white-space:nowrap}
+.vd-row .vd-name{font-size:13px;font-weight:600;color:#ffdacc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd-row small{grid-column:1/-1;color:#b9806a;font-size:10px}
+.vd-row .vd-bar{grid-column:1/-1;height:3px;border-radius:3px;background:#4a2a1e;overflow:hidden;margin-top:5px}
+.vd-row .vd-bar i{display:block;height:100%;background:linear-gradient(90deg,#c95527,#ff7f4d)}
+.vd-row.done{opacity:.62}
+.vd-row.done b{color:#8dc4e2}
+.vd-block-title{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px;font-size:12px;font-weight:700;color:#ff7f4d}
+.vd-block-title small{font-weight:400;font-size:10px;color:#a97a68}
+.vd-detail-total{margin:0 0 10px;padding:10px 12px;border:1px solid #6e3822;border-radius:13px;background:#2a170f;text-align:center}
+.vd-detail-total small{display:block;font-size:11px;color:#c98b73}
+.vd-detail-total b{font-size:24px;color:#ff7f4d}
+.vd-pay-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #29384f;font-size:12px}
+.vd-pay-row>div{flex:1;min-width:0}
+.vd-pay-row small{display:block;color:var(--muted);font-size:10px;margin-top:1px}
+.vd-pay-row b{color:#8dc4e2;white-space:nowrap}
+.vd-pay-row button{padding:5px 8px!important;min-height:30px!important;font-size:10px!important}
+.vd-pay-empty{padding:8px 0;font-size:11px;color:var(--muted)}
+#vdDetailRows{max-height:36vh;overflow-y:auto;margin-bottom:10px}
+.vd-pay-btn{background:linear-gradient(135deg,#c95527,#e66d3d)!important;color:#1d0800!important;border:0!important}
+#vdFormDelete{flex:1 1 100%}
+#vdFormDelete[hidden]{display:none!important}

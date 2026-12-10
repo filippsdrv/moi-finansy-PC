@@ -1,0 +1,22 @@
+#reserveDebtAllocationModal .expense-head{align-items:center;margin-bottom:18px}
+#reserveDebtAllocationModal .expense-head h2{margin:0;line-height:1.25}
+#reserveDebtAllocationModal .debt-allocation-summary{margin:0 0 14px;padding:11px 13px;border:1px solid var(--border-color,rgba(255,255,255,.12));border-radius:12px;background:rgba(255,255,255,.035);line-height:1.4}
+#reserveDebtAllocationModal .debt-allocation-input{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,44%);align-items:center;gap:14px;margin:10px 0}
+#reserveDebtAllocationModal .debt-allocation-input label{margin:0;line-height:1.3}
+#reserveDebtAllocationModal .debt-allocation-input input{width:100%;min-width:0;box-sizing:border-box;text-align:right}
+#reserveDebtAllocationModal .debt-allocation-total{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color,rgba(255,255,255,.14));line-height:1.4}
+#reserveDebtAllocationModal .debt-allocation-total strong{white-space:nowrap}
+#reserveDebtAllocationModal .debt-allocation-note{margin-top:7px;font-size:12px;line-height:1.5;color:var(--muted-text,#9ba9bd)}
+#reserveDebtAllocationModal #reserveAllocationStatus{margin-top:8px;line-height:1.45}
+#reserveDebtAllocationModal .debt-allocation-input[hidden]{display:none!important}
+@media(max-width:480px){#reserveDebtAllocationModal .debt-allocation-input{grid-template-columns:minmax(0,1fr) 42%;gap:10px}}
+
+/* Compact reserve-debt allocation dialog; accounts without debt stay hidden. */
+#reserveDebtAllocationModal .expense-sheet{padding:18px!important;width:min(460px,calc(100vw - 28px))!important}
+#reserveDebtAllocationModal .expense-head{margin-bottom:10px!important}
+#reserveDebtAllocationModal .debt-allocation-summary{margin-bottom:8px!important;padding:8px 10px!important}
+#reserveDebtAllocationModal .debt-allocation-input{gap:10px!important;margin:6px 0!important}
+#reserveDebtAllocationModal .debt-allocation-input input{min-height:40px!important;padding:8px 10px!important}
+#reserveDebtAllocationModal .debt-allocation-total{margin-top:10px!important;padding-top:10px!important}
+#reserveDebtAllocationModal .debt-allocation-note{margin-top:4px!important}
+#reserveDebtAllocationModal .actions{margin-top:14px!important}

@@ -1,0 +1,55 @@
+#incomeModal,#transferModal{background:rgba(2,5,14,.78)!important}
+#incomeModal .expense-sheet,#transferModal .expense-sheet{position:relative;overflow:hidden auto;padding:18px 16px 16px!important;border:1px solid rgba(2,151,222,.38)!important;border-radius:26px!important;background:radial-gradient(120% 70% at 0 0,rgba(2,151,222,.22),transparent 55%),radial-gradient(90% 60% at 100% 100%,rgba(252,115,77,.16),transparent 60%),linear-gradient(160deg,#0f1f45 0%,#070d1d 58%,#000 100%)!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 24px 70px rgba(0,0,0,.7)!important}
+#incomeModal .expense-sheet:before,#transferModal .expense-sheet:before{content:"₽";position:absolute;right:-6px;top:52px;font-size:210px;font-weight:800;line-height:.8;color:transparent;background:linear-gradient(180deg,rgba(2,151,222,.2),rgba(2,151,222,.02) 85%);-webkit-background-clip:text;background-clip:text;pointer-events:none}
+#incomeModal .expense-sheet>*,#transferModal .expense-sheet>*{position:relative}
+#incomeModal .expense-head,#transferModal .expense-head{margin-bottom:6px!important}
+#incomeModal .expense-head h2,#transferModal .expense-head h2{margin:0!important;font-size:10px!important;font-weight:700!important;letter-spacing:1.9px;text-transform:uppercase;color:#37b6f5}
+#incomeModal .expense-close,#transferModal .expense-close{font-size:26px!important;color:rgba(255,255,255,.5)!important}
+#incomeModal .exp-amount,#transferModal .exp-amount{padding:4px 0 6px}
+#incomeModal .exp-amount:after,#transferModal .exp-amount:after{content:"СУММА ПЕРЕВОДА";display:block;margin:-2px 0 0 2px;font-size:10px;font-weight:700;letter-spacing:2.2px;color:#FC734D}
+#incomeModal .exp-amount span,#transferModal .exp-amount span{display:none}
+#incomeModal.expense-modal .exp-compact .exp-amount input,#expenseModal .exp-amount input,#transferModal.expense-modal .exp-compact .exp-amount input,#expenseModal .exp-amount input{min-height:0!important;height:auto;padding:14px 24px 10px!important;margin:-14px -24px -6px;width:calc(100% + 48px)!important;border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;font-size:clamp(48px,16vw,66px)!important;font-weight:800!important;letter-spacing:-1.5px!important;line-height:1.05;color:#ffe3d9!important;caret-color:#FC734D;text-shadow:none;filter:drop-shadow(0 4px 14px rgba(252,115,77,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.7))}
+#incomeModal .exp-amount input::placeholder,#transferModal .exp-amount input::placeholder{color:rgba(255,255,255,.25);text-shadow:none}
+#incomeModal .exp-f label,#transferModal .exp-f label{font-size:9px!important;font-weight:700;letter-spacing:1.6px!important;color:#37b6f5!important;margin:0 0 4px 2px!important}
+#incomeModal .exp-compact select,#incomeModal .exp-compact input[type=text],#incomeModal .exp-compact input[type=date],#transferModal .exp-compact select,#transferModal .exp-compact input[type=text],#transferModal .exp-compact input[type=date]{border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;color:#fff!important;min-height:44px!important;color-scheme:dark;outline:none!important}
+#incomeModal .exp-compact select:focus,#incomeModal .exp-compact input[type=text]:focus,#incomeModal .exp-compact input[type=date]:focus,#transferModal .exp-compact select:focus,#transferModal .exp-compact input[type=text]:focus,#transferModal .exp-compact input[type=date]:focus{border-color:rgba(2,151,222,.8)!important;box-shadow:0 0 0 3px rgba(2,151,222,.18)!important}
+#incomeModal .exp-compact select option,#transferModal .exp-compact select option{background:#0a1430;color:#fff}
+#incomeModal .exp-compact input::placeholder,#transferModal .exp-compact input::placeholder{color:rgba(255,255,255,.35)}
+#incomeModal .exp-compact .tag-choice,#incomeModal .tag-plus,#transferModal .exp-compact .tag-choice,#transferModal .tag-plus{border:1px solid rgba(255,255,255,.12)!important;border-radius:99px!important;background:rgba(255,255,255,.04)!important;color:#c5d4ea!important}
+#incomeModal .exp-compact .tag-choice:has(input:checked),#transferModal .exp-compact .tag-choice:has(input:checked){background:linear-gradient(135deg,#0297DE,#0a5f95)!important;border-color:#37b6f5!important;color:#fff!important}
+#incomeModal .tag-plus,#transferModal .tag-plus{border-style:dashed!important;color:#37b6f5!important}
+#incomeModal .exp-reserve-line,#transferModal .exp-reserve-line{color:#ffb9a3!important}
+#incomeModal .exp-actions,#transferModal .exp-actions{margin-top:4px}
+#incomeModal .exp-actions .primary,#transferModal .exp-actions .primary{min-height:52px;border:0!important;border-radius:16px!important;background:linear-gradient(135deg,#FC734D,#ff9b6e)!important;color:#fff!important;font-weight:800;letter-spacing:.3px;box-shadow:0 8px 24px rgba(252,115,77,.4)!important}
+#incomeModal .exp-actions .secondary,#transferModal .exp-actions .secondary{min-height:44px;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;background:rgba(255,255,255,.04)!important;color:#aab9d1!important}
+#incomeModal .exp-actions .danger-btn,#transferModal .exp-actions .danger-btn{border-color:rgba(252,115,77,.4)!important;color:#FC734D!important}
+#incomeModal .exp-amount:after{content:"СУММА ДОХОДА"!important}
+#transferModal .exp-amount:after{content:"СУММА ПЕРЕВОДА"!important}
+/* income uses green-free palette: blue/orange only */
+#incomeModal .exp-actions .primary,#transferModal .exp-actions .primary{background:linear-gradient(135deg,#0297DE,#37b6f5)!important;box-shadow:0 8px 24px rgba(2,151,222,.4)!important}
+#incomeModal .exp-amount:after{color:#37b6f5}
+#transferModal .exp-amount:after{color:#37b6f5}
+#incomeModal .exp-amount input,#transferModal .exp-amount input{color:#dff3ff!important;filter:drop-shadow(0 4px 14px rgba(2,151,222,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.7))}
+#incomeModal .expense-sheet:before,#transferModal .expense-sheet:before{content:"₽"}
+#transferModal .expense-sheet:before{content:"⇄";font-size:190px;right:10px}
+/* all modals */
+.expense-modal{background:rgba(2,5,14,.78)!important}
+.expense-modal .expense-sheet{border:1px solid rgba(2,151,222,.38)!important;border-radius:26px!important;background:radial-gradient(120% 70% at 0 0,rgba(2,151,222,.22),transparent 55%),radial-gradient(90% 60% at 100% 100%,rgba(252,115,77,.14),transparent 60%),linear-gradient(160deg,#0f1f45 0%,#070d1d 58%,#000 100%)!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 24px 70px rgba(0,0,0,.7)!important}
+.expense-modal .expense-head h2{font-weight:750}
+.expense-modal .expense-form select,.expense-modal .expense-form input,.expense-modal .expense-form textarea,.expense-modal .expense-sheet select,.expense-modal .expense-sheet textarea,.expense-modal .expense-sheet input:not([type=checkbox]):not([type=radio]){border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;color:#fff!important;color-scheme:dark;outline:none!important}
+.expense-modal .expense-sheet select:focus,.expense-modal .expense-sheet textarea:focus,.expense-modal .expense-sheet input:focus{border-color:rgba(2,151,222,.8)!important;box-shadow:0 0 0 3px rgba(2,151,222,.18)!important}
+.expense-modal .expense-sheet label{color:#7fb9d8}
+.expense-modal .actions .primary,.expense-modal .expense-sheet button.primary{border:0!important;border-radius:16px!important;background:linear-gradient(135deg,#FC734D,#ff9b6e)!important;color:#fff!important;font-weight:800;box-shadow:0 8px 24px rgba(252,115,77,.4)!important}
+.expense-modal .actions .secondary,.expense-modal .expense-sheet button.secondary{border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;background:rgba(255,255,255,.05)!important;color:#c5d4ea!important}
+.expense-modal .actions .danger-btn{border-color:rgba(252,115,77,.4)!important;color:#FC734D!important}
+/* pages */
+.card,.acc-hero,.acc-list,.debt-overview-card{border:1px solid rgba(2,151,222,.3)!important;border-radius:24px!important;background:radial-gradient(120% 60% at 0 0,rgba(2,151,222,.16),transparent 55%),radial-gradient(90% 60% at 100% 100%,rgba(252,115,77,.1),transparent 60%),linear-gradient(160deg,#0d1b3d 0%,#070d1d 60%,#020409 100%)!important;box-shadow:inset 0 1px rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.4)!important}
+.acc-tile,.debt-total,.debt-list-link{border:1px solid rgba(2,151,222,.26)!important;border-radius:20px!important;background:radial-gradient(110% 90% at 0 0,rgba(2,151,222,.14),transparent 60%),linear-gradient(160deg,#0e1b3a,#050a16 80%)!important}
+.acc-tile.big b,.acc-tile b,.acc-hero b{font-weight:800}
+.acc-hero b{background:linear-gradient(180deg,#fff 8%,#ffd2c4 45%,#FC734D 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 10px rgba(252,115,77,.45))}
+main select,main textarea,main input:not([type=checkbox]):not([type=radio]):not([type=range]){border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;color-scheme:dark}
+main select:focus,main textarea:focus,main input:focus{outline:none!important;border-color:rgba(2,151,222,.8)!important;box-shadow:0 0 0 3px rgba(2,151,222,.18)!important}
+main button.primary{border:0!important;border-radius:16px!important;background:linear-gradient(135deg,#FC734D,#ff9b6e)!important;color:#fff!important;font-weight:800;box-shadow:0 8px 24px rgba(252,115,77,.35)!important}
+main button.secondary{border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;background:rgba(255,255,255,.05)!important;color:#c5d4ea!important}
+.debt-filter{border-color:rgba(255,255,255,.12)!important;background:rgba(255,255,255,.04)!important}
+.debt-filter.active{background:linear-gradient(135deg,#0297DE,#0a5f95)!important;border-color:#37b6f5!important;color:#fff!important}

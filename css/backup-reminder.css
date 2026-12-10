@@ -1,0 +1,6 @@
+.backup-reminder{position:fixed;z-index:1500;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));width:min(calc(100vw - 24px),440px);box-sizing:border-box;padding:12px 13px;border:1px solid #5c3a2d;border-radius:16px;background:linear-gradient(135deg,#2b211d,#171d29);box-shadow:0 12px 34px #000b;color:#f3d6cb}
+.backup-reminder[hidden]{display:none}
+.backup-reminder b{display:block;font-size:13px;margin-bottom:4px;color:#ffb79b}
+.backup-reminder p{margin:0 0 10px;font-size:11px;line-height:1.45;color:#c9b7b0}
+.backup-reminder-actions{display:flex;gap:7px}
+.backup-reminder-actions button{flex:1;min-height:38px;padding:7px 6px!important;font-size:11px!important}

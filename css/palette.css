@@ -1,0 +1,8 @@
+:root{--brand-navy:#0a1430;--brand-blue:#0297de;--brand-orange:#fc734d}
+.tab-add{background:linear-gradient(145deg,#fc734d,#ff9a78)!important;box-shadow:0 6px 18px #fc734d55!important}
+.tab-add:before,.tab-add:after{border-color:#ff9a78!important}
+@keyframes addPulse{0%,100%{box-shadow:0 6px 18px #fc734d55;filter:none}50%{box-shadow:0 6px 26px #fc734daa;filter:brightness(1.1)}}
+#history .history-month-head{background:linear-gradient(90deg,#0297de,#0a5f9e)!important;border:0!important;border-radius:12px!important;color:#fff!important;box-shadow:0 4px 14px #0297de33}
+#history .history-month-head span{color:#fff!important}
+#history .history-day-head{background:#0a1430f0!important;border-left:3px solid #fc734d!important;border-bottom:1px solid #ffffff14!important;color:#fff!important;font-weight:600!important}
+#history .history-day-head>span:first-child:before{display:none}
