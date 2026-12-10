@@ -129,21 +129,4 @@
  renderSec();
  window.__lock={on:lon,unlock,renderSec};
 
- /* ========== восстановление ========== */
- const gId=()=>String((($('driveClientId')||{}).value)||localStorage.getItem('moi-finansy-drive-client-id-v1')||'').trim();
- const GR='moi-finansy-drive-granted-v1';
- function gToken(interactive){return new Promise(res=>{if(window.driveAccessToken)return res(true);const id=gId();if(!id){if(interactive)alert('Сначала вставьте Google OAuth Client ID в разделе «Резервные копии».');return res(false)}
-  if(!(window.google&&google.accounts&&google.accounts.oauth2)){if(interactive)alert('Модуль Google ещё загружается или нет интернета. Попробуйте через несколько секунд.');return res(false)}
-  try{const tc=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error)return res(false);driveAccessToken=r.access_token;localStorage.setItem(GR,'1');res(true)},error_callback:()=>res(false)});tc.requestAccessToken({prompt:localStorage.getItem(GR)?'':'consent'})}catch(e){res(false)}})}
- async function listDrive(){const q=encodeURIComponent("name contains 'moi-finansy-backup' and trashed=false");const r=await driveApi('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy='+encodeURIComponent('modifiedTime desc')+'&pageSize=30&fields='+encodeURIComponent('files(id,name,modifiedTime)')+'&spaces=drive');return (r&&r.files)||[]}
- async function restoreDrive(){if(!(await gToken(true)))return;let files;try{files=await listDrive()}catch(e){alert('Не удалось получить список копий: '+e.message);return}
-  const m=sheet('driveSheet','<h3>Копии на Google Drive</h3>'+(files.length?files.map(f=>'<div class="due" data-id="'+f.id+'"><b>'+esc(f.name)+'<span>'+new Date(f.modifiedTime).toLocaleString('ru-RU')+'</span></b><button type="button" class="ok">Вернуть</button></div>').join(''):'<p style="color:#9fb4d1;font-size:13px">Копий, созданных приложением, не найдено. Если ваш JSON лежит на Диске сам по себе, выберите «Из файла» и найдите его в Google Drive.</p>'));
-  m.hidden=false;m.querySelector('.sh').addEventListener('click',async e=>{const row=e.target.closest('.due');if(!row||!e.target.classList.contains('ok'))return;
-   try{const resp=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(row.dataset.id)+'?alt=media',{headers:{Authorization:'Bearer '+driveAccessToken}});if(!resp.ok)throw new Error('код '+resp.status);const txt=await resp.text();m.hidden=true;importJSONFile(new File([txt],'backup.json',{type:'application/json'}))}catch(x){alert('Не удалось скачать копию: '+x.message)}})}
- document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#restFile,#restDrive');if(!t)return;if(t.id==='restFile')$('restInput').click();else restoreDrive()});
- const ri=$('restInput');if(ri)ri.addEventListener('change',()=>{const f=ri.files&&ri.files[0];ri.value='';if(f)importJSONFile(f)});
- /* тихое переподключение Drive */
- let lastTry=0;
- function reconnect(){if(window.driveAccessToken||!localStorage.getItem(GR)||!gId())return;if(Date.now()-lastTry<60000)return;lastTry=Date.now();gToken(false).then(ok=>{if(ok&&typeof uploadDriveBackup==='function')uploadDriveBackup(false)})}
- 
-})();
+ })();

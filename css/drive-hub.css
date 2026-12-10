@@ -1,0 +1,44 @@
+/* Раздел «Резервная копия»: компактный блок с Google Диском и файлами. */
+.backup-hub .sectionhead{margin-bottom:10px}
+.bh-state{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;color:#aeb9c9;margin:0 0 12px}
+.bh-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#3c4657;box-shadow:0 0 0 3px #ffffff0a;transition:background .2s,box-shadow .2s}
+.bh-dot.ok{background:#5fd0a5;box-shadow:0 0 0 3px #5fd0a522}
+.bh-dot.busy{background:#60c4fa;box-shadow:0 0 0 3px #60c4fa22;animation:bhPulse 1.1s ease-in-out infinite}
+.bh-dot.error{background:#f08a6b;box-shadow:0 0 0 3px #f08a6b22}
+@keyframes bhPulse{50%{opacity:.35}}
+
+.bh-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bh-buttons button{min-height:42px;padding:10px 6px;font-size:12px;border-radius:12px}
+.bh-buttons button:disabled{opacity:.55;cursor:default}
+
+.bh-group{margin-top:14px;padding-top:13px;border-top:1px solid #ffffff0d}
+.bh-label{display:block;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#7d8898;margin-bottom:8px}
+.bh-group .bh-buttons{grid-template-columns:repeat(2,1fr)}
+.bh-group .bh-buttons button:only-child{grid-column:1/-1}
+
+#driveBackupStatus{margin-top:12px}
+#driveBackupStatus.is-error{border-color:#634a40;background:#29201c;color:#f3b49b}
+
+/* Список копий в окне восстановления */
+.drive-restore-list{display:flex;flex-direction:column;gap:8px;max-height:min(54vh,360px);overflow-y:auto;overscroll-behavior:contain;margin-top:12px}
+.drive-restore-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;border:1px solid #2b3b4b;border-radius:12px;background:#121d29;color:#e6eefb;text-align:left;cursor:pointer;transition:transform .12s ease,border-color .12s ease}
+.drive-restore-item b{display:block;font-size:12px;font-weight:650}
+.drive-restore-item small{display:block;margin-top:3px;color:#8fa3b8;font-size:10px}
+.drive-restore-item i{font-style:normal;color:#7fb6dd;font-size:15px;flex-shrink:0}
+.drive-restore-item:active{transform:scale(.985);border-color:#4f78b3}
+.drive-restore-empty{padding:14px;border:1px dashed #34475a;border-radius:12px;color:#91a4b5;font-size:12px;text-align:center;line-height:1.45}
+
+@media(max-width:380px){.bh-buttons{grid-template-columns:1fr 1fr}.bh-buttons.bh-cloud button:first-child{grid-column:1/-1}}
+
+html[data-theme="light"] .bh-state{color:#5B6D9E}
+html[data-theme="light"] .bh-dot{background:#B9C6E4;box-shadow:0 0 0 3px #09318D0f}
+html[data-theme="light"] .bh-dot.ok{background:#2E9E77;box-shadow:0 0 0 3px #2E9E7722}
+html[data-theme="light"] .bh-dot.busy{background:#2F87D6;box-shadow:0 0 0 3px #2F87D622}
+html[data-theme="light"] .bh-dot.error{background:#C4522F;box-shadow:0 0 0 3px #C4522F22}
+html[data-theme="light"] .bh-group{border-top-color:#E2E8F5}
+html[data-theme="light"] .bh-label{color:#5B6D9E}
+html[data-theme="light"] .drive-restore-item{border-color:#D3DCF0;background:#F3F6FC;color:#09318D}
+html[data-theme="light"] .drive-restore-item small{color:#5B6D9E}
+html[data-theme="light"] .drive-restore-item i{color:#3B6BC4}
+html[data-theme="light"] .drive-restore-empty{border-color:#D3DCF0;color:#5B6D9E}
+html[data-theme="light"] #driveBackupStatus.is-error{border-color:#E7C3B6;background:#FDF1EC;color:#9C4326}
