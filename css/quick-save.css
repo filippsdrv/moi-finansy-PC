@@ -1,0 +1,10 @@
+.quick-save{position:absolute;z-index:3;left:16px;top:21px;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.06));color:#9fdcff;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);transition:transform .18s ease,color .18s ease}
+.quick-save svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.quick-save:active{transform:scale(.92)}
+.quick-save:focus-visible{outline:2px solid #9fdcff;outline-offset:2px}
+.quick-save.busy{pointer-events:none;color:#fff}
+.quick-save.busy svg{animation:quickSaveBob 1s ease-in-out infinite}
+@keyframes quickSaveBob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+.dashboard-intro .intro-kicker{display:block;padding-left:48px;line-height:36px;margin-top:-8px}
+html[data-theme="light"] .quick-save{color:#09318D;border-color:rgba(9,49,141,.18);background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(235,243,255,.7));box-shadow:0 6px 16px rgba(9,49,141,.14),inset 0 1px 0 #fff}
+@media(prefers-reduced-motion:reduce){.quick-save.busy svg{animation:none}}

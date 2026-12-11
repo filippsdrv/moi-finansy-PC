@@ -1,0 +1,1 @@
+(function(){var b=document.getElementById('quickSaveBtn');if(!b)return;b.addEventListener('click',function(){if(b.classList.contains('busy'))return;var d=window.DriveBackup;if(!d||!d.save)return;b.classList.add('busy');Promise.resolve(d.save()).catch(function(){}).then(function(){b.classList.remove('busy')})})})();
