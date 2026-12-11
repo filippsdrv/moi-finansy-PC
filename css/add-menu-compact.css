@@ -1,0 +1,11 @@
+.add-menu{padding:16px}
+.add-menu-sheet{width:min(100%,268px)!important;gap:6px!important;padding:10px!important;border-radius:18px!important}
+.am-title{font-size:9px!important;font-weight:600!important;letter-spacing:1.6px!important;margin:0 4px 4px!important}
+.add-menu-sheet .am-btn{min-height:0!important;gap:10px!important;padding:7px 10px!important;border-radius:12px!important;box-shadow:none!important}
+.add-menu-sheet .am-btn:active{transform:scale(.98)}
+.am-ic{width:28px!important;height:28px!important;background:rgba(255,255,255,.12)!important}
+.am-ic svg{width:15px!important;height:15px!important;stroke-width:2.2!important}
+.am-tx{gap:0!important}
+.am-tx b{font-size:12.5px!important;font-weight:500!important;line-height:1.2!important;letter-spacing:.2px}
+.am-tx small{font-size:10px!important;line-height:1.2!important;font-weight:400!important;opacity:.7!important}
+html[data-theme="light"] .add-menu-sheet .am-btn{box-shadow:none!important}
