@@ -1,0 +1,11 @@
+.tabs .tab .nav-icon{width:24px!important;height:24px!important;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .2s ease!important}
+.tabs .tab .nav-icon svg{width:22px!important;height:22px!important;stroke-width:1.45!important;transition:stroke-width .24s ease}
+.tabs .tab>span:not(.nav-icon){font-weight:500!important;letter-spacing:.1px;opacity:.78;transition:opacity .2s ease,color .2s ease}
+.tabs .tab:hover .nav-icon{transform:translateY(-1px)}
+.tabs .tab:hover>span:not(.nav-icon){opacity:1}
+.tabs .tab:active .nav-icon{transform:scale(.88)}
+.tabs .tab.active .nav-icon svg{stroke-width:1.75!important}
+.tabs .tab.active>span:not(.nav-icon){font-weight:650!important;opacity:1}
+.tabs .tab.active:before{top:-4px;left:38%;right:38%;height:2px;border-radius:0 0 2px 2px}
+.tabs .tab:focus-visible{outline:1px solid currentColor;outline-offset:-4px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.tabs .tab .nav-icon,.tabs .tab .nav-icon svg,.tabs .tab>span:not(.nav-icon){transition:none!important}}
