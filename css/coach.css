@@ -1,12 +1,12 @@
 .coach{margin:0}
 .coach-orb{position:absolute;z-index:5;top:12px;right:14px;width:40px;height:40px;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5fc8f5,#0297DE 60%,#065a8a);color:#fff;font-size:18px;line-height:40px;text-align:center;cursor:pointer;box-shadow:0 0 14px rgba(2,151,222,.55)}
 .coach-orb span{position:relative;z-index:2}
-.coach-orb i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(95,200,245,.7);animation:coachPulse 2.6s ease-out infinite;pointer-events:none}.coach-orb i.r2{animation-delay:1.3s}
+.coach-orb i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(95,200,245,.7);opacity:0;pointer-events:none}.coach-orb i.r2{animation-delay:1.3s}
 .coach-orb em{position:absolute;z-index:3;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fc734d;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;box-shadow:0 0 0 2px #0a1430}
-.coach-orb.hot{background:radial-gradient(circle at 35% 30%,#ffb199,#fc734d 60%,#b8421f);box-shadow:0 0 18px rgba(252,115,77,.75)}.coach-orb.hot i{border-color:rgba(252,115,77,.85);animation-duration:1.5s}.coach-orb.hot i.r2{animation-delay:.75s}
-.coach-orb.calm i{animation:none;opacity:0}.coach-orb.calm{box-shadow:0 0 8px rgba(2,151,222,.3);opacity:.85}
+.coach-orb.hot{background:radial-gradient(circle at 35% 30%,#ffb199,#fc734d 60%,#b8421f);box-shadow:0 0 18px rgba(252,115,77,.75)}.coach-orb.hot i{border-color:rgba(252,115,77,.85);animation:coachPulse 1.5s ease-out infinite}.coach-orb.hot i.r2{animation-delay:.75s}
+.coach-orb.calm{box-shadow:0 0 8px rgba(2,151,222,.3);opacity:.85}
 @keyframes coachPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
-@media (prefers-reduced-motion:reduce){.coach-orb i{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){.coach-orb i,.coach-orb.hot i{animation:none;opacity:0}}
 #coachBody .fc{margin:0 0 6px;padding:14px;border:1px solid rgba(2,151,222,.4);border-radius:20px;background:radial-gradient(120% 120% at 0 0,rgba(2,151,222,.18),transparent 60%),linear-gradient(160deg,#0e2447,#0a1430)}
 #coachBody .fh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#coachBody .fh b{font-size:14px;color:#fff}#coachBody .fh span{font-size:12px;color:#9fb1cf;white-space:nowrap}
 #coachBody .fb{height:8px;margin:10px 0;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}#coachBody .fb u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#0297DE,#5fc8f5)}
