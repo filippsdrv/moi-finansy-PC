@@ -9,8 +9,14 @@
 .hm-fl-back{transform:rotateY(180deg);justify-content:center}
 .hm-fl-front>span{font-size:8px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#37b6f5;white-space:nowrap}
 .hm-fl-front i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;line-height:1;color:#7f93b3}
-.hm-side{width:44%;max-width:44%;align-self:stretch;display:flex;flex-direction:column;gap:7px}
-.hm-fl{flex:1 1 0;min-height:44px}
+.hm-bufrow{flex-direction:column;align-items:stretch!important}
+.hm-card .hm-side{flex:none!important;width:100%!important;max-width:none!important;align-self:stretch;display:flex!important;flex-direction:row!important;gap:7px;margin-top:10px}
+.hm-card .hm-side .hm-fl{flex:1 1 0;min-width:0;height:46px;margin:0;padding:0}
+.hm-card .hm-side .hm-fl-face{flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px 4px}
+.hm-card .hm-side .hm-fl-front>span{flex:none;white-space:normal;text-align:center;font-size:8px;letter-spacing:.5px;line-height:1.15}
+.hm-card .hm-side .hm-fl-front svg{width:18px;height:18px}
+.hm-card .hm-side .hm-fl-front i{right:5px}
+.iv-card .iv-spark{display:none}
 .hm-fl-face{flex-direction:row;align-items:center;gap:8px;padding:6px 10px}
 .hm-fl-front svg{flex:none;width:16px;height:16px;fill:none;stroke:#37b6f5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hm-fl-port .hm-fl-front svg{stroke:#FC734D}
