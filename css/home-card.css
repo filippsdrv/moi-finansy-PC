@@ -34,6 +34,11 @@
 .hm-all{flex:none;margin:10px 0 0!important;padding:14px 16px!important;border-radius:18px!important;border-color:rgba(2,151,222,.28)!important;background:linear-gradient(100deg,rgba(2,151,222,.14),#050a16 70%)!important}
 .hm-all span{font-size:10px!important;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#37b6f5}
 .hm-all b{font-size:clamp(16px,5vw,20px)!important;font-weight:800;color:#fff!important}
+.hm-debt-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:stretch}
+.hm-debt-row .hm-debt,.hm-debt-row .hm-all{margin:0!important;min-height:58px;box-sizing:border-box;padding:14px 16px!important;justify-content:space-between;align-items:center}
+.hm-debt-row .hm-debt i{font-style:normal;font-size:20px;line-height:1;color:#FC734D}
+.hm-debt-row .hm-all i{font-style:normal;font-size:20px;line-height:1;color:#7f93b3}
+.hm-apart{cursor:default}.hm-apart:active{transform:none}
 .hm-flow.month-flow{display:none!important}
 @media(max-width:620px){
 body:has(#home.active) #home.active{height:calc(100dvh - 78px - env(safe-area-inset-bottom))!important;min-height:0!important;max-height:none!important}

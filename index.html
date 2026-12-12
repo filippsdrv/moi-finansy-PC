@@ -19,16 +19,15 @@
 <section class="hm-top" aria-label="Главные счета">
  <div class="hm-card"><div class="hm-wm" id="hmWm" aria-hidden="true">МЕСЯЦ</div>
   <div class="hm-kick"><span>ТЕКУЩИЙ МЕСЯЦ<em id="hmMonth"></em></span></div>
-  <div class="hm-bufrow"><div class="hm-bufwrap"><small>БУФЕР · МОЖНО ТРАТИТЬ</small><b id="dashBuffer">0 ₽</b></div><div class="hm-side"><button type="button" class="hm-apart" data-go="accounts" aria-label="Отдельно: всё кроме буфера"><span>Отдельно</span><b id="dashApart">0 ₽</b></button><div class="hm-total"><span>Общий баланс</span><b id="dashTotalBalance">0 ₽</b></div></div></div>
-  <div class="hm-stats"><div><b id="hmAvgExp">0 ₽</b><span>Расход в день · 30 дн</span></div><div><b id="hmAvgInc">0 ₽</b><span>Заработок в день · 30 дн</span></div></div>
+  <div class="hm-bufrow"><div class="hm-bufwrap"><small>БУФЕР · МОЖНО ТРАТИТЬ</small><b id="dashBuffer">0 ₽</b></div><div class="hm-side"><div class="hm-apart" aria-label="Отдельно: всё кроме буфера"><span>Отдельно</span><b id="dashApart">0 ₽</b></div><div class="hm-total"><span>Общий баланс</span><b id="dashTotalBalance">0 ₽</b></div></div></div>
+  <div class="hm-stats"><div data-stat="exp"><span>Расход в день · 30 дн</span></div><div data-stat="inc"><span>Заработок в день · 30 дн</span></div></div>
  </div>
  <div class="hm-pair">
   <button type="button" class="hm-tile hm-rent" data-go="accounts"><span>Аренда</span><b id="dashRent">0 ₽</b><i class="hm-bar"><u id="dashRentBar"></u></i><small id="dashRentProg"></small></button>
   <button type="button" class="hm-tile hm-cushion" data-go="accounts"><span>Подушка</span><b id="dashCushion">0 ₽</b><small>запас на чёрный день</small></button>
  </div>
- <div class="hm-debt health-debt" id="dashReserveDebtTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Открыть расшифровку долга резервам"><span>Долг резервам</span><b id="dashReserveDebt">0 ₽</b></div>
+ <div class="hm-debt-row"><div class="hm-debt health-debt" id="dashReserveDebtTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Открыть расшифровку долга резервам"><span>Долг резервам</span><i aria-hidden="true">›</i></div><button class="hm-all" id="openAccountsStack" type="button" aria-label="Открыть все счета"><span>Все счета</span><i aria-hidden="true">›</i></button></div>
 </section>
-<button class="hm-all" id="openAccountsStack" type="button" aria-label="Открыть все счета"><span>Все счета</span><small id="dashAccountCount">10 счетов</small><b id="dashAccountsTotal">0 ₽</b><i aria-hidden="true">›</i></button>
 <section class="month-flow hm-flow" aria-label="Доходы и расходы за текущий месяц">
   <div class="month-flow-item income-flow" id="dashMonthIncomeTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Показать доходы за месяц"><span id="dashMonthIncomeLabel">Доход за месяц</span><b id="dashMonthIncome">0 ₽</b></div>
   <div class="month-flow-item expense-flow" id="dashMonthExpenseTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Показать расходы за месяц"><span id="dashMonthExpenseLabel">Расход за месяц</span><b id="dashMonthExpense">0 ₽</b></div>

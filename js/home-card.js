@@ -12,7 +12,6 @@
   const d=new Date(),m=MN[d.getMonth()];
   const w=$('hmWm');if(w)w.textContent=d.getMonth()+1;const k=$('hmMonth');if(k)k.textContent=m;
   const now=new Date(),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  const A=window.__avg30();$('hmAvgExp').textContent=fmt(Math.round(A.exp));$('hmAvgInc').textContent=fmt(Math.round(A.inc));
   fit();
  }
  const orig=window.renderDashboard;
