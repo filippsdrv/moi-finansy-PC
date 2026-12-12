@@ -1,5 +1,5 @@
 (function(){
- const BACK_MS=4000;
+ const BACK_MS=2000;
  const timers=new WeakMap();
  function setFlip(b,on){
   clearTimeout(timers.get(b));
