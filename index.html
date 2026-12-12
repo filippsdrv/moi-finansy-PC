@@ -14,21 +14,21 @@
   <button type="button" class="quick-save" id="quickSaveBtn" aria-label="Сохранить копию в Google Диск" title="Сохранить в Google Диск"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5z"/><path d="M12 17v-6m0 0-2.5 2.5M12 11l2.5 2.5"/></svg></button><button type="button" class="coach-orb new" id="coachOrb" aria-label="Наставник: что сделать сейчас"><i></i><i class="r2"></i><span>✦</span><em id="coachBadge" hidden></em></button><div class="intro-copy"><span class="intro-kicker">Персональная финансовая система</span><h1>Мои <span>финансы</span></h1><p>Полный контроль сегодня<br>для больших целей завтра</p></div>
 
   <svg class="intro-chart" viewBox="0 0 720 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="introLine" x1="0" x2="1"><stop offset="0" stop-color="#ff7d55"/><stop offset=".44" stop-color="#ff7d55"/><stop offset=".53" stop-color="#189de5"/><stop offset="1" stop-color="#189de5"/></linearGradient><linearGradient id="introTrail" x1="0" x2="1"><stop offset="0" stop-color="#ff6e42" stop-opacity="0"/><stop offset="1" stop-color="#ff6e42" stop-opacity=".22"/></linearGradient></defs><path class="intro-trail" d="M0 100 C90 90 145 124 220 112 S280 118 324 139" fill="none" stroke="url(#introTrail)" stroke-width="2"/><path class="intro-main-line" d="M0 101 C90 100 145 122 220 111 C270 104 302 145 355 135 C420 124 455 91 515 87 C590 80 625 26 720 14" fill="none" stroke="url(#introLine)" stroke-width="3.5" vector-effect="non-scaling-stroke"/><g class="intro-drops"><path d="M220 111V170M355 135V170M515 87V170M650 39V170M695 18V170"/><circle cx="220" cy="111" r="4"/><circle cx="355" cy="135" r="6"/><circle cx="515" cy="87" r="5"/><circle cx="650" cy="39" r="5"/><circle cx="695" cy="18" r="7"/></g></svg>
-  <div class="home-financial-mode" id="homeFinancialModeStatus" aria-live="polite"></div>
 </section>
+<div class="home-financial-mode" id="homeFinancialModeStatus" aria-live="polite"></div>
 <section class="hm-top" aria-label="Главные счета">
  <div class="hm-card"><div class="hm-wm" id="hmWm" aria-hidden="true">МЕСЯЦ</div>
   <div class="hm-kick"><span>ТЕКУЩИЙ МЕСЯЦ<em id="hmMonth"></em></span></div>
-  <div class="hm-bufrow"><div class="hm-bufwrap"><small>БУФЕР · МОЖНО ТРАТИТЬ</small><b id="dashBuffer">0 ₽</b></div><button type="button" class="hm-apart" data-go="accounts" aria-label="Отдельно: всё кроме буфера"><span>Отдельно</span><b id="dashApart">0 ₽</b><small>всё кроме буфера</small></button></div>
-  <div class="hm-stats"><div><b id="dashTotalBalance">0 ₽</b><span>Общий баланс</span></div><div><b id="hmAvgExp">0 ₽</b><span>Расход в день · 30 дн</span></div><div><b id="hmAvgInc">0 ₽</b><span>Заработок в день · 30 дн</span></div></div>
+  <div class="hm-bufrow"><div class="hm-bufwrap"><small>БУФЕР · МОЖНО ТРАТИТЬ</small><b id="dashBuffer">0 ₽</b></div></div>
+  <div class="hm-side"><button type="button" class="hm-fl hm-fl-apart" data-flip aria-pressed="false" aria-label="Отдельно: показать сумму"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg><span>Отдельно</span></span><span class="hm-fl-face hm-fl-back"><b id="dashApart">0 ₽</b></span></span></button><button type="button" class="hm-fl hm-fl-total" data-flip aria-pressed="false" aria-label="Общий баланс: показать сумму"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5h8.5"/></svg><span>Общий баланс</span></span><span class="hm-fl-face hm-fl-back"><b id="dashTotalBalance">0 ₽</b></span></span></button><button type="button" class="hm-fl hm-fl-port" id="ivOpen" aria-label="Открыть портфель: инвестиции"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg><span>Портфель</span></span></span></button></div>
+  <div class="hm-stats"><div data-stat="exp"><span>Расход в день · 30 дн</span></div><div data-stat="inc"><span>Заработок в день · 30 дн</span></div></div>
  </div>
  <div class="hm-pair">
   <button type="button" class="hm-tile hm-rent" data-go="accounts"><span>Аренда</span><b id="dashRent">0 ₽</b><i class="hm-bar"><u id="dashRentBar"></u></i><small id="dashRentProg"></small></button>
   <button type="button" class="hm-tile hm-cushion" data-go="accounts"><span>Подушка</span><b id="dashCushion">0 ₽</b><small>запас на чёрный день</small></button>
  </div>
- <div class="hm-debt health-debt" id="dashReserveDebtTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Открыть расшифровку долга резервам"><span>Долг резервам</span><b id="dashReserveDebt">0 ₽</b></div>
+ <div class="hm-debt-row"><div class="hm-debt health-debt" id="dashReserveDebtTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Открыть расшифровку долга резервам"><span>Долг резервам</span><i aria-hidden="true">›</i></div><button class="hm-all" id="openAccountsStack" type="button" aria-label="Открыть все счета"><span>Все счета</span><i aria-hidden="true">›</i></button></div>
 </section>
-<button class="hm-all" id="openAccountsStack" type="button" aria-label="Открыть все счета"><span>Все счета</span><small id="dashAccountCount">10 счетов</small><b id="dashAccountsTotal">0 ₽</b><i aria-hidden="true">›</i></button>
 <section class="month-flow hm-flow" aria-label="Доходы и расходы за текущий месяц">
   <div class="month-flow-item income-flow" id="dashMonthIncomeTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Показать доходы за месяц"><span id="dashMonthIncomeLabel">Доход за месяц</span><b id="dashMonthIncome">0 ₽</b></div>
   <div class="month-flow-item expense-flow" id="dashMonthExpenseTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Показать расходы за месяц"><span id="dashMonthExpenseLabel">Расход за месяц</span><b id="dashMonthExpense">0 ₽</b></div>
@@ -39,7 +39,7 @@
 <section id="accounts" class="page accounts-page">
  <div class="acc-top"><button type="button" class="acc-back" id="accountsBack" aria-label="Назад">←</button><h2>Счета</h2></div>
  <div class="acc-hero"><span>Общий баланс</span><strong id="accountsPageTotal">0 ₽</strong><small id="accountsPageCount"></small></div>
- <button type="button" class="iv-entry" id="ivOpen"><span class="iv-entry-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/><rect style="display:none" x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="iv-entry-tx"><b>Инвестиции</b><small>Торгуемые и заблокированные активы</small></span><strong id="ivEntryVal">0 ₽</strong><i>›</i></button>
+ 
  <div class="acc-sheet" id="accountsEnvelopes"></div>
  <div class="acc-foot">Нажми на счёт, чтобы сверить остаток</div>
 </section>
@@ -426,5 +426,8 @@
 <link rel="stylesheet" href="css/tap-feedback.css">
 <link rel="stylesheet" href="css/quick-save.css">
 <link rel="stylesheet" href="css/add-menu-compact.css"><link rel="stylesheet" href="css/nav-glass.css">
+<link rel="stylesheet" href="css/main-menu-numbers.css">
+<link rel="stylesheet" href="css/main-menu-flip.css">
+<script src="js/main-menu-flip.js"></script>
 <script src="js/tap-feedback.js"></script>
 </body></html>

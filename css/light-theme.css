@@ -303,12 +303,6 @@ html[data-theme="light"] body{background-image:linear-gradient(180deg,#F3F6FC 0%
 @media(max-width:620px){html[data-theme="light"] body:has(#home.active){background-image:linear-gradient(180deg,#F3F6FC 0%,#FFFFFF 90px,#F3F6FC 260px) !important}}
 @media(min-width:621px){html[data-theme="light"] body:has(#home.active){background-image:linear-gradient(180deg,#F3F6FC 0%,#FFFFFF 110px,#F3F6FC 300px) !important}}
 html[data-theme="light"] body,html[data-theme="light"] body:has(#home.active){background-color:#F3F6FC !important;background-image:linear-gradient(180deg,rgba(255,255,255,0.12) 0%,transparent 16%,transparent 68%,rgba(255,255,255,0.35) 87%,#F3F6FC 100%),var(--art-dark) !important}
-html[data-theme="light"] .home-financial-mode{border:1px solid rgba(9,49,141,0.216);background:linear-gradient(100deg,rgba(255,255,255,0.88),rgba(255,255,255,0.78));box-shadow:0 5px 18px rgba(9,49,141,0.064);color:#09318D}
-html[data-theme="light"] .home-financial-mode-label{color:#09318D}
-html[data-theme="light"] .home-financial-mode-name{color:#09318D}
-html[data-theme="light"] .home-financial-mode-detail{color:#09318D}
-html[data-theme="light"] .home-financial-mode-track{background:rgba(255,255,255,0.2)}
-html[data-theme="light"] .home-financial-mode-progress{background:linear-gradient(90deg,#F59ACC 0%,#09318D 48%,#09318D 100%);box-shadow:0 0 8px rgba(9,49,141,0.2)}
 @media(max-width:620px){html[data-theme="light"] body:has(#parameters.active) main,html[data-theme="light"] body:has(#analytics.active) main{background:#F3F6FC}}
 html[data-theme="light"] .settings-menu-item{border:1px solid #D3DCF0;background:linear-gradient(145deg,rgba(255,255,255,0.98),rgba(255,255,255,0.99));box-shadow:inset 0 1px rgba(9,49,141,0.01)}
 html[data-theme="light"] .settings-menu-item:active{border-color:#8A9BC4}
@@ -920,7 +914,7 @@ html[data-theme="light"] #artBg{filter:none!important}
 html[data-theme="light"] #artBg{background:radial-gradient(circle 240px at 100% 38%,rgba(245,154,204,.95) 0,rgba(245,154,204,.45) 50%,transparent 100%),radial-gradient(circle 200px at 0% 60%,rgba(255,255,255,.14) 0,transparent 100%),linear-gradient(180deg,#09318D 0,#0b3a9f 62%,rgba(9,49,141,0) 100%)!important}
 html[data-theme="light"] #artBg .ah-logo{display:block!important;mix-blend-mode:lighten!important;filter:none!important}
 html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.2)!important;color:#fff!important;border-color:rgba(255,255,255,.45)!important}
-html[data-theme="light"] .card,html[data-theme="light"] .hm-card,html[data-theme="light"] .hm-tile,html[data-theme="light"] .hm-all,html[data-theme="light"] .home-financial-mode{background:#fff!important;border:1px solid rgba(9,49,141,.14)!important;box-shadow:0 10px 30px rgba(9,49,141,.08)!important}
+html[data-theme="light"] .card,html[data-theme="light"] .hm-card,html[data-theme="light"] .hm-tile,html[data-theme="light"] .hm-all{background:#fff!important;border:1px solid rgba(9,49,141,.14)!important;box-shadow:0 10px 30px rgba(9,49,141,.08)!important}
 html[data-theme="light"] .chip,html[data-theme="light"] .alloc,html[data-theme="light"] .compact-alloc{background:#F6F8FD!important;border:1px solid rgba(9,49,141,.1)!important}
 html[data-theme="light"] .tabs{background:#fff!important;border-top:1px solid rgba(9,49,141,.12)!important;box-shadow:0 -8px 24px rgba(9,49,141,.06)}
 html[data-theme="light"] .tab.active{background:rgba(245,154,204,.22)!important;color:#09318D!important;box-shadow:inset 0 0 0 1px rgba(245,154,204,.9)!important}

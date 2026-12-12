@@ -1,18 +1,63 @@
 (function(){
+  const RING=2*Math.PI*38;
+  let expanded=false;
+  const fmtMonths=n=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:1});
+  const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';
+  function monthlyPace(){
+    const now=new Date(),from=ymd(new Date(now.getFullYear(),now.getMonth()-2,1));
+    let sum=0;
+    (state.records||[]).forEach(r=>{
+      if((r.date||'')<from)return;
+      (r.items||[]).forEach(i=>{if(i.name==='Подушка')sum+=Number(i.amount)||0});
+      sum+=Number(r.reserveAllocation&&r.reserveAllocation.cushion)||0;
+    });
+    return sum/3;
+  }
+  function eta(months){
+    if(months<1)return '≈ '+Math.max(1,Math.ceil(months*4.33))+' нед.';
+    return '≈ '+fmtMonths(months)+' мес.';
+  }
   function renderHomeFinancialModeStatus(){
     const root=document.getElementById('homeFinancialModeStatus');
     if(!root||typeof window.getHomeFinancialModeData!=='function')return;
+    if(!root.dataset.bound){
+      root.dataset.bound='1';
+      root.addEventListener('click',e=>{
+        if(e.target.closest('[data-fm-toggle]')){expanded=!expanded;renderHomeFinancialModeStatus();return}
+        if(e.target.closest('[data-fm-compare]')&&window.openModeCompare)window.openModeCompare();
+      });
+    }
     const data=window.getHomeFinancialModeData();
-    const months=data.cushion/data.expenses;
-    const nextMonths=data.next?Math.max(0,Number(data.next.lowMonths)||0):null;
-    const remaining=data.next?Math.max(0,nextMonths-months):0;
-    const progress=data.next&&nextMonths>0?Math.max(0,Math.min(100,months/nextMonths*100)):100;
-    const fmtMonths=n=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:1});
-    const modeName=String(data.mode&&data.mode.name||'Безопасность');
-    const detail=data.next
-      ? `<span>Подушка: ${fmtMonths(months)} мес. расходов</span><span>Следующий: ${escapeHtml(String(data.next.name||''))} · ${fmtMonths(remaining)} мес.</span>`
-      : `<span>Подушка: ${fmtMonths(months)} мес. расходов</span><span>Максимальный режим</span>`;
-    root.innerHTML=`<span class="home-financial-mode-label">Финансовый режим</span><strong class="home-financial-mode-name">${escapeHtml(modeName)}</strong><div class="home-financial-mode-detail">${detail}</div><div class="home-financial-mode-track" role="progressbar" aria-label="Прогресс до следующего финансового режима" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><div class="home-financial-mode-progress" style="width:${progress}%"></div></div>`;
+    const expenses=data.expenses,cushion=data.cushion,months=cushion/expenses;
+    const next=data.next,nextMonths=next?Math.max(0,Number(next.lowMonths)||0):0;
+    const progress=next&&nextMonths>0?Math.max(0,Math.min(100,months/nextMonths*100)):100;
+    const need=next?Math.max(0,nextMonths*expenses-cushion):0;
+    const pace=monthlyPace();
+    const modeName=escapeHtml(String(data.mode&&data.mode.name||'Безопасность'));
+    let key,title,sub,hint;
+    if(!next){
+      key='max';title='Максимальный режим';sub='подушка '+fmtMonths(months)+' мес. расходов';
+      hint='Все режимы открыты. Подушка держит '+fmtMonths(months)+' мес. расходов.';
+    }else if(cushion<=0){
+      key='start';title='Подушка пока пуста';sub='следующий: '+escapeHtml(String(next.name||''))+' · '+fmtMonths(nextMonths)+' мес.';
+      hint='Начни с первого взноса. Даже небольшая сумма сдвинет прогресс.';
+    }else{
+      key='progress';title='Осталось '+fmtMonths(nextMonths-months)+' мес.';sub='до режима «'+escapeHtml(String(next.name||''))+'»';
+      hint=pace>0
+        ? 'При темпе ~<b>'+fmt(pace)+'</b> в месяц переход через <b>'+eta(need/pace)+'</b>.'
+        : 'За последние 3 мес. в подушку ничего не попадало. Добавь регулярный взнос, и появится прогноз.';
+    }
+    const steps=(data.modes||[]).map((m,idx)=>{const n=idx+1;return '<div class="fm-step'+(n<data.current?' done':n===data.current?' cur':'')+'"></div>'}).join('');
+    const labels=(data.modes||[]).map((m,idx)=>'<span class="'+(idx+1===data.current?'cur':'')+'">'+escapeHtml(String(m.name))+'</span>').join('');
+    const more=next?'<div class="fm-row"><span>Цель «'+escapeHtml(String(next.name||''))+'»</span><b>'+fmt(nextMonths*expenses)+'</b></div><div class="fm-row"><span>Не хватает</span><b>'+fmt(need)+'</b></div>':'';
+    root.innerHTML='<div class="fm-wrap"><div class="fm-card fm-'+key+'">'
+      +'<div class="fm-body"><div class="fm-ring"><svg viewBox="0 0 92 92" width="60" height="60" aria-hidden="true"><defs><linearGradient id="fmRingGrad"><stop offset="0" stop-color="#ff7f58"/><stop offset=".5" stop-color="#b97ef3"/><stop offset="1" stop-color="#249fe2"/></linearGradient></defs><circle class="fm-ring-bg" cx="46" cy="46" r="38"/><circle class="fm-ring-fg" cx="46" cy="46" r="38" stroke-dasharray="'+(progress/100*RING).toFixed(2)+' '+RING.toFixed(2)+'"/></svg><div class="fm-ring-val"><b>'+fmtMonths(months)+'</b></div></div>'
+      +'<div class="fm-info"><div class="fm-label">Финансовый режим · <span class="fm-mode">'+modeName+'</span></div><div class="fm-title">'+title+'</div><div class="fm-sub">'+sub+'</div></div>'
+      +'<button type="button" class="fm-toggle" data-fm-toggle aria-expanded="'+expanded+'">'+(expanded?'▴':'▾')+'</button></div>'
+      +'<div class="fm-more"'+(expanded?'':' hidden')+'><div class="fm-hint">'+hint+'</div>'
+      +'<div class="fm-steps">'+steps+'</div><div class="fm-steps-lbl">'+labels+'</div>'
+      +'<div class="fm-row"><span>Подушка сейчас</span><b>'+fmt(cushion)+'</b></div><div class="fm-row"><span>Расходы в месяц</span><b>'+fmt(expenses)+'</b></div>'+more+'<div class="fm-row"><span>Темп за 3 мес.</span><b>'+(pace>0?fmt(pace)+' / мес.':'нет взносов')+'</b></div><button type="button" class="fm-compare" data-fm-compare>Сравнить режимы →</button></div>'
+      +'</div></div>';
   }
   window.renderHomeFinancialModeStatus=renderHomeFinancialModeStatus;
   if(typeof window.renderDashboard==='function'){

@@ -54,8 +54,8 @@
   $('statModal').hidden=false;
  }
  document.addEventListener('click',e=>{
-  const c=e.target.closest&&e.target.closest('.hm-stats>div');
-  if(c){const b=c.querySelector('b');if(b&&b.id==='hmAvgExp')open('exp');else if(b&&b.id==='hmAvgInc')open('inc');return}
+  const c=e.target.closest&&e.target.closest('.hm-stats>div[data-stat]');
+  if(c){open(c.dataset.stat);return}
   if(e.target.id==='statClose'||e.target.id==='statModal')$('statModal').hidden=true;
  });
 })();

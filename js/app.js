@@ -162,7 +162,6 @@ const total=builtInTotal+customTotal-reserveDebtDeduction;
 $('dashTotalBalance').textContent=fmt(total);
 $('dashApart').textContent=fmt(total-(Number(b.buffer)||0));
 $('dashRent').textContent=fmt(b.rent||0);
-$('dashReserveDebt').textContent=fmt(b.reserveDebt||0);
 $('dashCushion').textContent=fmt(b.cushion||0);
 const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
 const monthLabel=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});$('dashMonthIncomeLabel').textContent='Доход · '+monthLabel;$('dashMonthExpenseLabel').textContent='Расходы · '+monthLabel;
@@ -178,8 +177,6 @@ let accounts=env.map(([name,key])=>({name,key,balance:Number(b[key])||0,excluded
 const custom=[...(state.customAccounts||[])].sort((a,b)=>{const ia=order.indexOf('custom:'+a.id),ib=order.indexOf('custom:'+b.id);return (ia<0?999:ia)-(ib<0?999:ib)});
 custom.forEach(acc=>accounts.push({name:acc.name,key:'custom:'+acc.id,balance:Number(acc.balance)||0,excluded:state.accountVisibility?.['custom:'+acc.id]===false}));
 const visibleTotal=accounts.reduce((sum,a)=>sum+(a.excluded?0:a.balance),0)-['wantsSmall','people'].reduce((sum,key)=>sum+((state.accountVisibility?.[key]===false)?0:Math.max(0,Number(state.reserveDebtByAccount?.[key])||0)),0);
-$('dashAccountCount').textContent=accounts.length+' '+(accounts.length===1?'счёт':accounts.length<5?'счёта':'счетов');
-$('dashAccountsTotal').textContent=fmt(visibleTotal);
 $('accountsPageTotal').textContent=fmt(visibleTotal);
 $('accountsEnvelopes').innerHTML=accounts.map(a=>{const accountDebt=Math.max(0,Number(state.reserveDebtByAccount?.[a.key])||0);const debtAlert=accountDebt>0;return `<div class="dash-envelope ${a.excluded?'account-excluded':''} ${debtAlert?'debt-alert':''}" data-account-key="${escapeHtml(a.key)}"><span class="label">${escapeHtml(a.name)}</span><span class="account-values"><b>${fmt(a.balance)}</b>${debtAlert?`<small class="account-debt-total">${fmt(accountDebt)}</small>`:''}</span></div>`}).join('');
 renderUnifiedOperations();

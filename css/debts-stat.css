@@ -1,6 +1,5 @@
 /* stat tiles clickable */
 .hm-stats>div{cursor:pointer}.hm-stats>div:active{border-color:rgba(2,151,222,.7)}
-.hm-stats>div:nth-child(1){cursor:default}
 /* stat modal */
 #statModal .expense-sheet{position:relative;overflow:hidden auto;padding:18px 16px 16px!important;max-width:440px;width:100%}
 #statModal .expense-head h2{margin:0!important;font-size:10px!important;font-weight:700!important;letter-spacing:1.9px;text-transform:uppercase;color:#37b6f5}
