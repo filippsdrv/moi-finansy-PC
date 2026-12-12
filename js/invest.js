@@ -106,7 +106,7 @@
   document.addEventListener('click',e=>{
    const t=e.target;if(!t.closest)return;
    if(t.closest('#ivOpen')){showPage('invest');return}
-   if(t.closest('#ivBack')){showPage('accounts');return}
+   if(t.closest('#ivBack')){showPage('home');return}
    if(t.closest('#ivAddA')){openAdd('avail');return}
    if(t.closest('#ivAdd')){openAdd('trade');return}
    if(t.closest('#ivMove')){openMove();return}
