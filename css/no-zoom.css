@@ -3,3 +3,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 input,select,textarea{font-size:16px!important}
 input[type="checkbox"],input[type="radio"],input[type="range"]{font-size:inherit!important}
 textarea{resize:none!important}
+.exp-compact input[type=text],.exp-compact input[type=date],.exp-compact select,.exp-compact textarea{font-size:16px!important}
