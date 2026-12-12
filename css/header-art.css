@@ -5,6 +5,5 @@ body,body:has(#home.active),body:has(#accounts.active),body:has(#distribution.ac
 body:has(#home.active) main,body:has(#accounts.active) main,body:has(#distribution.active) main,body:has(#debts.active) main,body:has(#analytics.active) main,body:has(#parameters.active) main,body:has(#history.active) main{top:0!important;padding-top:calc(var(--art-h) + 8px)!important}
 body:has(#home.active) main{padding-top:0!important}
 #artBg{left:0;right:0;margin:0 -15px}
-#home .dashboard-intro{height:var(--art-h)!important;min-height:0!important;max-height:none!important;margin:0 0 66px!important;background:none!important;overflow:visible!important}
-#home .home-financial-mode{top:calc(100% + 4px)!important;bottom:auto!important;left:0!important;right:0!important;transform:none!important}
+#home .dashboard-intro{height:var(--art-h)!important;min-height:0!important;max-height:none!important;margin:0 0 6px!important;background:none!important;overflow:visible!important}
 }

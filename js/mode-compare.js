@@ -29,5 +29,4 @@
  window.openModeCompare=()=>{render();root.hidden=false;root.querySelector('.mc-sheet').scrollTop=0};
  root.addEventListener('click',e=>{if(e.target===root||e.target.closest('.mc-close')){close();return}const b=e.target.closest('[data-stage]');if(b){stage=b.dataset.stage;render()}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden)close()});
- const hm=document.getElementById('homeFinancialModeStatus');if(hm){hm.setAttribute('role','button');hm.setAttribute('tabindex','0');hm.setAttribute('aria-label','Сравнить финансовые режимы');hm.addEventListener('click',()=>window.openModeCompare());hm.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();window.openModeCompare()}})}
 })();

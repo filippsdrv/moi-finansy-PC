@@ -26,4 +26,3 @@ body.adv-off .mc-stages button[data-stage=debt]{display:none}
 .mc-table .v.up{color:#7dbadb}.mc-table .v.down{color:#ffb29a}.mc-table .v.zero{color:#5f7090;font-weight:500}
 .mc-table .v small{font-size:8.5px;font-weight:600;margin-left:2px}
 .mc-note{margin-top:10px;font-size:10px;line-height:1.4;color:#6f819d}
-#homeFinancialModeStatus{cursor:pointer}
