@@ -88,10 +88,10 @@
     <div class="dv-card"><div class="dv-wm" aria-hidden="true">₽</div>
       <div class="dv-kick"><span>ДОЛГИ И ОБЯЗАТЕЛЬСТВА</span><em id="dvCount"></em></div>
       <div class="dv-main"><small>ОБЩИЙ ДОЛГ · Я ДОЛЖЕН</small><b id="debtsOwedTotal">0 ₽</b></div>
-    </div>
-    <div class="dv-pair">
-      <button class="dv-tile" id="dvTileRec" type="button"><span>МНЕ ДОЛЖНЫ</span><b id="debtsReceivableTotal">0 ₽</b><small>людям и организациям</small></button>
-      <button class="dv-tile dv-vd" id="dvTileVd" type="button"><span>ДОБРОВОЛЬНЫЕ ВОЗВРАТЫ</span><b id="dvVd">0 ₽</b><small>не входят в сумму долгов</small></button>
+      <div class="dv-pair">
+        <button type="button" class="hm-fl dv-fl" data-flip aria-pressed="false" aria-label="Мне должны: показать сумму"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Мне должны</span></span><span class="hm-fl-face hm-fl-back"><b id="debtsReceivableTotal">0 ₽</b></span></span></button>
+        <button type="button" class="hm-fl dv-fl hm-fl-port" data-flip aria-pressed="false" aria-label="Добровольные возвраты: показать сумму"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Добровольные возвраты</span></span><span class="hm-fl-face hm-fl-back"><b id="dvVd">0 ₽</b></span></span></button>
+      </div>
     </div>
     <button class="vd-landing-note" id="vdLandingNote" type="button" hidden style="display:none"><span>Добровольные возвраты</span><b id="vdLandingTotal"></b><small>не входят в сумму долгов</small></button>
     <section class="debt-quick-operations" aria-label="Быстрые операции">
@@ -105,15 +105,22 @@
       </div>
     </section>
     <button class="card debt-list-link" id="openDebtorsPage" type="button">
-      <span class="debt-list-link-icon" aria-hidden="true">☷</span><span><b>Список долгов</b><small>Люди, остатки и история операций</small></span><span class="debt-list-chevron" aria-hidden="true">›</span>
+      <span class="debt-list-link-icon" aria-hidden="true">☷</span><span><b>Меню долгов</b><small>Люди, остатки, история и возвраты</small></span><span class="debt-list-chevron" aria-hidden="true">›</span>
     </button>
   </div>
 
   <div id="debtListPage" class="debt-subpage debt-list-menu" hidden>
-    <div class="card debt-subpage-heading"><button class="secondary debt-back-button" id="backFromDebtList" type="button">← Назад</button><h2>Список долгов</h2></div>
-    <button class="card debt-subpage-link" id="openDebtPeoplePage" type="button"><span><b>Люди и остатки</b><small>Список людей и текущие суммы</small></span><span aria-hidden="true">›</span></button>
-    <button class="card debt-subpage-link" id="openDebtHistoryPage" type="button"><span><b>История платежей</b><small>Все погашения и возвраты</small></span><span aria-hidden="true">›</span></button>
-    <button class="card debt-subpage-link vd-link" id="openVoluntaryPage" type="button"><span><b>Добровольные возвраты</b><small>Простили, но хочу вернуть · не входят в сумму долгов</small></span><span aria-hidden="true">›</span></button>
+    <div class="card debt-subpage-heading"><button class="secondary debt-back-button" id="backFromDebtList" type="button">← Назад</button><h2>Меню долгов</h2></div>
+    <div class="card dm-card">
+      <button class="dm-row" id="openDebtPeoplePage" type="button"><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.3 3.3 0 0 1 0 6.6M18.5 14.4c1.6.8 2.5 2.6 2.5 5.1"/></svg></span><span class="dm-text"><b>Люди и остатки</b><small>Кому и сколько должны или должны вам</small></span><i class="dm-chev" aria-hidden="true">›</i></button>
+      <button class="dm-row dm-soon" type="button" disabled><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="dm-text"><b>Сроки и просрочки</b><small>Что и когда нужно вернуть · скоро</small></span><i class="dm-chev" aria-hidden="true">›</i></button>
+      <button class="dm-row" id="openDebtHistoryPage" type="button"><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="dm-text"><b>История платежей</b><small>Погашения и получения по датам</small></span><i class="dm-chev" aria-hidden="true">›</i></button>
+      <button class="dm-row dm-soon" type="button" disabled><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="M8 15l4-4 3 3 5-6"/></svg></span><span class="dm-text"><b>Итоги по контактам</b><small>Кто сколько должен и кому должны · скоро</small></span><i class="dm-chev" aria-hidden="true">›</i></button>
+      <button class="dm-row dm-soon" type="button" disabled><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16v11H4z"/><path d="M4 8l2-3h12l2 3M9 12h6"/></svg></span><span class="dm-text"><b>Архив</b><small>Закрытые и архивные долги · скоро</small></span><i class="dm-chev" aria-hidden="true">›</i></button>
+      <button class="dm-row dm-soon" type="button" disabled><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-8"/></svg></span><span class="dm-text"><b>График и динамика</b><small>Как менялся общий долг · скоро</small></span><i class="dm-chev" aria-hidden="true">›</i></button>
+      <button class="dm-row dm-soon" type="button" disabled><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="dm-text"><b>Поиск по контактам</b><small>Найти человека или организацию · скоро</small></span><i class="dm-chev" aria-hidden="true">›</i></button>
+      <button class="dm-row dm-vd" id="openVoluntaryPage" type="button"><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg></span><span class="dm-text"><b>Добровольные возвраты</b><small>Простили, но хочу вернуть · не входят в сумму долгов</small></span><i class="dm-chev" aria-hidden="true">›</i></button>
+    </div>
   </div>
 
   <div id="debtPeoplePage" class="debt-subpage debt-detail-page" hidden>
