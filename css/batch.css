@@ -13,6 +13,12 @@ body.adv-off .health-grid>.health-metric:nth-child(5){grid-column:4 / span 3!imp
 .df-paid input{width:18px;height:18px;margin:0;accent-color:#4fc1ff}
 .debt-form.mode-vol .df-hide-vol{display:none!important}
 .debt-form.mode-vol .grid:has(#debtAmount){grid-template-columns:1fr!important}
+#debtFormPanel .debt-form{gap:10px}
+#debtFormPanel .debt-form-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#debtFormPanel .debt-form-actions button{margin:0}
+#debtFormPanel .debt-form>.status{margin:0}
+#debtFormPanel .debt-form .field label{margin-bottom:5px}
+#debtFormPanel .debt-form .field[hidden]{display:none}
 #debts .debt-action-add{grid-column:1/-1;border-color:#3b4658;background:linear-gradient(135deg,#212a38,#171c25)}
 #editAccountDiff{margin:6px 2px 0;font-size:12px;color:#8aa0bf}
 #editAccountDiff.up{color:#8dc4e2}#editAccountDiff.down{color:#ffb29b}

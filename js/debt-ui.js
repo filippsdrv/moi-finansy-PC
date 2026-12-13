@@ -15,12 +15,12 @@
     else alert(msg);
   };
   window.addDebt = function addDebtViaAdapter(){
-    const name=$('debtName').value.trim(), direction=$('debtDirection').value, type=$('debtType').value, contactId=$('debtContactSelect')?.value||'';
+    const name=$('debtName').value.trim(), direction=$('debtDirection').value, contactId=$('debtContactSelect')?.value||'';
     const amount=Number($('debtAmount').value), mode=$('debtEntryMode')?.value||'legacy';
     const accountKey=$('debtAccount')?.value, date=$('debtOperationDate').value||localToday();
     if(!name||!Number.isFinite(amount)||amount<=0){$('debtFormStatus').textContent='Укажи имя или название и сумму больше нуля.';$('debtFormStatus').classList.add('show');return;}
     try {
-      const r=A.createDebt(state,{name,direction,type,amount,mode,accountKey,date,due:$('debtDue').value,note:$('debtNote').value.trim(),contactId});
+      const r=A.createDebt(state,{name,direction,amount,mode,accountKey,date,due:$('debtDue').value,note:$('debtNote').value.trim(),contactId});
       state=r.state; persist();
       $('debtContactSelect').value='';$('debtName').value='';$('debtName').readOnly=false;$('debtAmount').value='';$('debtDue').value='';$('debtOperationDate').value='';$('debtNote').value='';
       $('debtFormStatus').textContent=mode==='legacy'?'Старый долг добавлен без изменения счетов.':mode==='borrowed'?'Займ добавлен, деньги зачислены на выбранный счёт.':'Долг сохранён как исторически погашенный без повторного списания денег.';

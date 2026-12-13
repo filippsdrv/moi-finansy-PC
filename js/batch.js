@@ -68,13 +68,14 @@
  /* ---------- единая форма долга ---------- */
  const panel=$('debtFormPanel'),form=panel.querySelector('.debt-form'),sel=$('debtEntryMode'),seg=$('debtModeSeg'),paidRow=$('debtPaidRow'),paid=$('debtPaidCheck');
  const hideVol=el=>el&&el.classList.add('df-hide-vol');
- hideVol($('debtAccountField'));hideVol($('debtContactSelect').closest('.field'));hideVol($('debtDirection').closest('.grid'));hideVol($('debtDue').closest('.field'));
+ hideVol($('debtAccountField'));hideVol($('debtContactSelect').closest('.field'));hideVol($('debtDirectionField'));hideVol($('debtDue').closest('.field'));
  const amountGrid=$('debtAmount').closest('.grid');
  const sync0=window.syncDebtEntryMode;
  window.syncDebtEntryMode=function(){
   const mode=sel.value,vol=mode==='voluntary';
   sync0.apply(this,arguments);
   form.classList.toggle('mode-vol',vol);
+  $('debtDirectionField').hidden=mode!=='legacy';
   seg.querySelectorAll('button').forEach(b=>{const on=b.dataset.m===(mode==='paid'?'legacy':mode);b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});
   paidRow.hidden=!(mode==='legacy'||mode==='paid');paid.checked=mode==='paid';
   $('debtName').setAttribute('list',vol?'vdNames':'');
