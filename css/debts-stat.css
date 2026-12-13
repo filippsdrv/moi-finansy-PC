@@ -58,6 +58,26 @@ body:has(#debts.active #debtsLanding:not([hidden])) #debts.active{display:flex!i
 #debts .dm-vd .dm-icon svg{stroke:#FC734D}
 #debts .dm-vd .dm-text b{color:#ffb79a}
 #debts .dm-soon{opacity:.45;cursor:default}
+.fm-list{display:flex;flex-direction:column}
+.fm-list>.fm-help{margin:0 0 8px;font-size:12px;line-height:1.5;color:var(--muted)}
+.fm-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.fm-row:last-child{border-bottom:0}
+.fm-row:active{background:rgba(2,151,222,.08)}
+.fm-ico{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:rgba(2,151,222,.14);border:1px solid rgba(2,151,222,.3);color:#37b6f5;font-size:15px;font-weight:700}
+.fm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.fm-txt b{font-size:14px;font-weight:700;color:#fff}
+.fm-txt small{font-size:11px;line-height:1.3;color:#8ea0bd}
+.fm-now{font-style:normal;font-size:10px;font-weight:600;color:#37b6f5;margin-left:6px}
+.fm-chev{font-style:normal;font-size:20px;line-height:1;color:#7f93b3}
+.fm-subhead{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.fm-subhead h3{margin:0;font-size:16px}
+.fm-back{min-height:38px;padding:8px 11px!important;white-space:nowrap;font-size:12px!important}
+.add-menu.fm-popup{align-items:center}
+.fm-popup .add-menu-sheet.fm-pop-sheet{width:min(100%,440px)!important;max-height:88vh;overflow-y:auto;padding:16px!important;border:1px solid #2b3d5a!important;border-radius:22px!important;background:#0e1626!important;box-shadow:0 20px 50px #000a!important}
+html[data-theme="light"] .fm-popup .add-menu-sheet.fm-pop-sheet{background:#FFFFFF!important;border-color:#D3DCF0!important}
+.fm-pop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.fm-pop-head h3{margin:0;font-size:17px}
+.fm-popup .fm-subhead{display:none}
 #debts .debt-quick-operations{flex:1.3 1 0;min-height:130px;display:flex;flex-direction:column;margin:0!important}
 #debts .debt-quick-operations h3{display:none}
 #debts .debt-action-grid{flex:1;max-width:none!important;width:100%;margin:0!important;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:8px!important}

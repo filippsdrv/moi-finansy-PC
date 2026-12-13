@@ -372,13 +372,14 @@ function renderIncomeSources(){const root=$('incomeSourcesSettings');if(!root)re
 function syncDistributionSources(selected){const sel=$('source');if(!sel)return;const current=selected||sel.value;sel.innerHTML=(state.incomeSources||[]).map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');if(current&&!(state.incomeSources||[]).includes(current)){const o=document.createElement('option');o.value=current;o.textContent=current;sel.insertBefore(o,sel.firstChild);}if(current)sel.value=current;}
 function addIncomeSource(){const v=$('newIncomeSource').value.trim();if(!v)return alert('Введи название источника.');if(!state.incomeSources)state.incomeSources=[];if(state.incomeSources.some(x=>x.toLowerCase()===v.toLowerCase()))return alert('Такой источник уже есть.');state.incomeSources.push(v);persist();$('newIncomeSource').value='';renderIncomeSources();refreshIncomeSourceSelect(v);syncDistributionSources(v);showToast('Источник добавлен');}
 function removeIncomeSource(i){if(!__ask('Удалить источник из вариантов? Старые операции не изменятся.',removeIncomeSource,arguments))return;state.incomeSources.splice(i,1);persist();renderIncomeSources();refreshIncomeSourceSelect();}
+const SETTINGS_GROUPS={modes:'Финансы',accounts:'Финансы',recurring:'Финансы',categories:'Справочники',sources:'Справочники',backup:'Данные и безопасность',security:'Данные и безопасность',help:'Справка'};
 const SETTINGS_PAGES=[
  {match:'Настройки финансовых режимов',key:'modes',title:'Настройки финансовых режимов',icon:'◔',desc:'Четыре режима и доли распределения дохода'},
  {match:'Категории расходов',key:'categories',title:'Категории и теги',icon:'☷',desc:'Категории расходов и теги'},
  {match:'Теги расходов',key:'categories',sub:true},
  {match:'Создать',key:'categories',sub:true},
- {match:'Счета на главном экране',key:'accounts',title:'Счета',icon:'▣',desc:'Остатки, сверка с реальным, новые и удалённые счета'},
- {match:'Остатки счетов',key:'accounts',sub:true,adv:true},
+ {match:'Счета на главном экране',key:'accounts',title:'Счета и остатки',icon:'▣',desc:'Счета, остатки и долг резервам'},
+ {match:'Остатки счетов',key:'accounts',sub:true},
  {match:'Источники доходов',key:'sources',title:'Источники доходов',icon:'↗',desc:'Варианты источников в форме дохода'},
  {match:'Повторяющиеся платежи',key:'recurring',title:'Повторяющиеся платежи',icon:'↻',desc:'Аренда, связь, подписки: напомню внести'},
  {match:'Безопасность',key:'security',title:'Безопасность',icon:'◈',desc:'Вход по Face ID и коду'},
