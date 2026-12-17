@@ -10,6 +10,7 @@
  const clock=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+':'+pad(m%60)};
  const rub=n=>(n<0?'−':'')+fmt(Math.abs(Math.round(n)));
  const shifts=()=>{if(!Array.isArray(state.shifts))state.shifts=[];return state.shifts};
+ const TIME_FROM='2026-11-11';
  const MS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],WD=['вс','пн','вт','ср','чт','пт','сб'];
  const dlab=s=>{const d=new Date(s+'T12:00:00');return WD[d.getDay()]+', '+d.getDate()+' '+MS[d.getMonth()]};
  /* ---------- расчёт ---------- */
@@ -34,7 +35,7 @@
  window.__shf={calc,inRange,srcOf,cmOf,tagsOf,dlab,dur,list:()=>shifts()};
  /* рабочий день дохода = дата смены, к которой доход привязан; иначе дата получения */
  window.__incMap=function(){const m=new Map();shifts().forEach(sh=>(sh.incomes||[]).forEach(k=>{const l=m.get(k)||[];if(l.indexOf(sh.date)<0)l.push(sh.date);m.set(k,l)}));return m};
- window.__workDates=function(o,m){const l=m&&m.get((o.simpleIncome?'inc:':'rec:')+o.recordId);return l&&l.length?l:[String(o.date).slice(0,10)]};
+ window.__workDates=function(o,m){const k=(o.simpleIncome?'inc:':'rec:')+o.recordId,l=m&&m.get(k);if(l&&l.length)return l;const d=String(o.date).slice(0,10);if(d>=TIME_FROM)return [d];const src=o.simpleIncome?state.incomes:state.records,x=(src||[]).find(r=>String(r.id)===String(o.recordId));return x&&(x.tags||[]).length?[d]:[]};
  window.__wdSet=function(list){const m=window.__incMap(),r=new Set();(list||[]).forEach(o=>{if(o.type==='income')window.__workDates(o,m).forEach(d=>r.add(d))});return r};
  /* ---------- живая смена ---------- */
  const live=()=>state.shiftLive||null;

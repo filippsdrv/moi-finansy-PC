@@ -42,7 +42,7 @@
   const mag=Math.pow(10,Math.floor(Math.log10(mx))),step=[1,2,2.5,5,10].map(k=>k*mag).find(s=>mx/s<=4)||mag*10;mx=Math.ceil(mx/step)*step;
   const y=v=>T+ph-(v/mx)*ph,bw=pw/30,col=exp?['#ff9b6e','#FC734D']:['#37b6f5','#0297DE'];
   let g='<defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col[0]+'"/><stop offset="1" stop-color="'+col[1]+'" stop-opacity=".75"/></linearGradient></defs>';
-  for(let v=0;v<=mx+1e-9;v+=step){g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-5)+'" y="'+(y(v)+3)+'" text-anchor="end">'+num(v)+'</text>'}
+    for(let v=0;v<=mx+1e-9;v+=step){g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-5)+'" y="'+(y(v)+3)+'" text-anchor="end">'+num(v)+'</text>'}
   days.forEach((d,i)=>{const h=Math.max(d.v>0?2:0,ph*d.v/mx);g+='<rect class="b" data-i="'+i+'" x="'+(L+i*bw+bw*.16)+'" y="'+(T+ph-h)+'" width="'+bw*.68+'" height="'+h+'" rx="2" fill="url(#stg)"/><rect class="b" data-i="'+i+'" x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ph+'" fill="transparent"/>'});
   const pts=days.map((d,i)=>(L+i*bw+bw/2).toFixed(1)+' '+y(d.avg).toFixed(1));
   g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(avg)+'" y2="'+y(avg)+'" stroke="rgba(255,255,255,.65)" stroke-width="1.2" stroke-dasharray="5 4"/>';

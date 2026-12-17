@@ -147,13 +147,14 @@
  function avg30Card(k){const A=window.__avg30();return '<div class="an3-card">'+secHead('Последние 30 дней','как на главной')+'<div class="an3-kg">'+(k==='exp'?kpi('Расход в день',rub(A.exp),'<em class="an3-d">всего '+rub(A.te)+' за 30 дней</em>')+kpi('Дней с расходами',A.ed+' из 30','')
   :kpi('Заработок за рабочий день',rub(A.inc),'<em class="an3-d">всего '+rub(A.ti)+' за 30 дней</em>')+kpi('Рабочих дней',A.wd+' из 30',''))+'</div></div>'}
 const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'смены':'смен';
+ const dPl=n=>n%10===1&&n%100!==11?'доход':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'дохода':'доходов';
  function peopleAgg(r,filt){
    const inc=new Map((state.incomes||[]).map(x=>[String(x.id),x.tags||[]])),rec=new Map((state.records||[]).map(x=>[String(x.id),x.tags||[]]));
    const tg=o=>{const t=(o.simpleIncome?inc:rec).get(String(o.recordId))||[];return t.length?t:null};
    const base=ALL.filter(o=>o.type==='income'&&(!filt||(accOk(o)&&(cat==='all'||(o.title||'Доход')===cat))));
    const byKey=new Map(base.map(o=>[(o.simpleIncome?'inc:':'rec:')+o.recordId,o]));
    const SA=window.__shf,m=new Map(),linked=new Set();
-   const get=n=>{let e=m.get(n);if(!e){e={n,s:0,c:0,x:0,d:new Set()};m.set(n,e)}return e};
+   const get=n=>{let e=m.get(n);if(!e){e={n,s:0,c:0,x:0,xs:0,d:new Set()};m.set(n,e)}return e};
    if(SA){
     SA.list().forEach(sh=>(sh.incomes||[]).forEach(k=>linked.add(k)));
     SA.inRange(r.from,r.to).forEach(sh=>{
@@ -162,7 +163,7 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
      ops.forEach(o=>(tg(o)||[]).forEach(t=>{if(tags.indexOf(t)<0)tags.push(t)}));
      (tags.length?tags:['Без тега']).forEach(n=>{const e=get(n);e.s+=pay;e.c++;e.d.add(sh.date)})})}
    base.forEach(o=>{if(!inR(o,r)||linked.has((o.simpleIncome?'inc:':'rec:')+o.recordId))return;
-    (tg(o)||['Без тега']).forEach(n=>{const e=get(n);e.s+=o.amount;e.x++;e.d.add(o.date)})});
+    (tg(o)||['Без тега']).forEach(n=>{const e=get(n);e.s+=o.amount;e.x++;e.xs+=o.amount;e.d.add(o.date)})});
    return [...m.values()]}
  function peopleCard(r,pr){
   const inc=new Map((state.incomes||[]).map(x=>[String(x.id),x.tags||[]])),rec=new Map((state.records||[]).map(x=>[String(x.id),x.tags||[]]));
@@ -173,7 +174,7 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
   const real=list.filter(e=>e.n!=='Без тега');
   if(!real.length)return '<div class="an3-card">'+secHead('С кем работал','по тегам дохода')+'<div class="an3-empty">За период нет доходов с тегами. Добавьте тег (например, имя) при внесении дохода.</div></div>';
   const tot=list.reduce((a,e)=>a+e.s,0),mx=Math.max(...real.map(e=>e.s)),nt=list.find(e=>e.n==='Без тега');
-  let h='<div class="an3-card">'+secHead('С кем работал','за период, по тегам')+real.map(e=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(e.n)+'</b><em>'+rub(e.s)+'</em></div><i style="--w:'+(e.s/mx*100).toFixed(0)+'%"></i><small>'+e.c+' '+smPl(e.c)+' · '+e.d.size+' дн. · в среднем '+(e.c?rub(e.s/e.c):'—')+' за смену · '+Math.round(e.s/Math.max(1,tot)*100)+'% дохода'+(e.x?' · '+e.x+' без смены':'')+'</small></div>').join('')+(nt?'<div class="an3-note">Без имени (без тега): '+rub(nt.s)+' · '+Math.round(nt.s/Math.max(1,tot)*100)+'% дохода. Это кэшбэк, бонусы, находки и другие доходы без тега. Они входят в общий доход.</div>':'')+'<div class="an3-note">Если у дохода несколько тегов, он учитывается у каждого.</div></div>';
+  let h='<div class="an3-card">'+secHead('С кем работал','за период, по тегам')+real.map(e=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(e.n)+'</b><em>'+rub(e.s)+'</em></div><i style="--w:'+(e.s/mx*100).toFixed(0)+'%"></i><small>'+e.c+' '+smPl(e.c)+' · '+e.d.size+' дн. · в среднем '+(e.c?rub(e.s/e.c):'—')+' за смену · '+Math.round(e.s/Math.max(1,tot)*100)+'% дохода'+(e.x?' · <span title="Доход с этим тегом не привязан ни к одной смене: например, услуга или смена без отметки">'+e.x+' '+dPl(e.x)+' вне смен · '+rub(e.xs)+'</span>':'')+'</small></div>').join('')+(nt?'<div class="an3-note">Без имени (без тега): '+rub(nt.s)+' · '+Math.round(nt.s/Math.max(1,tot)*100)+'% дохода. Это кэшбэк, бонусы, находки и другие доходы без тега. Они входят в общий доход.</div>':'')+'<div class="an3-note">Если у дохода несколько тегов, он учитывается у каждого.</div></div>';
   /* last 6 months */
   const end=new Date(r.to+'T12:00:00'),ms=[];for(let i=5;i>=0;i--){const d=new Date(end.getFullYear(),end.getMonth()-i,1);ms.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
   const per=ms.map(ym=>({ym,m:agg(base.filter(o=>o.date.slice(0,7)===ym))}));
@@ -1071,7 +1072,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const top=[...D.cats.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+='<div class="an3-card">'+secHead('На что ушло','топ категорий')+top.map(([k,v])=>{const pv=P.cats.get(k)||0,df=v-pv;return '<div class="ppl-r"><div class="ppl-t"><b>'+esc(k)+'</b><em>'+rub(v)+'</em></div><i style="--w:'+(v/top[0][1]*100).toFixed(0)+'%"></i><small>'+Math.round(v/Math.max(1,D.te)*100)+'% расходов · '+(P.te?(df>=0?'▲ +':'▼ −')+rub(Math.abs(df))+' к прошлой':'прошлая неделя без расходов')+'</small></div>'}).join('')+'</div>';
   /* people */
-  if(D.ppl.length)h+='<div class="an3-card">'+secHead('С кем работал','за неделю')+D.ppl.map(x=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(x.n)+'</b><em>'+rub(x.s)+'</em></div><small>'+x.c+' '+smPl(x.c)+' · в среднем '+(x.c?rub(x.s/x.c):'—')+' за смену'+(x.x?' · '+x.x+' без смены':'')+'</small></div>').join('')+'</div>';
+  if(D.ppl.length)h+='<div class="an3-card">'+secHead('С кем работал','за неделю')+D.ppl.map(x=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(x.n)+'</b><em>'+rub(x.s)+'</em></div><small>'+x.c+' '+smPl(x.c)+' · в среднем '+(x.c?rub(x.s/x.c):'—')+' за смену'+(x.x?' · <span title="Доход с этим тегом не привязан ни к одной смене: например, услуга или смена без отметки">'+x.x+' '+dPl(x.x)+' вне смен · '+rub(x.xs)+'</span>':'')+'</small></div>').join('')+'</div>';
   /* shifts */
   if(D.sh.n)h+='<div class="an3-card">'+secHead('Смены','за неделю')+'<div class="an3-kg">'+kpi('Смен',String(D.sh.n),P.sh.n?dl(D.sh.n,P.sh.n,true,true):'')+kpi('Часов занятости',D.sh.h.toFixed(1).replace('.',','),'<em class="an3-d">дом → дом</em>')+(D.sh.per!=null?kpi('Доход за рабочий час',rub(D.sh.per)+'/ч',P.sh.per!=null?dl(D.sh.per,P.sh.per,true):''):'')+(D.sh.eff!=null?kpi('Эффективный час',rub(D.sh.eff)+'/ч',P.sh.eff!=null?dl(D.sh.eff,P.sh.eff,true):''):'')+'</div></div>';
   /* observations */
