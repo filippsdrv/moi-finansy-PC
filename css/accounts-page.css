@@ -1,7 +1,7 @@
 @media(max-width:620px){
 html:has(#accounts.active){height:100%;overflow:hidden}
 body:has(#accounts.active){height:100dvh!important;overflow:hidden!important;padding-bottom:0!important}
-body:has(#accounts.active) main{position:fixed!important;top:var(--art-h);left:0;right:0;bottom:0;height:auto!important;max-width:780px;margin:0 auto!important;background:#0a1430;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;padding:10px 15px calc(96px + env(safe-area-inset-bottom))!important}
+body:has(#accounts.active) main{position:fixed!important;top:var(--art-h);left:0;right:0;bottom:0;height:auto!important;max-width:780px;margin:0 auto!important;background:none;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;padding:10px 15px calc(96px + env(safe-area-inset-bottom))!important}
 #accounts.active{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;justify-content:flex-start!important}
 }
 @media(min-width:621px){#accounts{padding-top:var(--art-h)}}

@@ -1,7 +1,7 @@
 @media(max-width:620px){
 html:has(#debts.active){height:100%;overflow:hidden}
 body:has(#debts.active){height:100dvh!important;overflow:hidden!important;padding-bottom:0!important}
-body:has(#debts.active) main{position:fixed!important;top:var(--art-h);left:0;right:0;bottom:0;height:auto!important;max-width:780px;margin:0 auto!important;background:#0a1430;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;padding:10px 15px calc(88px + env(safe-area-inset-bottom))!important}
+body:has(#debts.active) main{position:fixed!important;top:var(--art-h);left:0;right:0;bottom:0;height:auto!important;max-width:780px;margin:0 auto!important;background:none;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;padding:10px 15px calc(88px + env(safe-area-inset-bottom))!important}
 #debts.active{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;justify-content:flex-start!important}
 #debts #debtsLanding:not([hidden]){min-height:0!important;justify-content:flex-start!important}
 #debts .debt-subpage:not([hidden]){min-height:0!important;max-height:none!important;height:auto!important;overflow:visible!important}
