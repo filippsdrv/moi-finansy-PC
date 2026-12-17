@@ -146,16 +146,34 @@
  function openIncGoal(){const m=incGoalModal();$('iGoal').value=an().incomeGoal||'';m.hidden=false;setTimeout(()=>$('iGoal').focus(),50)}
  function avg30Card(k){const A=window.__avg30();return '<div class="an3-card">'+secHead('Последние 30 дней','как на главной')+'<div class="an3-kg">'+(k==='exp'?kpi('Расход в день',rub(A.exp),'<em class="an3-d">всего '+rub(A.te)+' за 30 дней</em>')+kpi('Дней с расходами',A.ed+' из 30','')
   :kpi('Заработок за рабочий день',rub(A.inc),'<em class="an3-d">всего '+rub(A.ti)+' за 30 дней</em>')+kpi('Рабочих дней',A.wd+' из 30',''))+'</div></div>'}
-function peopleCard(r,pr){
+const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'смены':'смен';
+ function peopleAgg(r,filt){
+   const inc=new Map((state.incomes||[]).map(x=>[String(x.id),x.tags||[]])),rec=new Map((state.records||[]).map(x=>[String(x.id),x.tags||[]]));
+   const tg=o=>{const t=(o.simpleIncome?inc:rec).get(String(o.recordId))||[];return t.length?t:null};
+   const base=ALL.filter(o=>o.type==='income'&&(!filt||(accOk(o)&&(cat==='all'||(o.title||'Доход')===cat))));
+   const byKey=new Map(base.map(o=>[(o.simpleIncome?'inc:':'rec:')+o.recordId,o]));
+   const SA=window.__shf,m=new Map(),linked=new Set();
+   const get=n=>{let e=m.get(n);if(!e){e={n,s:0,c:0,x:0,d:new Set()};m.set(n,e)}return e};
+   if(SA){
+    SA.list().forEach(sh=>(sh.incomes||[]).forEach(k=>linked.add(k)));
+    SA.inRange(r.from,r.to).forEach(sh=>{
+     const ops=(sh.incomes||[]).map(k=>byKey.get(k)).filter(Boolean);if(!ops.length)return;
+     const pay=ops.reduce((a,o)=>a+o.amount,0),tags=[];
+     ops.forEach(o=>(tg(o)||[]).forEach(t=>{if(tags.indexOf(t)<0)tags.push(t)}));
+     (tags.length?tags:['Без тега']).forEach(n=>{const e=get(n);e.s+=pay;e.c++;e.d.add(sh.date)})})}
+   base.forEach(o=>{if(!inR(o,r)||linked.has((o.simpleIncome?'inc:':'rec:')+o.recordId))return;
+    (tg(o)||['Без тега']).forEach(n=>{const e=get(n);e.s+=o.amount;e.x++;e.d.add(o.date)})});
+   return [...m.values()]}
+ function peopleCard(r,pr){
   const inc=new Map((state.incomes||[]).map(x=>[String(x.id),x.tags||[]])),rec=new Map((state.records||[]).map(x=>[String(x.id),x.tags||[]]));
   const tg=o=>{const t=(o.simpleIncome?inc:rec).get(String(o.recordId))||[];return t.length?t:null};
   const base=ALL.filter(o=>o.type==='income'&&accOk(o)&&(cat==='all'||(o.title||'Доход')===cat));
   const agg=l=>{const m=new Map();l.forEach(o=>{const t=tg(o)||['Без тега'];t.forEach(n=>{const e=m.get(n)||{n,s:0,c:0,d:new Set()};e.s+=o.amount;e.c++;e.d.add(o.date);m.set(n,e)})});return m};
-  const cur=agg(base.filter(o=>inR(o,r))),list=[...cur.values()].sort((a,b)=>(a.n==='Без тега')-(b.n==='Без тега')||b.s-a.s);
+  const list=peopleAgg(r,true).sort((a,b)=>(a.n==='Без тега')-(b.n==='Без тега')||b.s-a.s);
   const real=list.filter(e=>e.n!=='Без тега');
   if(!real.length)return '<div class="an3-card">'+secHead('С кем работал','по тегам дохода')+'<div class="an3-empty">За период нет доходов с тегами. Добавьте тег (например, имя) при внесении дохода.</div></div>';
-  const tot=list.reduce((a,e)=>a+e.s,0),mx=Math.max(...list.map(e=>e.s));
-  let h='<div class="an3-card">'+secHead('С кем работал','за период, по тегам')+list.map(e=>'<div class="ppl-r"><div class="ppl-t"><b>'+(e.n==='Без тега'?'Без тега':'#'+esc(e.n))+'</b><em>'+rub(e.s)+'</em></div><i style="--w:'+(e.s/mx*100).toFixed(0)+'%"></i><small>'+e.c+' '+'раз'+' · '+e.d.size+' дн. · в среднем '+rub(e.s/e.c)+' · '+Math.round(e.s/Math.max(1,tot)*100)+'% дохода</small></div>').join('')+'<div class="an3-note">Если у дохода несколько тегов, он учитывается у каждого.</div></div>';
+  const tot=list.reduce((a,e)=>a+e.s,0),mx=Math.max(...real.map(e=>e.s)),nt=list.find(e=>e.n==='Без тега');
+  let h='<div class="an3-card">'+secHead('С кем работал','за период, по тегам')+real.map(e=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(e.n)+'</b><em>'+rub(e.s)+'</em></div><i style="--w:'+(e.s/mx*100).toFixed(0)+'%"></i><small>'+e.c+' '+smPl(e.c)+' · '+e.d.size+' дн. · в среднем '+(e.c?rub(e.s/e.c):'—')+' за смену · '+Math.round(e.s/Math.max(1,tot)*100)+'% дохода'+(e.x?' · '+e.x+' без смены':'')+'</small></div>').join('')+(nt?'<div class="an3-note">Без имени (без тега): '+rub(nt.s)+' · '+Math.round(nt.s/Math.max(1,tot)*100)+'% дохода. Это кэшбэк, бонусы, находки и другие доходы без тега. Они входят в общий доход.</div>':'')+'<div class="an3-note">Если у дохода несколько тегов, он учитывается у каждого.</div></div>';
   /* last 6 months */
   const end=new Date(r.to+'T12:00:00'),ms=[];for(let i=5;i>=0;i--){const d=new Date(end.getFullYear(),end.getMonth()-i,1);ms.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
   const per=ms.map(ym=>({ym,m:agg(base.filter(o=>o.date.slice(0,7)===ym))}));
@@ -166,9 +184,9 @@ function peopleCard(r,pr){
   h+='<div class="an3-card">'+secHead('По месяцам','сумма и число раз')+'<div class="ppl-w"><table class="ppl-t2"><thead><tr><th></th>'+top.map(n=>'<th>#'+esc(n)+'</th>').join('')+'</tr></thead><tbody>'+per.slice().reverse().map(x=>'<tr><td>'+MS3[Number(x.ym.slice(5))-1]+' '+x.ym.slice(2,4)+'</td>'+top.map(n=>{const e=x.m.get(n);return '<td>'+(e?'<b>'+kfmt(e.s)+'</b><small>'+e.c+' р.</small>':'<span>—</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div></div>';
   /* insights */
   const ins=[],bySum=real.slice(),byCnt=real.slice().sort((a,b)=>b.c-a.c),byAvg=real.filter(e=>e.c>=2).sort((a,b)=>b.s/b.c-a.s/a.c);
-  if(real.length){ins.push({t:'info',h:'Больше всего заработано с «'+bySum[0].n+'»',s:rub(bySum[0].s)+' · '+bySum[0].c+' раз.'});
-   if(byCnt[0].n!==bySum[0].n)ins.push({t:'info',h:'Чаще всего работали с «'+byCnt[0].n+'»',s:byCnt[0].c+' раз, но суммарно меньше, чем с «'+bySum[0].n+'».'});
-   if(byAvg.length>1)ins.push({t:'good',h:'Выгоднее за раз: «'+byAvg[0].n+'»',s:'В среднем '+rub(byAvg[0].s/byAvg[0].c)+' за выход; у «'+byAvg[byAvg.length-1].n+'» — '+rub(byAvg[byAvg.length-1].s/byAvg[byAvg.length-1].c)+'.'});
+  if(real.length){ins.push({t:'info',h:'Больше всего заработано с «'+bySum[0].n+'»',s:rub(bySum[0].s)+' · '+bySum[0].c+' '+smPl(bySum[0].c)+'.'});
+   if(byCnt[0].n!==bySum[0].n)ins.push({t:'info',h:'Чаще всего работали с «'+byCnt[0].n+'»',s:byCnt[0].c+' '+smPl(byCnt[0].c)+', но суммарно меньше, чем с «'+bySum[0].n+'».'});
+   if(byAvg.length>1)ins.push({t:'good',h:'Выгоднее за раз: «'+byAvg[0].n+'»',s:'В среднем '+rub(byAvg[0].s/byAvg[0].c)+' за смену; у «'+byAvg[byAvg.length-1].n+'» — '+rub(byAvg[byAvg.length-1].s/byAvg[byAvg.length-1].c)+'.'});
    if(tot>0&&bySum[0].s/tot>.6&&real.length>1)ins.push({t:'warn',h:'«'+bySum[0].n+'» даёт '+Math.round(bySum[0].s/tot*100)+'% дохода',s:'Если он исчезнет, доход сильно просядет, держите запасных партнёров.'})}
   h+='<div class="an3-card">'+secHead('Что показывают цифры')+ins.map(i=>'<div class="an3-ins '+i.t+'"><i></i><div><b>'+esc(i.h)+'</b><small>'+esc(i.s)+'</small></div></div>').join('')+'</div>';
   return h}
@@ -1022,16 +1040,14 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function wkRange(off){const n=new Date(),dow=(n.getDay()+6)%7,m=new Date(n.getFullYear(),n.getMonth(),n.getDate()-dow+off*7),e=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6),f=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return {from:f(m),to:f(e),m,e}}
  function wkData(R){
   const MSx=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
-  const inc=new Map((state.incomes||[]).map(x=>[String(x.id),x.tags||[]])),rec=new Map((state.records||[]).map(x=>[String(x.id),x.tags||[]]));
-  const tg=o=>(o.simpleIncome?inc:rec).get(String(o.recordId))||[];
   const days=[];for(let i=0;i<7;i++){const d=new Date(R.m.getFullYear(),R.m.getMonth(),R.m.getDate()+i);days.push({date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),inc:0,exp:0})}
-  const ix={};days.forEach((d,i)=>ix[d.date]=i);const cats=new Map(),ppl=new Map();let big=null,ti=0,te=0,ni=0,ne=0;
+  const ix={};days.forEach((d,i)=>ix[d.date]=i);const cats=new Map();let big=null,ti=0,te=0,ni=0,ne=0;
   ALL.forEach(o=>{const i=ix[o.date];if(i==null)return;
-   if(o.type==='income'){days[i].inc+=o.amount;ti+=o.amount;ni++;tg(o).forEach(t=>{const e=ppl.get(t)||{n:t,s:0,c:0};e.s+=o.amount;e.c++;ppl.set(t,e)})}
+   if(o.type==='income'){days[i].inc+=o.amount;ti+=o.amount;ni++}
    else if(o.type==='expense'){days[i].exp+=o.amount;te+=o.amount;ne++;const k=o.categoryName||'Без категории';cats.set(k,(cats.get(k)||0)+o.amount);if(!big||o.amount>big.amount)big=o}});
   const wd=window.__wdSet?window.__wdSet(ALL.filter(o=>o.type==='income'&&ix[o.date]!=null)).size:days.filter(d=>d.inc>0).length,SA=window.__shf;let sh={n:0,h:0,eff:null,per:null};
   try{const l=SA.inRange(R.from,R.to),c=l.map(x=>SA.calc(x)).filter(Boolean);sh.n=l.length;sh.h=c.reduce((a,x)=>a+(x.total||0),0)/60;const lk=c.filter(x=>x.linked&&x.eff!=null);if(lk.length){const p=lk.reduce((a,x)=>a+x.payout-x.exp,0),hh=lk.reduce((a,x)=>a+x.total/60,0);sh.eff=hh>0?p/hh:null;const wl=lk.reduce((a,x)=>a+x.work/60,0),pw=lk.reduce((a,x)=>a+x.payout,0);sh.per=wl>0?pw/wl:null}}catch(e){}
-  return {days,ti,te,ni,ne,wd,avg:wd?ti/wd:0,cats,ppl:[...ppl.values()].sort((a,b)=>b.s-a.s),big,sh,
+  return {days,ti,te,ni,ne,wd,avg:wd?ti/wd:0,cats,ppl:peopleAgg(R,false).filter(e=>e.n!=='Без тега').sort((a,b)=>b.s-a.s),big,sh,
    lab:Number(R.from.slice(8))+(R.from.slice(5,7)===R.to.slice(5,7)?'':' '+MSx[Number(R.from.slice(5,7))-1])+' – '+Number(R.to.slice(8))+' '+MSx[Number(R.to.slice(5,7))-1]}}
  function wkText(D,P,R){
   const L=[];L.push('Неделя '+D.lab);L.push('Доход: '+rub(D.ti)+' ('+D.wd+' раб. дн., '+rub(D.avg)+' за день)');L.push('Расходы: '+rub(D.te));L.push('Остаток: '+(D.ti-D.te>=0?'+':'−')+rub(Math.abs(D.ti-D.te)));
@@ -1055,7 +1071,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const top=[...D.cats.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+='<div class="an3-card">'+secHead('На что ушло','топ категорий')+top.map(([k,v])=>{const pv=P.cats.get(k)||0,df=v-pv;return '<div class="ppl-r"><div class="ppl-t"><b>'+esc(k)+'</b><em>'+rub(v)+'</em></div><i style="--w:'+(v/top[0][1]*100).toFixed(0)+'%"></i><small>'+Math.round(v/Math.max(1,D.te)*100)+'% расходов · '+(P.te?(df>=0?'▲ +':'▼ −')+rub(Math.abs(df))+' к прошлой':'прошлая неделя без расходов')+'</small></div>'}).join('')+'</div>';
   /* people */
-  if(D.ppl.length)h+='<div class="an3-card">'+secHead('С кем работал','за неделю')+D.ppl.map(x=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(x.n)+'</b><em>'+rub(x.s)+'</em></div><small>'+x.c+' раз · в среднем '+rub(x.s/x.c)+'</small></div>').join('')+'</div>';
+  if(D.ppl.length)h+='<div class="an3-card">'+secHead('С кем работал','за неделю')+D.ppl.map(x=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(x.n)+'</b><em>'+rub(x.s)+'</em></div><small>'+x.c+' '+smPl(x.c)+' · в среднем '+(x.c?rub(x.s/x.c):'—')+' за смену'+(x.x?' · '+x.x+' без смены':'')+'</small></div>').join('')+'</div>';
   /* shifts */
   if(D.sh.n)h+='<div class="an3-card">'+secHead('Смены','за неделю')+'<div class="an3-kg">'+kpi('Смен',String(D.sh.n),P.sh.n?dl(D.sh.n,P.sh.n,true,true):'')+kpi('Часов занятости',D.sh.h.toFixed(1).replace('.',','),'<em class="an3-d">дом → дом</em>')+(D.sh.per!=null?kpi('Доход за рабочий час',rub(D.sh.per)+'/ч',P.sh.per!=null?dl(D.sh.per,P.sh.per,true):''):'')+(D.sh.eff!=null?kpi('Эффективный час',rub(D.sh.eff)+'/ч',P.sh.eff!=null?dl(D.sh.eff,P.sh.eff,true):''):'')+'</div></div>';
   /* observations */
