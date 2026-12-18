@@ -1,0 +1,266 @@
+/* Главная: неоновые шкалы «Аренда» и «Подушка» */
+#home .hm-pair.hm-progress-pair{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:10px!important;
+}
+
+#home .hm-rent-progress{
+  --hm-acc:#37b6f5;
+  --hm-acc-deep:#0297DE;
+  --hm-acc-light:#7fd4ff;
+  --hm-acc-pale:#d6f4ff;
+  --hm-acc-rgb:55,182,245;
+  --hm-acc-deep-rgb:2,151,222;
+  --hm-bg-1:#0e1d3d;
+  --hm-bg-2:#050a16;
+  --hm-spark-rgb:252,115,77;
+  --hm-spark-a:.07;
+  --hm-spray:#bfeeff;
+  --hm-full:#d6f4ff;
+  --hm-full-deep:#37b6f5;
+  --hm-full-rgb:55,182,245;
+  --hm-full-deep-rgb:2,151,222;
+  --hm-full-bg-1:#0f2744;
+  --hm-full-bg-2:#06101f;
+  position:relative;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"top" "pct" "bar";
+  align-content:space-between;
+  row-gap:4px;
+  min-height:104px;
+  padding:13px 14px!important;
+  border-color:rgba(var(--hm-acc-deep-rgb),.34)!important;
+  background:
+    radial-gradient(120% 100% at 0 100%,rgba(var(--hm-acc-deep-rgb),.22),transparent 62%),
+    radial-gradient(90% 80% at 100% 0,rgba(var(--hm-spark-rgb),var(--hm-spark-a)),transparent 60%),
+    linear-gradient(160deg,var(--hm-bg-1),var(--hm-bg-2) 82%)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.28)!important;
+  overflow:hidden;
+  transition:transform .15s ease,border-color .3s ease,background .3s ease;
+}
+#home .hm-cushion-progress{
+  --hm-acc:#ff8f6b;
+  --hm-acc-deep:#FC734D;
+  --hm-acc-light:#ffb8a3;
+  --hm-acc-pale:#ffe1d6;
+  --hm-acc-rgb:252,115,77;
+  --hm-acc-deep-rgb:252,115,77;
+  --hm-bg-1:#23140f;
+  --hm-bg-2:#08090f;
+  --hm-spark-rgb:252,115,77;
+  --hm-spark-a:.10;
+  --hm-spray:#ffd2c4;
+  --hm-full:#ffe1d6;
+  --hm-full-deep:#FC734D;
+  --hm-full-rgb:252,115,77;
+  --hm-full-deep-rgb:255,154,120;
+  --hm-full-bg-1:#2c1711;
+  --hm-full-bg-2:#0c0706;
+}
+#home .hm-rent-progress:active{transform:scale(.985)}
+#home .hm-rent-progress.is-full{
+  border-color:rgba(var(--hm-full-rgb),.42)!important;
+  background:
+    radial-gradient(120% 100% at 0 100%,rgba(var(--hm-full-deep-rgb),.24),transparent 62%),
+    radial-gradient(90% 80% at 100% 0,rgba(var(--hm-full-rgb),.08),transparent 60%),
+    linear-gradient(160deg,var(--hm-full-bg-1),var(--hm-full-bg-2) 82%)!important;
+}
+
+#home .hm-rent-progress .hm-rent-top{
+  grid-area:top;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  width:100%;
+  min-width:0;
+  line-height:1!important;
+}
+#home .hm-rent-progress .hm-rent-name{
+  font-size:9.5px!important;
+  font-weight:700!important;
+  letter-spacing:1.5px!important;
+  line-height:1.1!important;
+  color:var(--hm-acc)!important;
+  text-transform:uppercase;
+}
+#home .hm-rent-progress .hm-rent-chev{
+  flex:none;
+  font-style:normal;
+  font-size:16px;
+  line-height:1;
+  color:rgba(var(--hm-acc-rgb),.55);
+}
+#home .hm-rent-progress .hm-rent-pct{
+  grid-area:pct;
+  display:block;
+  align-self:start;
+  font-style:normal;
+  font-size:clamp(28px,9vw,36px);
+  font-weight:800;
+  letter-spacing:-1px;
+  line-height:.95;
+  background:linear-gradient(180deg,#fff 8%,var(--hm-acc-light) 95%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 12px rgba(var(--hm-acc-rgb),.4));
+  transition:filter .3s ease;
+}
+#home .hm-rent-progress.is-full .hm-rent-pct{
+  background:linear-gradient(180deg,#fff 5%,var(--hm-full) 95%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  filter:drop-shadow(0 0 14px rgba(var(--hm-full-rgb),.55));
+}
+
+#home .hm-rent-progress .hm-rent-seg{
+  grid-area:bar;
+  position:relative;
+  display:block;
+  width:100%;
+  height:9px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  overflow:visible!important;
+  letter-spacing:0!important;
+}
+#home .hm-rent-progress .hm-rent-segs{
+  position:relative;
+  display:flex;
+  align-items:stretch;
+  gap:3px;
+  width:100%;
+  height:100%;
+  letter-spacing:0!important;
+}
+#home .hm-rent-progress .hm-rent-segs>i{
+  position:relative;
+  flex:1 1 0;
+  min-width:0;
+  height:100%;
+  border-radius:3px;
+  background:rgba(255,255,255,.09);
+  box-shadow:inset 0 1px rgba(255,255,255,.05);
+  transition:background .35s ease,box-shadow .35s ease,filter .35s ease;
+}
+#home .hm-rent-progress .hm-rent-segs>i.on{
+  background:linear-gradient(180deg,var(--hm-acc-light),var(--hm-acc-deep));
+  box-shadow:0 0 8px rgba(var(--hm-acc-rgb),.55),0 0 2px rgba(var(--hm-acc-rgb),.9),inset 0 1px rgba(255,255,255,.45);
+  animation:hmRentPulse 2.1s ease-in-out infinite;
+  animation-delay:calc(var(--i,0) * -.14s);
+}
+#home .hm-rent-progress .hm-rent-segs>i.on.lead{
+  background:linear-gradient(180deg,var(--hm-acc-pale),var(--hm-acc));
+  box-shadow:0 0 12px rgba(var(--hm-acc-rgb),.95),0 0 24px rgba(var(--hm-acc-deep-rgb),.5),inset 0 1px rgba(255,255,255,.7);
+  animation:hmRentLead 1.5s ease-in-out infinite;
+}
+#home .hm-rent-progress .hm-rent-segs>i.on.lead:after{
+  content:"";
+  position:absolute;
+  right:-1px;
+  top:-5px;
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:var(--hm-acc-pale);
+  box-shadow:-5px -6px 0 -1px var(--hm-acc-light),4px -8px 0 -1px #fff,-8px 1px 0 -1.5px var(--hm-acc),6px 2px 0 -1.5px var(--hm-acc-light),1px -12px 0 -1.5px #fff;
+  filter:drop-shadow(0 0 4px rgba(var(--hm-acc-rgb),.9));
+  animation:hmRentDrops 1.6s ease-in-out infinite;
+  pointer-events:none;
+}
+#home .hm-rent-progress.is-full .hm-rent-segs>i.on{
+  background:linear-gradient(180deg,var(--hm-full),var(--hm-full-deep));
+  box-shadow:0 0 8px rgba(var(--hm-full-rgb),.6),0 0 2px rgba(var(--hm-full-rgb),.95),inset 0 1px rgba(255,255,255,.45);
+}
+#home .hm-rent-progress.is-full .hm-rent-segs>i.on.lead{
+  background:linear-gradient(180deg,#fff,var(--hm-full));
+  box-shadow:0 0 14px rgba(var(--hm-full-rgb),1),0 0 28px rgba(var(--hm-full-deep-rgb),.55),inset 0 1px rgba(255,255,255,.75);
+}
+#home .hm-rent-progress.is-full .hm-rent-segs>i.on.lead:after{
+  background:#fff;
+  box-shadow:-5px -6px 0 -1px var(--hm-full),4px -8px 0 -1px #fff,-8px 1px 0 -1.5px var(--hm-full-deep),6px 2px 0 -1.5px var(--hm-full),1px -12px 0 -1.5px #fff;
+  filter:drop-shadow(0 0 4px rgba(var(--hm-full-rgb),.9));
+}
+
+#home .hm-rent-progress .hm-rent-spray{
+  position:absolute;
+  top:50%;
+  left:0;
+  width:0;
+  height:0;
+  font-size:0!important;
+  letter-spacing:0!important;
+  pointer-events:none;
+  opacity:0;
+  transition:left .4s cubic-bezier(.22,1,.36,1),opacity .25s ease;
+}
+#home .hm-rent-progress.has-fill .hm-rent-spray{opacity:1}
+#home .hm-rent-progress .hm-rent-spray:before{
+  content:"";
+  position:absolute;
+  left:-6px;
+  top:-6px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(var(--hm-acc-rgb),0) 70%);
+  animation:hmRentSpark 1.2s ease-in-out infinite;
+}
+#home .hm-rent-progress .hm-rent-spray i{
+  position:absolute;
+  top:0;
+  left:0;
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:var(--hm-spray);
+  box-shadow:0 0 8px var(--hm-acc),0 0 2px #fff;
+  opacity:0;
+  animation:hmRentSpray 1.7s ease-out infinite;
+  animation-delay:var(--d,0s);
+}
+#home .hm-rent-progress .hm-rent-spray i:nth-child(1){--tx:-9px;--ty:-13px;--d:0s;width:2px;height:2px}
+#home .hm-rent-progress .hm-rent-spray i:nth-child(2){--tx:3px;--ty:-18px;--d:.25s;width:4px;height:4px;background:#fff}
+#home .hm-rent-progress .hm-rent-spray i:nth-child(3){--tx:9px;--ty:-10px;--d:.5s;width:3px;height:3px}
+#home .hm-rent-progress .hm-rent-spray i:nth-child(4){--tx:-4px;--ty:-22px;--d:.75s;width:2px;height:2px}
+#home .hm-rent-progress .hm-rent-spray i:nth-child(5){--tx:7px;--ty:-16px;--d:1s;width:3px;height:3px;background:#fff}
+#home .hm-rent-progress .hm-rent-spray i:nth-child(6){--tx:-11px;--ty:-6px;--d:1.25s;width:2px;height:2px}
+#home .hm-rent-progress.is-full .hm-rent-spray:before{
+  background:radial-gradient(circle,rgba(255,255,255,.9),rgba(var(--hm-full-rgb),0) 70%);
+}
+#home .hm-rent-progress.is-full .hm-rent-spray i{
+  background:#fff;
+  box-shadow:0 0 9px var(--hm-full),0 0 3px #fff;
+}
+
+@keyframes hmRentPulse{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.3)}
+}
+@keyframes hmRentLead{
+  0%,100%{filter:brightness(1.1)}
+  50%{filter:brightness(1.55)}
+}
+@keyframes hmRentSpray{
+  0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
+  18%{opacity:1}
+  100%{transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,0px))) scale(.15);opacity:0}
+}
+@keyframes hmRentSpark{
+  0%,100%{transform:scale(.65);opacity:.5}
+  50%{transform:scale(1.2);opacity:1}
+}
+@keyframes hmRentDrops{
+  0%,100%{transform:translateY(1px) scale(.9);opacity:.75}
+  50%{transform:translateY(-2px) scale(1.05);opacity:1}
+}
+
+@media(prefers-reduced-motion:reduce){
+  #home .hm-rent-progress,
+  #home .hm-rent-progress *{animation:none!important;transition:none!important}
+}

@@ -23,10 +23,9 @@
   <div class="hm-side"><button type="button" class="hm-fl hm-fl-apart" data-flip aria-pressed="false" aria-label="Отдельно: показать сумму"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg><span>Отдельно</span></span><span class="hm-fl-face hm-fl-back"><b id="dashApart">0 ₽</b></span></span></button><button type="button" class="hm-fl hm-fl-total" data-flip aria-pressed="false" aria-label="Общий баланс: показать сумму"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5h8.5"/></svg><span>Общий баланс</span></span><span class="hm-fl-face hm-fl-back"><b id="dashTotalBalance">0 ₽</b></span></span></button><button type="button" class="hm-fl hm-fl-port" id="ivOpen" aria-label="Открыть портфель: инвестиции"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg><span>Портфель</span></span></span></button></div>
   <div class="hm-stats"><div data-stat="exp"><span>Расход в день · 30 дн</span></div><div data-stat="inc"><span>Заработок в день · 30 дн</span></div></div>
  </div>
- <div class="hm-pair hm-pair-next" id="homeHmPair">
+ <div class="hm-pair hm-progress-pair" id="homeHmPair">
   <button type="button" class="hm-tile hm-rent hm-rent-progress" id="homeRentTile" data-go="accounts" aria-label="Аренда: прогресс накопления"><span class="hm-rent-top"><span class="hm-rent-name">Аренда</span><i class="hm-rent-chev" aria-hidden="true">›</i></span><em class="hm-rent-pct" id="dashRentPct">0%</em><span class="hm-bar hm-rent-seg" id="dashRentMeter" role="progressbar" aria-label="Прогресс накопления аренды" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span><span id="dashRent" hidden>0 ₽</span></button>
-  <button type="button" class="hm-next" id="homeNextStep" hidden aria-haspopup="dialog" aria-label="Следующий шаг"></button>
-  <span id="dashCushion" hidden>0 ₽</span>
+  <button type="button" class="hm-tile hm-cushion hm-rent-progress hm-cushion-progress" id="homeCushionTile" data-go="accounts" aria-label="Подушка: прогресс накопления"><span class="hm-rent-top"><span class="hm-rent-name">Подушка</span><i class="hm-rent-chev" aria-hidden="true">›</i></span><em class="hm-rent-pct" id="dashCushionPct">0%</em><span class="hm-bar hm-rent-seg" id="dashCushionMeter" role="progressbar" aria-label="Прогресс накопления подушки" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span><span id="dashCushion" hidden>0 ₽</span></button>
  </div>
  <div class="hm-debt-row"><div class="hm-debt health-debt" id="dashReserveDebtTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Открыть расшифровку долга резервам"><span>Долг резервам</span><i aria-hidden="true">›</i></div><button class="hm-all" id="openAccountsStack" type="button" aria-label="Открыть все счета"><span>Все счета</span><i aria-hidden="true">›</i></button></div>
 </section>
@@ -35,22 +34,6 @@
   <div class="month-flow-item expense-flow" id="dashMonthExpenseTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Показать расходы за месяц"><span id="dashMonthExpenseLabel">Расход за месяц</span><b id="dashMonthExpense">0 ₽</b></div>
 </section>
 <div id="monthSummaryModal" class="expense-modal month-summary-modal" hidden aria-hidden="true"><section class="expense-sheet month-summary-sheet" role="dialog" aria-modal="true" aria-labelledby="monthSummaryTitle"><div class="expense-head"><div><h2 id="monthSummaryTitle">Доходы за месяц</h2><small id="monthSummaryPeriod"></small></div><button type="button" class="expense-close" id="monthSummaryClose" aria-label="Закрыть">×</button></div><div class="month-summary-total"><span id="monthSummaryTotalLabel">Всего доходов</span><strong id="monthSummaryTotal">0 ₽</strong></div><section class="month-summary-section"><h3 id="monthSummaryGroupTitle">По источникам</h3><div id="monthSummaryGroups"></div></section><section class="month-summary-section"><h3 id="monthSummaryOperationsTitle">Операции месяца</h3><div id="monthSummaryOperations"></div></section></section></div>
-<div id="homeNextModal" class="hm-next-modal" hidden aria-hidden="true">
- <section class="hm-next-sheet" id="homeNextSheet" role="dialog" aria-modal="true" aria-labelledby="homeNextModalTitle" aria-describedby="homeNextModalText">
-  <div class="hm-next-sheet-head"><span class="hm-next-status" id="homeNextStatus">Следующий шаг</span><button type="button" class="hm-next-x" id="homeNextClose" aria-label="Закрыть">×</button></div>
-  <div class="hm-next-card" id="homeNextCard">
-   <span class="hm-next-card-ico" id="homeNextIco" aria-hidden="true">💡</span>
-   <div class="hm-next-card-body">
-    <h3 id="homeNextModalTitle"></h3>
-    <p id="homeNextModalText"></p>
-    <div class="hm-next-card-actions">
-     <button type="button" class="hm-next-go" id="homeNextGo">Открыть</button>
-     <button type="button" class="hm-next-later" id="homeNextLater">Позже</button>
-    </div>
-   </div>
-  </div>
- </section>
-</div>
 <div class="dash-actions hm-actions"><button class="dash-action transfer" id="dashAddTransfer" type="button">Перевод</button><button class="dash-action income" id="dashAddIncome" type="button">Доход</button><button class="dash-action expense" id="dashAddExpense" type="button">Расход</button></div>
 </section>
 <section id="accounts" class="page accounts-page">
@@ -441,9 +424,9 @@
 <link rel="stylesheet" href="css/main-menu-flip.css">
 <link rel="stylesheet" href="css/accounts-settings-redesign.css">
 <link rel="stylesheet" href="css/accounts-main-redesign.css">
-<link rel="stylesheet" href="css/home-next-step.css">
+<link rel="stylesheet" href="css/home-progress.css">
 <link rel="stylesheet" href="css/invest-charts.css">
 <script src="js/main-menu-flip.js"></script>
 <script src="js/tap-feedback.js"></script>
-<script src="js/home-next-step.js"></script>
+<script src="js/home-progress.js"></script>
 </body></html>
