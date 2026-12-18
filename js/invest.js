@@ -23,6 +23,50 @@
  }
  function fit(){const b=$('ivValue');if(!b)return;const w=b.parentNode.clientWidth;if(!w)return;b.style.fontSize='';let fs=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>w-2&&fs>20&&n++<50){fs-=2;b.style.fontSize=fs+'px'}}
  const esc=x=>escapeHtml(String(x));
+  const CH={trade:{l1:'#0297DE',l2:'#7fd0ff',area:'#0297DE',dot:'#37b6f5',glow:'rgba(2,151,222,.7)'},avail:{l1:'#1fb377',l2:'#7ff0bd',area:'#2fbf87',dot:'#4fd69c',glow:'rgba(79,214,156,.65)'},locked:{l1:'#FC734D',l2:'#ffb08f',area:'#FC734D',dot:'#FC734D',glow:'rgba(252,115,77,.65)'}};
+  function groupSeries(g){
+   const v=iv(),pts=[];let cur=0,i=0;
+   v.ops.forEach(o=>{
+    let hit=false;
+    if(o.type==='move'){
+     if(o.from===g){cur=Number(o.fromAfter)||0;hit=true}else if(o.to===g){cur=Number(o.toAfter)||0;hit=true}
+    }else if(gOf(o)===g){cur=Number(o.valueAfter!==undefined?o.valueAfter:o.amount)||0;hit=true}
+    if(hit&&o.date)pts.push({d:String(o.date).slice(0,10),v:cur,i:i++});
+   });
+   pts.sort((a,b)=>a.d===b.d?a.i-b.i:a.d.localeCompare(b.d));
+   const out=[];pts.forEach(p=>{if(out.length&&out[out.length-1].d===p.d)out[out.length-1]=p;else out.push(p)});
+   return out;
+  }
+  function chart(g,id){
+   const el=$(id);if(!el)return;
+   const pts=groupSeries(g),c=CH[g];
+   if(!pts.length){el.innerHTML='<div class="iv-chart-empty">Пока нет истории изменений стоимости</div>';el.setAttribute('aria-label','Динамика стоимости: '+(GN[g]||'').toLowerCase()+', данных пока нет');return}
+   const W=300,H=76,top=8,bot=62;
+   const t=d=>new Date(d+'T12:00:00').getTime();
+   let mn=Math.min(...pts.map(p=>p.v)),mx=Math.max(...pts.map(p=>p.v));
+   if(mx===mn){const pad=Math.max(1,Math.abs(mn)*.04);mx+=pad;mn-=pad}
+   const t0=t(pts[0].d),t1=t(pts[pts.length-1].d),span=Math.max(1,t1-t0);
+   if(pts.length===1){
+    el.setAttribute('aria-label','График стоимости «'+GN[g]+'»: '+fmt(pts[0].v)+', '+dm(pts[0].d));
+    el.innerHTML='<div class="iv-chart-plot"><i class="iv-cdot last" style="left:50%;top:50%;--c:'+c.dot+'"></i></div>'
+     +'<div class="iv-chart-axis one"><span>'+esc(dm(pts[0].d))+'</span></div>';
+    return;
+   }
+   el.setAttribute('aria-label','График стоимости «'+GN[g]+'»: '+fmt(pts[0].v)+' → '+fmt(pts[pts.length-1].v)+', '+dm(pts[0].d)+' – '+dm(pts[pts.length-1].d));
+   const xy=pts.map(p=>[4+((t(p.d)-t0)/span)*(W-8),top+(1-(p.v-mn)/(mx-mn))*(bot-top)]);
+   const line='M'+xy.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join(' L');
+   const first=xy[0],last=xy[xy.length-1];
+   const gid='ivCh'+g;
+   const delta=pts[pts.length-1].v-pts[0].v;
+   const base=pts[0].v;
+   const changeTxt=!delta?'0%':base>0?((delta>0?'+':'−')+Math.abs(delta/base*100).toFixed(1).replace('.',',')+'%'):((delta>0?'+':'−')+fmt(Math.abs(Math.round(delta))));
+   const dots=pts.length<=24?xy.map(q=>'<i class="iv-cdot" style="left:'+(q[0]/W*100).toFixed(2)+'%;top:'+(q[1]/H*100).toFixed(2)+'%;--c:'+c.dot+'"></i>').join(''):'';
+   el.innerHTML='<div class="iv-chart-plot"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+gid+'L" x1="0" x2="1"><stop offset="0" stop-color="'+c.l1+'"/><stop offset="1" stop-color="'+c.l2+'"/></linearGradient><linearGradient id="'+gid+'A" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c.area+'" stop-opacity=".26"/><stop offset="1" stop-color="'+c.area+'" stop-opacity="0"/></linearGradient></defs>'
+    +'<path d="'+line+' L'+last[0].toFixed(2)+' '+H+' L'+first[0].toFixed(2)+' '+H+' Z" fill="url(#'+gid+'A)"/>'
+    +'<path d="'+line+'" fill="none" stroke="url(#'+gid+'L)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px '+c.glow+')"/></svg>'
+    +dots+'<i class="iv-cdot last" style="left:'+(last[0]/W*100).toFixed(2)+'%;top:'+(last[1]/H*100).toFixed(2)+'%;--c:'+c.dot+'"></i></div>'
+    +'<div class="iv-chart-axis"><span>'+esc(dm(pts[0].d))+'</span><em class="'+(delta>0?'up':delta<0?'down':'')+'">'+esc(changeTxt)+'</em><span>'+esc(dm(pts[pts.length-1].d))+'</span></div>';
+  }
   function setStats(g,ids){const c=costOf(g),val=gv(g),p=c>0?val-c:0;$(ids[0]).textContent=rub(c);const pe=$(ids[1]);pe.textContent=c>0?((p>0?'+':'')+rub(p)):'—';pe.className=p>0?'pos':p<0?'neg':'';const pc=$(ids[2]);pc.textContent=c>0?((p>=0?'+':'−')+Math.abs(p/c*100).toFixed(1).replace('.',',')+'%'):'—';pc.className=p>0?'pos':p<0?'neg':''}
   function render(){
    const v=iv(),tot=v.value+v.locked+v.avail;
@@ -40,6 +84,8 @@
    if($('ivDays'))$('ivDays').value=String(v.remindDays);
    setStats('trade',['ivInvested','ivProfit','ivPct']);setStats('avail',['ivInvestedA','ivProfitA','ivPctA']);setStats('locked',['ivInvestedL','ivProfitL','ivPctL']);
    $('ivSpark').innerHTML=spark(v.ops,v);
+   chart('locked','ivChartLocked');chart('trade','ivChartTrade');chart('avail','ivChartAvail');
+   const hc=$('ivHistCount');if(hc){const n=v.ops.length;hc.textContent=n?n+' '+(n%10===1&&n%100!==11?'запись':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'записи':'записей'):'пока пусто'}
    const L=$('ivList');
    L.innerHTML=v.ops.length?v.ops.slice().reverse().map(o=>o.type==='contrib'
     ?'<div class="iv-row"><span class="ic">↗</span><span class="tx"><b>Пополнение → '+GN[gOf(o)]+'</b><small>Со счёта «'+esc(o.accountName||'')+'» · '+dm(o.date)+(o.comment?' · '+esc(o.comment):'')+'</small></span><span class="am">+'+fmt(o.amount)+'</span><button class="x" type="button" data-ivdel="'+esc(o.id)+'" aria-label="Удалить">×</button></div>'

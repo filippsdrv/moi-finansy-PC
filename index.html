@@ -24,8 +24,8 @@
   <div class="hm-stats"><div data-stat="exp"><span>Расход в день · 30 дн</span></div><div data-stat="inc"><span>Заработок в день · 30 дн</span></div></div>
  </div>
  <div class="hm-pair hm-pair-next" id="homeHmPair">
-  <button type="button" class="hm-tile hm-rent hm-rent-progress" id="homeRentTile" data-go="accounts" aria-label="Аренда: прогресс накопления"><span class="hm-rent-top"><span class="hm-rent-name">Аренда</span><em class="hm-rent-pct" id="dashRentPct">0%</em></span><span class="hm-bar" id="dashRentMeter" role="progressbar" aria-label="Прогресс накопления аренды" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><u id="dashRentBar"></u></span><span id="dashRent" hidden>0 ₽</span></button>
-  <button type="button" class="hm-next" id="homeNextStep" hidden aria-label="Следующий шаг"></button>
+  <button type="button" class="hm-tile hm-rent hm-rent-progress" id="homeRentTile" data-go="accounts" aria-label="Аренда: прогресс накопления"><span class="hm-rent-top"><span class="hm-rent-name">Аренда</span><i class="hm-rent-chev" aria-hidden="true">›</i></span><em class="hm-rent-pct" id="dashRentPct">0%</em><span class="hm-bar hm-rent-seg" id="dashRentMeter" role="progressbar" aria-label="Прогресс накопления аренды" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span><span id="dashRent" hidden>0 ₽</span></button>
+  <button type="button" class="hm-next" id="homeNextStep" hidden aria-haspopup="dialog" aria-label="Следующий шаг"></button>
   <span id="dashCushion" hidden>0 ₽</span>
  </div>
  <div class="hm-debt-row"><div class="hm-debt health-debt" id="dashReserveDebtTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Открыть расшифровку долга резервам"><span>Долг резервам</span><i aria-hidden="true">›</i></div><button class="hm-all" id="openAccountsStack" type="button" aria-label="Открыть все счета"><span>Все счета</span><i aria-hidden="true">›</i></button></div>
@@ -35,6 +35,22 @@
   <div class="month-flow-item expense-flow" id="dashMonthExpenseTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Показать расходы за месяц"><span id="dashMonthExpenseLabel">Расход за месяц</span><b id="dashMonthExpense">0 ₽</b></div>
 </section>
 <div id="monthSummaryModal" class="expense-modal month-summary-modal" hidden aria-hidden="true"><section class="expense-sheet month-summary-sheet" role="dialog" aria-modal="true" aria-labelledby="monthSummaryTitle"><div class="expense-head"><div><h2 id="monthSummaryTitle">Доходы за месяц</h2><small id="monthSummaryPeriod"></small></div><button type="button" class="expense-close" id="monthSummaryClose" aria-label="Закрыть">×</button></div><div class="month-summary-total"><span id="monthSummaryTotalLabel">Всего доходов</span><strong id="monthSummaryTotal">0 ₽</strong></div><section class="month-summary-section"><h3 id="monthSummaryGroupTitle">По источникам</h3><div id="monthSummaryGroups"></div></section><section class="month-summary-section"><h3 id="monthSummaryOperationsTitle">Операции месяца</h3><div id="monthSummaryOperations"></div></section></section></div>
+<div id="homeNextModal" class="hm-next-modal" hidden aria-hidden="true">
+ <section class="hm-next-sheet" id="homeNextSheet" role="dialog" aria-modal="true" aria-labelledby="homeNextModalTitle" aria-describedby="homeNextModalText">
+  <div class="hm-next-sheet-head"><span class="hm-next-status" id="homeNextStatus">Следующий шаг</span><button type="button" class="hm-next-x" id="homeNextClose" aria-label="Закрыть">×</button></div>
+  <div class="hm-next-card" id="homeNextCard">
+   <span class="hm-next-card-ico" id="homeNextIco" aria-hidden="true">💡</span>
+   <div class="hm-next-card-body">
+    <h3 id="homeNextModalTitle"></h3>
+    <p id="homeNextModalText"></p>
+    <div class="hm-next-card-actions">
+     <button type="button" class="hm-next-go" id="homeNextGo">Открыть</button>
+     <button type="button" class="hm-next-later" id="homeNextLater">Позже</button>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
 <div class="dash-actions hm-actions"><button class="dash-action transfer" id="dashAddTransfer" type="button">Перевод</button><button class="dash-action income" id="dashAddIncome" type="button">Доход</button><button class="dash-action expense" id="dashAddExpense" type="button">Расход</button></div>
 </section>
 <section id="accounts" class="page accounts-page">
@@ -59,23 +75,26 @@
    <div class="iv-grp lock" id="ivGrpLock">
    <div class="iv-gh"><div><span class="iv-gt">ЗАБЛОКИРОВАННЫЕ</span><small>Нельзя ни продать, ни вывести</small></div><b id="ivLocked">0 ₽</b></div>
    <div class="iv-stats"><div><b id="ivInvestedL">0 ₽</b><span>Вложено</span></div><div><b id="ivProfitL">0 ₽</b><span>Доход</span></div><div><b id="ivPctL">0%</b><span>Доходность</span></div></div>
+   <div class="iv-chart" id="ivChartLocked" role="img" aria-label="Динамика стоимости заблокированных активов"></div>
    <div class="iv-actions one"><button type="button" class="iv-btn iv-upd" id="ivUpdL">Обновить стоимость</button></div>
   </div>
   <div class="iv-grp" id="ivGrpTrade">
    <div class="iv-gh"><div><span class="iv-gt">ТОРГУЕМЫЕ</span><small>Можно покупать и продавать, вывод закрыт</small></div><b id="ivTrade">0 ₽</b></div>
    <div class="iv-stats"><div><b id="ivInvested">0 ₽</b><span>Вложено</span></div><div><b id="ivProfit">0 ₽</b><span>Доход</span></div><div><b id="ivPct">0%</b><span>Доходность</span></div></div>
+   <div class="iv-chart" id="ivChartTrade" role="img" aria-label="Динамика стоимости торгуемых активов"></div>
    <div class="iv-actions"><button type="button" class="iv-btn iv-add" id="ivAdd">Инвестировать</button><button type="button" class="iv-btn iv-upd" id="ivUpd">Обновить стоимость</button></div>
   </div>
   <div class="iv-grp avail" id="ivGrpAvail">
    <div class="iv-gh"><div><span class="iv-gt">ДОСТУПНЫЕ</span><small>Можно торговать и выводить. Из них часть идёт на мечты</small></div><b id="ivAvail">0 ₽</b></div>
    <div class="iv-stats"><div><b id="ivInvestedA">0 ₽</b><span>Вложено</span></div><div><b id="ivProfitA">0 ₽</b><span>Доход</span></div><div><b id="ivPctA">0%</b><span>Доходность</span></div></div>
+   <div class="iv-chart" id="ivChartAvail" role="img" aria-label="Динамика стоимости доступных активов"></div>
    <div class="iv-actions"><button type="button" class="iv-btn iv-add" id="ivAddA">Инвестировать</button><button type="button" class="iv-btn iv-upd" id="ivUpdA">Обновить стоимость</button></div>
   </div>
   <div class="iv-actions one" style="margin-top:12px"><button type="button" class="iv-btn iv-upd" id="ivMove">Перевести между разделами</button></div>
   <div class="iv-note">Когда активы перестают быть заблокированными или становятся доступными к выводу, переведите их в нужный раздел. На мечты и цели идёт только доля прибыли раздела «Доступные». Покупки и продажи внутри брокерского счёта не меняют вложенную сумму: просто обновляйте стоимость. Денег на обычных счетах (буфер, аренда и т.д.) здесь нет.</div>
 
  <label class="iv-rset"><span>Напоминать об обновлении стоимости через</span><select id="ivDays"><option value="0">не напоминать</option><option value="3">3 дня</option><option value="7">7 дней</option><option value="14">14 дней</option><option value="30">30 дней</option></select></label>
- <div class="iv-h">История</div><div class="iv-list" id="ivList"></div>
+ <details class="iv-hist" id="ivHist"><summary><span>История</span><em id="ivHistCount"></em><i aria-hidden="true">›</i></summary><div class="iv-list" id="ivList"></div></details>
 </section>
 <section id="distribution" class="page">
 <div id="planInputScreen" class="plan-screen"><button class="secondary plan-back" id="planHome" type="button">← Главная</button><div class="card"><div class="sectionhead"><div class="step">1</div><div><h2>Исходные данные</h2></div></div>
@@ -423,6 +442,7 @@
 <link rel="stylesheet" href="css/accounts-settings-redesign.css">
 <link rel="stylesheet" href="css/accounts-main-redesign.css">
 <link rel="stylesheet" href="css/home-next-step.css">
+<link rel="stylesheet" href="css/invest-charts.css">
 <script src="js/main-menu-flip.js"></script>
 <script src="js/tap-feedback.js"></script>
 <script src="js/home-next-step.js"></script>

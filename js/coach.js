@@ -116,5 +116,6 @@
  try{const rd=window.renderDashboard;if(typeof rd==='function'){window.renderDashboard=function(){const r=rd.apply(this,arguments);try{render()}catch(e){}return r}}}catch(e){}
  window.__coachTopSignal=function(){try{const c=C();if(!c.done)return null;return allSignals().filter(x=>!x.snoozed)[0]||null}catch(e){return null}};
  window.__coachGoSignal=function(x){try{go(x)}catch(e){}};
+ window.__coachSnoozeSignal=function(x){try{if(!x||!x.id)return;const c=C();c.snooze[x.id]=today();persist();render()}catch(e){}};
  window.__coachRender=render;setTimeout(()=>{try{render()}catch(e){}},400);
 })();
