@@ -68,19 +68,21 @@
         : 'За последние 3 мес. в подушку ничего не попадало. Добавь регулярный взнос, и появится прогноз.';
       forecast=pace>0?'При темпе '+fmt(pace)+'/мес — '+eta(need/pace):'Взносов в подушку за 3 мес. не было';
     }
-    const dots=(data.modes||[]).map((m,idx)=>{const n=idx+1;return '<i class="fm-dot'+(n<data.current?' done':n===data.current?' cur':'')+'"></i>'}).join('');
     const steps=(data.modes||[]).map((m,idx)=>{const n=idx+1;return '<div class="fm-step'+(n<data.current?' done':n===data.current?' cur':'')+'"></div>'}).join('');
-    const labels=(data.modes||[]).map((m,idx)=>'<span class="'+(idx+1===data.current?'cur':'')+'">'+escapeHtml(String(m.name))+'</span>').join('');
+    const labels=(data.modes||[]).map((m,idx)=>{const n=idx+1;return '<span class="'+(n<data.current?'done':n===data.current?'cur':'')+'">'+escapeHtml(String(m.name))+'</span>'}).join('');
     const more=next?'<div class="fm-row"><span>Цель «'+nextName+'»</span><b>'+fmt(nextMonths*expenses)+'</b></div><div class="fm-row"><span>Не хватает</span><b>'+fmt(need)+'</b></div>':'';
     const pctShow=Math.round(progress);
     root.innerHTML='<div class="fm-wrap"><div class="fm-card fm-'+key+'">'
-      +'<div class="fm-top"><div class="fm-mode-pill"><i class="fm-mode-dot"></i>'+modeName+'</div><div class="fm-dots" role="img" aria-label="Режим '+data.current+' из '+(data.modes||[]).length+'">'+dots+'</div><button type="button" class="fm-toggle" data-fm-toggle aria-expanded="'+expanded+'" aria-label="'+(expanded?'Свернуть подробности':'Развернуть подробности')+'">'+(expanded?'▴':'▾')+'</button></div>'
-      +'<div class="fm-body"><div class="fm-ring"><svg viewBox="0 0 92 92" width="60" height="60" aria-hidden="true"><defs><linearGradient id="fmRingGrad"><stop offset="0" stop-color="#ff7f58"/><stop offset=".5" stop-color="#b97ef3"/><stop offset="1" stop-color="#249fe2"/></linearGradient></defs><circle class="fm-ring-bg" cx="46" cy="46" r="38"/><circle class="fm-ring-fg" cx="46" cy="46" r="38" stroke-dasharray="'+(progress/100*RING).toFixed(2)+' '+RING.toFixed(2)+'"'+(progress>0?'':' stroke-opacity="0"')+'/></svg><div class="fm-ring-val"><b class="fm-pct">'+pctShow+'%</b></div></div>'
-      +'<div class="fm-info"><div class="fm-title">'+title+'</div><div class="fm-sub">'+sub+'</div></div></div>'
-      +'<div class="fm-act">'+(next?'<button type="button" class="fm-topup" data-fm-topup aria-label="Перевести деньги на подушку">+ Пополнить</button>':'')+'<div class="fm-pace">'+forecast+'</div></div>'
-      +'<div class="fm-more"'+(expanded?'':' hidden')+'><div class="fm-hint">'+hint+'</div>'
+      +'<div class="fm-head"><span class="fm-kicker">Финансовый режим</span><button type="button" class="fm-toggle" data-fm-toggle aria-expanded="'+expanded+'" aria-label="'+(expanded?'Свернуть подробности':'Развернуть подробности')+'">'+(expanded?'▴':'▾')+'</button></div>'
       +'<div class="fm-steps">'+steps+'</div><div class="fm-steps-lbl">'+labels+'</div>'
-      +'<div class="fm-row"><span>Подушка сейчас</span><b>'+fmt(cushion)+'</b></div><div class="fm-row"><span>Расходы в месяц</span><b>'+fmt(expenses)+'</b></div>'+more+'<div class="fm-row"><span>Темп за 3 мес.</span><b>'+(pace>0?fmt(pace)+' / мес.':'нет взносов')+'</b></div><button type="button" class="fm-compare" data-fm-compare>Сравнить режимы →</button></div>'
+      +'<div class="fm-more"'+(expanded?'':' hidden')+'>'
+      +'<div class="fm-body"><div class="fm-ring"><svg viewBox="0 0 92 92" width="56" height="56" aria-hidden="true"><defs><linearGradient id="fmRingGrad"><stop offset="0" stop-color="#ff7f58"/><stop offset=".5" stop-color="#b97ef3"/><stop offset="1" stop-color="#249fe2"/></linearGradient></defs><circle class="fm-ring-bg" cx="46" cy="46" r="38"/><circle class="fm-ring-fg" cx="46" cy="46" r="38" stroke-dasharray="'+(progress/100*RING).toFixed(2)+' '+RING.toFixed(2)+'"'+(progress>0?'':' stroke-opacity="0"')+'/></svg><div class="fm-ring-val"><b class="fm-pct">'+pctShow+'%</b></div></div>'
+      +'<div class="fm-info"><div class="fm-title">'+title+'</div><div class="fm-sub">'+sub+'</div></div></div>'
+      +'<div class="fm-pace">'+forecast+'</div>'
+      +'<div class="fm-hint">'+hint+'</div>'
+      +'<div class="fm-row"><span>Подушка сейчас</span><b>'+fmt(cushion)+'</b></div><div class="fm-row"><span>Расходы в месяц</span><b>'+fmt(expenses)+'</b></div>'+more+'<div class="fm-row"><span>Темп за 3 мес.</span><b>'+(pace>0?fmt(pace)+' / мес.':'нет взносов')+'</b></div>'
+      +'<div class="fm-actions">'+(next?'<button type="button" class="fm-topup" data-fm-topup>+ Пополнить</button>':'')+'<button type="button" class="fm-compare" data-fm-compare>Сравнить режимы →</button></div>'
+      +'</div>'
       +'</div></div>';
   }
   window.renderHomeFinancialModeStatus=renderHomeFinancialModeStatus;
