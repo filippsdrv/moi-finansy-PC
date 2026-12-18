@@ -245,7 +245,7 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
   if(names.length){const top=names.slice(0,5),rest=te-top.reduce((a,k)=>a+gc.get(k),0);
    h+='<div class="an3-card">'+secHead('Структура расходов')+'<div class="an3-stack">'+top.map((k,i)=>'<i style="flex:'+gc.get(k)+';background:'+PAL[i]+'"></i>').join('')+(rest>0?'<i style="flex:'+rest+';background:'+PAL[7]+'"></i>':'')+'</div><div class="an3-lg">'+top.map((k,i)=>'<span><i style="background:'+PAL[i]+'"></i>'+esc(k)+' '+Math.round(gc.get(k)/te*100)+'%</span>').join('')+(rest>0?'<span><i style="background:'+PAL[7]+'"></i>Прочее '+Math.round(rest/te*100)+'%</span>':'')+'</div></div>'}
   h+='<div class="an3-card">'+secHead('Категории','нажмите — операции')+catTable(cur,prev,!!pr,'expense',false,false)+'</div>';
-  const big=cur.slice().sort((a,b)=>b.amount-a.amount).slice(0,5);
+  const big=cur.slice().sort((a,b)=>b.amount-a.amount).slice(0,3);
   if(big.length)h+='<div class="an3-card">'+secHead('Крупные покупки')+big.map(o=>'<div class="an3-op an3-tap"'+tap({type:'expense',period:'all',cat:o.categoryName,date:o.date})+'><span><b>'+esc(o.categoryName)+'</b><small>'+o.date.split('-').reverse().join('.')+(o.detail?' · '+esc(String(o.detail).split(' · ').slice(1).join(' · ')||String(o.detail).split(' · ')[0]):'')+'</small></span><em class="neg">−'+fmt(o.amount)+'</em></div>').join('')+'</div>';
   return h}
  /* ---------- CASH FLOW ---------- */
