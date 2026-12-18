@@ -3,7 +3,7 @@
  const main=()=>document.querySelector('main');
  const btn=document.createElement('button');btn.type='button';btn.className='an-back';btn.textContent='← Назад в аналитику';hist.insertBefore(btn,hist.firstChild);
  let ret=null,pending=null;
- const grab=e=>{if(e.target.closest('.an-tap')||e.target.closest('.an3-tap')||e.target.closest('#analyticsSummary .chip'))pending={top:main()?main().scrollTop:0}};
+ const grab=e=>{if(e.target.closest('.an3-tap'))pending={top:main()?main().scrollTop:0}};
  an.addEventListener('click',grab,true);
  an.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')grab(e)},true);
  const oh=window.openHistoryWith;

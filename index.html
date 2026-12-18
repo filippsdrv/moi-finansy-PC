@@ -178,17 +178,6 @@
 <div class="an3-filters"><select id="an3Acc" aria-label="Счёт"></select><select id="an3Cat" aria-label="Категория" hidden></select></div></div>
 <div class="an3-tabs" id="an3Tabs"><button type="button" data-an3-s="sum">Сводка</button><button type="button" data-an3-s="inc">Доходы</button><button type="button" data-an3-s="exp">Расходы</button><button type="button" data-an3-s="cf">Cash Flow</button><button type="button" data-an3-s="bud">Бюджет</button><button type="button" data-an3-s="dist">План/факт</button><button type="button" data-an3-s="shf">Смены</button><button type="button" data-an3-s="cap">Капитал</button><button type="button" data-an3-s="sav">Накопления</button><button type="button" data-an3-s="dr">Мечты</button><button type="button" data-an3-s="stb">Устойчивость</button><button type="button" data-an3-s="deb">Долги</button></div>
 <div id="an3Body"></div></div>
-<div id="anLegacy" hidden>
-<div class="card"><div class="sectionhead"><div class="step">▥</div><div><h2>Аналитика</h2><div class="hint" id="analyticsPeriodLabel"></div></div></div>
-<div class="debt-filters" id="analyticsPeriods"><button type="button" class="debt-filter active" data-an-period="month">Месяц</button><button type="button" class="debt-filter" data-an-period="quarter">3 месяца</button><button type="button" class="debt-filter" data-an-period="year">Год</button><button type="button" class="debt-filter" data-an-period="all">Всё время</button></div>
-<div class="an-pager" id="analyticsPager"><button type="button" id="anPrev" aria-label="Предыдущий месяц">‹</button><b id="anMonthName"></b><button type="button" id="anNext" aria-label="Следующий месяц">›</button></div>
-<div class="chips" id="analyticsSummary"></div></div>
-<div class="card"><h3>Распределение дохода по счетам</h3><div id="analyticsDist"></div></div>
-<div class="card"><h3>Долги</h3><div id="analyticsDebts"></div></div>
-<div class="card"><h3>Расходы по категориям</h3><div id="analyticsCategories"></div></div>
-<div class="card"><h3>Доходы по источникам</h3><div id="analyticsSources"></div></div>
-<div class="card"><h3>Динамика за 6 месяцев</h3><div class="hint">Доходы и расходы по месяцам.</div><div id="analyticsMonths"></div></div>
-</div>
 </section>
 <section id="parameters" class="page"><div class="card"><div class="sectionhead"><div class="step">☷</div><div><h2>Настройки финансовых режимов</h2><div class="hint">Структура и смысл соответствуют листу «2026_10_Параметры». Изменения создают новую версию и действуют только на будущие распределения.</div></div></div><div class="version" id="currentVersion">Версия 1 · октябрьский образец</div><div id="paramForm">
 <div class="param-section">Фиксы</div><div class="param-grid"><div class="param-field"><label class="param-label" for="p_rentTarget">Аренда, ₽</label><input id="p_rentTarget" type="number" min="0" step="1"></div><div class="param-field"><label class="param-label" for="p_bufferTarget">Целевой буфер, ₽</label><input id="p_bufferTarget" type="number" min="0" step="1"></div></div>
@@ -308,9 +297,7 @@
 <script src="js/debt-ui.js"></script>
 
 <script src="js/distribution.js"></script><link rel="stylesheet" href="css/dashboard-fonts.css"><link rel="stylesheet" href="css/dashboard-chart.css"><link rel="stylesheet" href="css/reference-chart.css"><link rel="stylesheet" href="css/screens-background.css"><link rel="stylesheet" href="css/home-layout.css"><link rel="stylesheet" href="css/dashboard-hero.css"><link rel="stylesheet" href="css/home-navigation.css"><link rel="stylesheet" href="css/background.css"><link rel="stylesheet" href="css/header-copy.css"><link rel="stylesheet" href="css/shared-art.css"><link rel="stylesheet" href="css/debts-compact.css"><link rel="stylesheet" href="css/debt-heading-icon.css"><link rel="stylesheet" href="css/financial-mode.css"><script src="js/financial-mode.js"></script><link rel="stylesheet" href="css/home-mode-width.css"><link rel="stylesheet" href="css/home-gaps.css"><link rel="stylesheet" href="css/home-mode-card.css"><link rel="stylesheet" href="css/home-content-offset.css"><link rel="stylesheet" href="css/settings-analytics.css">
-<link rel="stylesheet" href="css/analytics.css">
 <link rel="stylesheet" href="css/toast.css">
-<script src="js/analytics.js"></script>
 <link rel="stylesheet" href="css/backup-reminder.css">
 <script src="js/backup-reminder.js"></script>
 <link rel="stylesheet" href="css/history.css">
@@ -346,7 +333,6 @@
 <link rel="stylesheet" href="css/budget.css">
 <link rel="stylesheet" href="css/mode-compare.css">
 <script src="js/mode-compare.js"></script>
-<link rel="stylesheet" href="css/analytics-return.css">
 <script src="js/analytics-return.js"></script>
 <link rel="stylesheet" href="css/history-days.css">
 <link rel="stylesheet" href="css/day-sums.css">
@@ -380,13 +366,8 @@
 <script src="js/invest.js"></script>
 <link rel="stylesheet" href="css/invest-layout.css">
 <link rel="stylesheet" href="css/coach-layout.css">
-<link rel="stylesheet" href="css/analytics-v3.css">
+<link rel="stylesheet" href="css/analytics.css">
 <script src="js/analytics-v3.js"></script>
-<link rel="stylesheet" href="css/analytics-budget.css">
-<link rel="stylesheet" href="css/analytics-capital.css">
-<link rel="stylesheet" href="css/analytics-debts.css">
-<link rel="stylesheet" href="css/analytics-income.css">
-<link rel="stylesheet" href="css/analytics-summary.css">
 <link rel="stylesheet" href="css/plan.css">
 <link rel="stylesheet" href="css/light-theme.css">
 <link rel="stylesheet" href="css/categories.css">
@@ -406,7 +387,6 @@
 <script src="js/calculator.js"></script>
 <link rel="stylesheet" href="css/people.css">
 <script src="js/deeplink.js"></script>
-<link rel="stylesheet" href="css/analytics-layout.css">
 <link rel="stylesheet" href="css/tabs.css">
 <link rel="stylesheet" href="css/text-selection.css">
 <link rel="stylesheet" href="css/available.css">

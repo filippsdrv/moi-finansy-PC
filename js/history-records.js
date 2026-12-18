@@ -31,14 +31,4 @@
  /* home tiles: no separate month window any more */
  const go=kind=>()=>window.openHistoryWith({type:kind,period:'month'});
  [['dashMonthIncomeTile','income'],['dashMonthExpenseTile','expense']].forEach(([id,kind])=>{const el=$(id);if(!el)return;el.onclick=go(kind);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(kind)()}};el.removeAttribute('aria-haspopup');el.setAttribute('aria-label',kind==='income'?'Открыть доходы за месяц в истории':'Открыть расходы за месяц в истории')});
- /* analytics rows -> history */
- const AN_PERIOD={month:'month',quarter:'quarter',year:'year',all:'all'};
- const anPeriod=()=>window.__anHistPeriod?window.__anHistPeriod():(()=>{const b=document.querySelector('[data-an-period].active');return AN_PERIOD[b&&b.dataset.anPeriod]||'all'})();
- const open=row=>{const kind=row.dataset.anKind,name=row.dataset.anName;window.openHistoryWith(kind==='expense'?{type:'expense',period:anPeriod(),category:name}:{type:'income',period:anPeriod(),search:name})};
- const an=$('analytics');
- an.addEventListener('click',e=>{const r=e.target.closest('.an-tap');if(r)open(r)});
- an.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.an-tap');if(r){e.preventDefault();open(r)}});
- /* summary chips on analytics */
- const sum=$('analyticsSummary');
- sum.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=c.textContent.trim();if(t.startsWith('Доходы'))window.openHistoryWith({type:'income',period:anPeriod()});else if(t.startsWith('Расходы'))window.openHistoryWith({type:'expense',period:anPeriod()})});
 })();

@@ -222,10 +222,6 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
    let cells=WD.map(d=>'<i class="h">'+d+'</i>').join('')+'<i></i>'.repeat(off);
    for(let d=1;d<=dim;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),v=byDay.get(ds)||0,fut=ds>T;cells+='<button type="button" class="c an3-tap'+(fut?' fut':'')+(v?' on':'')+'"'+tap({type:'income',period:'all',date:ds})+' style="--a:'+(v/mx).toFixed(2)+'"><b>'+d+'</b>'+(v?'<small>'+kfmt(v)+'</small>':'')+'</button>'}
    h+='<div class="an3-card">'+secHead('Календарь доходов','нажмите день — операции')+'<div class="an3-cal">'+cells+'</div><div class="an3-note">Чем ярче день, тем больше заработано. Пустые дни — без дохода.</div></div>'}
-  /* weekdays */
-  const wsum=Array(7).fill(0),wcnt=Array(7).fill(0);cur.forEach(o=>wsum[wdOf(o.date)]+=o.amount);{let d=new Date(r.from+'T12:00:00');for(let i=0;i<dn;i++){wcnt[(d.getDay()+6)%7]++;d.setDate(d.getDate()+1)}}
-  const wavg=wsum.map((v,i)=>wcnt[i]?v/wcnt[i]:0),wb=WD.map((l,i)=>({label:l,period:'all'})),bestW=wavg.indexOf(Math.max(...wavg));
-  if(ti>0)h+='<div class="an3-card">'+secHead('По дням недели','средний доход за такой день')+sbars(wb,wavg,{f:v=>kfmt(v),notap:true})+'<div class="an3-note">Лучший день недели — '+WD[bestW]+': в среднем '+rub(wavg[bestW])+'.</div></div>';
   /* sources */
   const gc=groupsOf(cur,src),names=[...gc.keys()].sort((a,b)=>gc.get(b)-gc.get(a));
   if(names.length>1){const top=names.slice(0,5),rest=ti-top.reduce((a,k)=>a+gc.get(k),0);
@@ -234,17 +230,8 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
   h+=peopleCard(r,pr);
   if(period!=='month'){const mb=bk.map(b=>({...b,v:sum(cur.filter(o=>o.date>=b.from&&o.date<=b.to))}));
    h+='<div class="an3-card">'+secHead('По месяцам','изменение к предыдущему месяцу')+'<div class="an3-tbl"><div class="th"><span>Месяц</span><span>Доход</span><span>Δ ₽</span><span>Δ %</span></div>'+mb.slice().reverse().map((b,i,arr)=>{const p=i<arr.length-1?arr[i+1].v:null;return '<div class="tr an3-tap"'+tap({type:'income',period:b.period})+'><span class="nm"><b>'+MS[b.m]+(b.yy?' '+String(b.yy).slice(2):'')+'</b></span><span class="am">'+rub(b.v)+'</span><span>'+dAbs(b.v,p,true)+'</span><span>'+dPct(b.v,p,true)+'</span></div>'}).join('')+'</div></div>'}
-  const big=cur.slice().sort((a,b)=>b.amount-a.amount).slice(0,5);
+  const big=cur.slice().sort((a,b)=>b.amount-a.amount).slice(0,3);
   if(big.length)h+='<div class="an3-card">'+secHead('Крупнейшие поступления')+big.map(o=>'<div class="an3-op an3-tap"'+tap({type:'income',period:'all',date:o.date})+'><span><b>'+esc(o.title)+'</b><small>'+o.date.split('-').reverse().join('.')+'</small></span><em class="pos">+'+fmt(o.amount)+'</em></div>').join('')+'</div>';
-  /* insights */
-  const ins=[];
-  if(pi>0&&ti<pi*.85)ins.push({t:'bad',h:'Доход ниже прошлого периода на '+rub(pi-ti),s:'Это '+Math.round((pi-ti)/pi*100)+'% от прошлого результата. Посмотрите, какие источники просели.'});
-  else if(pi>0&&ti>pi*1.1)ins.push({t:'good',h:'Доход вырос на '+rub(ti-pi)+' (+'+Math.round((ti-pi)/pi*100)+'%)',s:'Отличная динамика — закрепите её.'});
-  if(live&&cds.length){const lastD=cds[cds.length-1],pause=Math.round((new Date(T+'T12:00:00')-new Date(lastD+'T12:00:00'))/864e5);if(pause>=5)ins.push({t:'warn',h:'Уже '+pause+' дн. без дохода',s:'Последний доход был '+fdate(lastD)+'. Ваша самая длинная пауза в этом периоде — '+gap+' дн.'})}
-  if(ti>0&&names.length&&gc.get(names[0])/ti>.7&&names.length>1)ins.push({t:'warn',h:'«'+names[0]+'» даёт '+Math.round(gc.get(names[0])/ti*100)+'% дохода',s:'Зависимость от одного источника рискованна — добавьте второй.'});
-  if(ti>0&&cd>0)ins.push({t:'info',h:'Лучший день недели — '+WD[bestW],s:'В такой день вы зарабатываете в среднем '+rub(wavg[bestW])+'. Планируйте смены на эти дни.'});
-  if(!goal&&cat==='all'&&acc==='all')ins.push({t:'info',h:'Поставьте цель по доходу',s:'С целью аналитика покажет, сколько нужно зарабатывать в день, чтобы её выполнить.'});
-  if(ins.length)h+='<div class="an3-card">'+secHead('Что показывают цифры')+ins.slice(0,4).map(i=>'<div class="an3-ins '+i.t+'"><i></i><div><b>'+esc(i.h)+'</b><small>'+esc(i.s)+'</small></div></div>').join('')+'</div>';
   return h}
   /* ---------- EXPENSE ---------- */
  const PAL=['#0297de','#FC734D','#5fc8f5','#ffa88f','#2a6fb8','#c4472a','#a9c4e6','#8a98ad'];
