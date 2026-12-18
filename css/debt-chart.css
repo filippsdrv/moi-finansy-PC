@@ -1,0 +1,55 @@
+/* Страница «График и динамика» в разделе долгов */
+#debts .debt-chart-content{min-height:0}
+#debtChartBody{display:flex;flex-direction:column;gap:10px}
+
+.dc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dc-tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:11px 12px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+.dc-tile>span{font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:#8b9bb5}
+.dc-tile>b{font-size:16px;font-weight:750;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-tile>small{font-size:10px;color:#7f93b3}
+.dc-tile.owed>b{color:#ffb199}
+.dc-tile.rec>b{color:#9bd6f2}
+.dc-tile.good>b{color:#8fe3b0}
+.dc-tile.bad>b{color:#ff9c85}
+
+.dc-card{padding:13px 13px 12px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(255,255,255,.025)}
+.dc-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dc-head>b{font-size:13px;font-weight:700;color:#eaf2ff}
+.dc-head>small{font-size:10px;color:#7f93b3}
+
+.dc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:4px;font-size:10px;color:#9fb2cf}
+.dc-legend span{display:inline-flex;align-items:center;gap:5px}
+.dc-legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.dc-legend i.owed{background:#FC734D}
+.dc-legend i.rec{background:#37b6f5}
+
+.dc-svg{display:block;width:100%;height:auto;margin-top:2px}
+.dc-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.dc-axis{fill:#7f93b3;font-size:7.5px;font-family:inherit}
+.dc-line{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dc-line.owed{stroke:#FC734D}
+.dc-line.rec{stroke:#37b6f5}
+.dc-dot{stroke-width:1.5}
+.dc-dot.owed{fill:#1a1f27;stroke:#FC734D}
+.dc-dot.rec{fill:#1a1f27;stroke:#37b6f5}
+
+.dc-table{display:flex;flex-direction:column}
+.dc-tr{display:grid;grid-template-columns:1.15fr 1fr 1fr .9fr;align-items:center;gap:6px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:#cfdaeb;font-variant-numeric:tabular-nums}
+.dc-tr:first-child{border-top:0}
+.dc-tr>span:first-child{color:#9fb2cf;white-space:nowrap}
+.dc-tr>b{font-weight:650;color:#ffb199;white-space:nowrap}
+.dc-tr>span:nth-child(3){color:#9bd6f2;white-space:nowrap}
+.dc-th{font-size:9px;letter-spacing:.3px;text-transform:uppercase;color:#7f93b3;padding:0 0 6px;border-top:0}
+.dc-th>b,.dc-th>span,.dc-th>span:nth-child(3){color:#7f93b3!important;font-weight:600}
+.dc-up{color:#ff9c85;white-space:nowrap;font-weight:650}
+.dc-down{color:#8fe3b0;white-space:nowrap;font-weight:650}
+.dc-flat{color:#7f93b3}
+
+.dc-ins ul{margin:0;padding:0 0 0 16px;display:grid;gap:5px;font-size:11.5px;line-height:1.45;color:#c5d4ea}
+.dc-ins ul li::marker{color:#37b6f5}
+
+@media(max-width:360px){
+  .dc-tile{padding:9px 10px}
+  .dc-tile>b{font-size:14px}
+  .dc-tr{font-size:10px;grid-template-columns:1fr 1fr 1fr .8fr}
+}

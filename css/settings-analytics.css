@@ -44,3 +44,16 @@ body:has(#parameters.active) main,body:has(#analytics.active) main{position:fixe
 .an-m-vals{font-size:10px;text-align:right;line-height:1.55;white-space:nowrap}
 .an-m-vals .i{color:#8dc4e2}.an-m-vals .e{color:#ffb29b}
 .an-pos{color:#8dc4e2}.an-neg{color:#ffb29b}
+
+/* Settings: unified section icons */
+#parameters .sectionhead .step{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#parameters .sectionhead .step svg{
+  width:18px;
+  height:18px;
+  display:block;
+  flex-shrink:0;
+}

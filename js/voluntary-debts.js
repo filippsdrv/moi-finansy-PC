@@ -33,7 +33,7 @@
  const origRender=window.renderDebts;
  window.renderDebts=function(){origRender.apply(this,arguments);render()};
  const origShowPage=window.showPage;
- window.showPage=function(id){if(id==='debts'){$('debtVoluntaryPage').hidden=true;['debtListPage','debtPeoplePage','debtHistoryPage'].forEach(x=>$(x).hidden=true);$('debtsLanding').hidden=false}return origShowPage.apply(this,arguments)};
+ window.showPage=function(id){if(id==='debts'){$('debtVoluntaryPage').hidden=true;['debtListPage','debtPeoplePage','debtHistoryPage','debtChartPage'].forEach(x=>$(x).hidden=true);$('debtsLanding').hidden=false}return origShowPage.apply(this,arguments)};
 
  /* form */
  function fillNames(){const names=new Set();(state.debtContacts||[]).forEach(c=>c.name&&names.add(c.name));list().forEach(d=>d.name&&names.add(d.name));$('vdNames').innerHTML=[...names].map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('')}
