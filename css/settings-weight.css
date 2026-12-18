@@ -1,0 +1,5 @@
+/* В настройках все пункты — обычное начертание (400) вместо 700 */
+#parameters,
+#parameters * {
+  font-weight: 400 !important;
+}

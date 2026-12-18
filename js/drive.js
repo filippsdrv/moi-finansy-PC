@@ -316,7 +316,7 @@
       throw new Error('файл не похож на резервную копию «Мои финансы»');
     }
     if (!confirm('Восстановление заменит данные в этом браузере. Продолжить?')) return false;
-    var list = ['paramsVersions', 'records', 'expenses', 'expenseCategories', 'expenseTags', 'customAccounts', 'debts', 'debtPayments', 'transfers', 'balances'];
+    var list = ['paramsVersions', 'records', 'expenses', 'expenseCategories', 'expenseTags', 'archivedExpenseTags', 'customAccounts', 'debts', 'debtPayments', 'transfers', 'balances'];
     list.forEach(function (key) {
       if (incoming[key] !== undefined) return;
       if (key === 'paramsVersions') incoming[key] = [{ id: 1, createdAt: new Date().toISOString(), label: 'Импорт', params: Object.assign({}, DEFAULTS) }];
