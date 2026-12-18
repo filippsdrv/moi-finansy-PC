@@ -10,10 +10,29 @@
   {id:'other',title:'Другие счета',keys:[]}
  ];
  function acc(key,name,balance){const debt=Math.max(0,Number((state.reserveDebtByAccount||{})[key])||0);return{key,name,balance,debt,excluded:(state.accountVisibility||{})[key]===false}}
- function rentTarget(){try{return Math.max(0,Number(currentVersion().params.rentTarget)||0)}catch(e){return 0}}
+ function paramTarget(key){try{return Math.max(0,Number(currentVersion().params[key])||0)}catch(e){return 0}}
+ function ymdLocal(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+ function shiftMonths(dateStr,k){const a=dateStr.split('-').map(Number),d=new Date(a[0],a[1]-1+k,1),y=d.getFullYear(),m=d.getMonth(),last=new Date(y,m+1,0).getDate();return ymdLocal(new Date(y,m,Math.min(a[2],last)))}
+ function cushionTarget(){try{
+  const ops=getUnifiedOperations().filter(o=>!o.cancelled&&o.date),to=ymdLocal(new Date()),from=shiftMonths(to,-3);
+  let sum=0,first='';
+  ops.forEach(o=>{if(!first||o.date<first)first=o.date;if(o.type==='expense'&&o.date>from&&o.date<=to)sum+=Number(o.amount)||0});
+  let span=3;if(first){const days=(new Date(to+'T12:00:00')-new Date(first+'T12:00:00'))/864e5;span=Math.max(1,Math.min(3,days/30.4))}
+  const v=sum/span;return v>0?v:(Number(state.monthlyExpenses)||0);
+ }catch(e){return Number(state.monthlyExpenses)||0}}
+ function progressBlock(a,target,kind){if(!(target>0))return '';
+  const ratio=Math.max(0,Math.min(1,a.balance/target)),pct=Math.round(ratio*100),full=ratio>=1;
+  const color=full?'#3dff9a':'hsl('+Math.round(205-ratio*60)+' 82% 60%)';
+  let segs='';for(let i=0;i<10;i++){const f=Math.max(0,Math.min(1,ratio*10-i));segs+='<i class="acc-seg"><b style="width:'+Math.round(f*100)+'%"></b></i>'}
+  const splash=full&&kind==='rent'?'<span class="acc-splash" aria-hidden="true"><i style="--x:8%;--d:0s"></i><i style="--x:24%;--d:.35s"></i><i style="--x:43%;--d:.15s"></i><i style="--x:62%;--d:.5s"></i><i style="--x:81%;--d:.25s"></i><i style="--x:94%;--d:.6s"></i></span>':'';
+  const text=full?(kind==='rent'?'накоплена ✓':kind==='buffer'?'потолок достигнут ✓':'минимум есть ✓'):fmt(a.balance)+' из '+fmt(target);
+  return '<span class="acc-progress'+(full?' is-full':'')+(full&&kind==='rent'?' is-rent':'')+'" style="--pc:'+color+'" role="progressbar" aria-label="Прогресс: '+escapeHtml(a.name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'">'+segs+splash+'</span><span class="acc-prog'+(full?' ok':'')+'">'+text+'</span>';
+ }
  function details(a){let extra='';
   if(SUB[a.key])extra+='<span class="acc-sub">'+SUB[a.key]+'</span>';
-  if(a.key==='rent'){const t=rentTarget();if(t>0){const pct=Math.min(100,Math.round(a.balance/t*100));extra+='<span class="acc-bar"><i style="width:'+pct+'%"></i></span><span class="acc-prog'+(a.balance>=t?' ok':'')+'">'+(a.balance>=t?'накоплена ✓':fmt(a.balance)+' из '+fmt(t))+'</span>'}}
+  if(a.key==='rent')extra+=progressBlock(a,paramTarget('rentTarget'),'rent');
+  if(a.key==='buffer')extra+=progressBlock(a,paramTarget('bufferTarget'),'buffer');
+  if(a.key==='cushion')extra+=progressBlock(a,cushionTarget(),'cushion');
   if(a.excluded)extra+='<span class="acc-note">не в общем балансе</span>';
   if(a.debt>0)extra+='<span class="acc-debt">долг резервам '+fmt(a.debt)+'</span>';
   return extra;
