@@ -23,9 +23,10 @@
   <div class="hm-side"><button type="button" class="hm-fl hm-fl-apart" data-flip aria-pressed="false" aria-label="Отдельно: показать сумму"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg><span>Отдельно</span></span><span class="hm-fl-face hm-fl-back"><b id="dashApart">0 ₽</b></span></span></button><button type="button" class="hm-fl hm-fl-total" data-flip aria-pressed="false" aria-label="Общий баланс: показать сумму"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5h8.5"/></svg><span>Общий баланс</span></span><span class="hm-fl-face hm-fl-back"><b id="dashTotalBalance">0 ₽</b></span></span></button><button type="button" class="hm-fl hm-fl-port" id="ivOpen" aria-label="Открыть портфель: инвестиции"><span class="hm-fl-in"><span class="hm-fl-face hm-fl-front"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg><span>Портфель</span></span></span></button></div>
   <div class="hm-stats"><div data-stat="exp"><span>Расход в день · 30 дн</span></div><div data-stat="inc"><span>Заработок в день · 30 дн</span></div></div>
  </div>
- <div class="hm-pair">
-  <button type="button" class="hm-tile hm-rent" data-go="accounts"><span>Аренда</span><b id="dashRent">0 ₽</b></button>
-  <button type="button" class="hm-tile hm-cushion" data-go="accounts"><span>Подушка</span><b id="dashCushion">0 ₽</b></button>
+ <div class="hm-pair hm-pair-next" id="homeHmPair">
+  <button type="button" class="hm-tile hm-rent hm-rent-progress" id="homeRentTile" data-go="accounts" aria-label="Аренда: прогресс накопления"><span class="hm-rent-top"><span class="hm-rent-name">Аренда</span><em class="hm-rent-pct" id="dashRentPct">0%</em></span><span class="hm-bar" id="dashRentMeter" role="progressbar" aria-label="Прогресс накопления аренды" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><u id="dashRentBar"></u></span><span id="dashRent" hidden>0 ₽</span></button>
+  <button type="button" class="hm-next" id="homeNextStep" hidden aria-label="Следующий шаг"></button>
+  <span id="dashCushion" hidden>0 ₽</span>
  </div>
  <div class="hm-debt-row"><div class="hm-debt health-debt" id="dashReserveDebtTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Открыть расшифровку долга резервам"><span>Долг резервам</span><i aria-hidden="true">›</i></div><button class="hm-all" id="openAccountsStack" type="button" aria-label="Открыть все счета"><span>Все счета</span><i aria-hidden="true">›</i></button></div>
 </section>
@@ -421,6 +422,8 @@
 <link rel="stylesheet" href="css/main-menu-flip.css">
 <link rel="stylesheet" href="css/accounts-settings-redesign.css">
 <link rel="stylesheet" href="css/accounts-main-redesign.css">
+<link rel="stylesheet" href="css/home-next-step.css">
 <script src="js/main-menu-flip.js"></script>
 <script src="js/tap-feedback.js"></script>
+<script src="js/home-next-step.js"></script>
 </body></html>

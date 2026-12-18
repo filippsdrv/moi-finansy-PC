@@ -80,7 +80,7 @@
  function render(){const c=C(),all=c.done?allSignals():[],act=all.filter(x=>!x.snoozed),hot=act.filter(isHot),o=$('coachOrb');
   if(o){const mode=!c.done?'new':hot.length?'hot':(act.length&&c.tone!=='soft')?'tip':'calm';o.className='coach-orb '+mode;const b=$('coachBadge'),n=!c.done?'!':hot.length?String(hot.length):(act.length&&c.tone==='strict')?String(act.length):'';b.textContent=n;b.hidden=!n}
   const root=$('coachBody');if(!root)return;root._list=all;
-  if(!c.done){root.innerHTML='<div class="setup"><b>Наставник включает контроль</b>Пять коротких вопросов: к чему идёшь, что даётся тяжелее всего, как считать долги, как часто спрашивать и как строго напоминать. Дальше приложение само предложит первый шаг, запомнит ответ и будет проверять его.<br><button type="button" data-c="survey">Начать</button></div>';return}
+  if(!c.done){root.innerHTML='<div class="setup"><b>Наставник включает контроль</b>Пять коротких вопросов: к чему идёшь, что даётся тяжелее всего, как считать долги, как часто спрашивать и как строго напоминать. Дальше приложение само предложит первый шаг, запомнит ответ и будет проверять его.<br><button type="button" data-c="survey">Начать</button></div>';try{if(typeof window.renderHomeNextStep==='function')window.renderHomeNextStep()}catch(e){};return}
   const q=question(),rest=act.filter(x=>!isHot(x)),sn=all.filter(x=>x.snoozed);
   root.innerHTML=questionCard(q,!!q.answered)+planCard()+weekly()+forecast()
    +'<p class="cm">Цель: <b>'+esc(gname(c.goal))+'</b>. '+(hot.length?'Сначала срочное, потом остальное.':act.length?'Срочного нет, но есть что подтянуть.':'Сейчас всё в порядке.')+'</p>'
@@ -88,7 +88,7 @@
    +(rest.length?'<div class="cs">СТОИТ СДЕЛАТЬ · '+Math.min(2,rest.length)+' из '+rest.length+'</div>'+rest.slice(0,2).map(card).join(''):'')
    +(!act.length?'<div class="ok"><b>Срочного нет 👍</b>'+esc(GTIP[c.goal]||'Продолжай в том же духе.')+'</div>':'')
    +(sn.length?'<div class="cs">ОТЛОЖЕНО ДО ЗАВТРА</div>'+sn.map(card).join(''):'')
-   +'<button type="button" class="cset" data-c="survey">Настроить цель, план и тон</button>'}
+   +'<button type="button" class="cset" data-c="survey">Настроить цель, план и тон</button>';try{if(typeof window.renderHomeNextStep==='function')window.renderHomeNextStep()}catch(e){}}
  function go(x){if(!x||!x.go)return;if(x.go==='survey'){survey();return}if(x.go==='quick'){const b=$('navAdd');if(b)b.click();return}if(x.go==='promise'){const p=activePromise();if(p&&p.id===x.id.replace('promise_','')){answer('yes');return}}const g=x.go.split(':');try{showPage(g[0]);if(g[1])setTimeout(()=>{const t=document.querySelector('#an3Tabs [data-an3-s="'+g[1]+'"]');if(t)t.click()},260)}catch(e){}}
  function answer(v){const c=C(),t=today();if(c.checkins.some(x=>x.date===t))return;const q=question();const text=v==='yes'?(c.goal==='cushion'?'Отложить '+fmt(cushionPlan().plan)+' на подушку':c.goal==='debt'?'Сделать платёж по долгу':'Сделать шаг к цели'):v==='part'?'Частичный шаг':'Отложено без шага';
   c.checkins.push({date:t,question:q.title,answer:v,text});if(v==='yes')c.promises.push({id:'p_'+Date.now(),date:t,text,done:false});else if(v==='part')c.promises.push({id:'p_'+Date.now(),date:t,text:'Частично: '+text,done:false});persist();render();showToast(v==='yes'?'Обещание записано · вечером проверю':v==='part'?'Учту частичный шаг':'Без шага — завтра предложу меньше')}
@@ -114,5 +114,7 @@
   else if(k==='go')go((root._list||[]).find(x=>x.id===b.dataset.id))});
  try{const sp=window.showPage;if(typeof sp==='function'){window.showPage=function(id){const r=sp.apply(this,arguments);if(id==='coach'){try{$('headerSubtitle').textContent='Наставник спросит, запомнит и проверит.';render();window.scrollTo(0,0)}catch(e){}}return r}}}catch(e){}
  try{const rd=window.renderDashboard;if(typeof rd==='function'){window.renderDashboard=function(){const r=rd.apply(this,arguments);try{render()}catch(e){}return r}}}catch(e){}
+ window.__coachTopSignal=function(){try{const c=C();if(!c.done)return null;return allSignals().filter(x=>!x.snoozed)[0]||null}catch(e){return null}};
+ window.__coachGoSignal=function(x){try{go(x)}catch(e){}};
  window.__coachRender=render;setTimeout(()=>{try{render()}catch(e){}},400);
 })();

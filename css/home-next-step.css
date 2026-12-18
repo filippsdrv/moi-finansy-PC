@@ -1,0 +1,166 @@
+/* Главная: компактный прогресс аренды и блок «Следующий шаг» вместо пары плиток */
+#home .hm-pair.hm-pair-next{
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+  gap:10px!important;
+}
+#home .hm-pair.hm-pair-next.no-next{
+  grid-template-columns:minmax(0,1fr)!important;
+  flex:0 0 auto!important;
+  min-height:0!important;
+}
+#home .hm-pair.hm-pair-next.no-next .hm-rent-progress{
+  min-height:0!important;
+  padding:12px 15px!important;
+}
+
+#home .hm-rent-progress{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  gap:9px!important;
+  min-height:104px;
+  padding:14px 15px!important;
+}
+#home .hm-rent-progress .hm-rent-top{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:6px;
+  min-width:0;
+  line-height:1.1!important;
+}
+#home .hm-rent-progress .hm-rent-name{
+  font-size:10px!important;
+  font-weight:700!important;
+  letter-spacing:1.6px!important;
+  line-height:1.1!important;
+  color:#37b6f5!important;
+  text-transform:uppercase;
+}
+#home .hm-rent-progress .hm-rent-pct{
+  flex:none;
+  font-style:normal;
+  font-size:clamp(22px,7vw,30px);
+  font-weight:800;
+  letter-spacing:-.6px;
+  line-height:1;
+  color:#fff;
+}
+#home .hm-rent-progress.is-full .hm-rent-pct{color:#3dff9a}
+#home .hm-rent-progress .hm-bar{
+  display:block;
+  width:100%;
+  height:8px!important;
+  margin-top:0!important;
+  border-radius:8px!important;
+  background:rgba(255,255,255,.1)!important;
+  overflow:hidden;
+}
+#home .hm-rent-progress .hm-bar u{
+  display:block;
+  height:100%;
+  width:0;
+  border-radius:8px!important;
+  background:linear-gradient(90deg,#0297DE,#FC734D)!important;
+  text-decoration:none;
+  transition:width .35s ease;
+}
+#home .hm-rent-progress.is-full .hm-bar u{background:linear-gradient(90deg,#22c66f,#3dff9a)!important}
+
+#home .hm-next{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:space-between;
+  gap:7px;
+  min-width:0;
+  min-height:104px;
+  padding:13px 14px;
+  border:1px solid rgba(2,151,222,.28);
+  border-radius:22px;
+  background:radial-gradient(110% 90% at 0 0,rgba(2,151,222,.16),transparent 60%),linear-gradient(160deg,#0e1b3a,#050a16 80%);
+  color:#fff;
+  font:inherit;
+  text-align:left;
+  cursor:pointer;
+  overflow:hidden;
+  box-shadow:inset 0 1px rgba(255,255,255,.05);
+}
+#home .hm-next[hidden]{display:none!important}
+#home .hm-next.hot{
+  border-color:rgba(252,115,77,.5);
+  background:radial-gradient(110% 90% at 0 0,rgba(252,115,77,.2),transparent 60%),linear-gradient(160deg,#1a1b33,#0a0a18 80%);
+}
+#home .hm-next:active{transform:scale(.985)}
+#home .hm-next:focus-visible{outline:2px solid #37b6f5;outline-offset:2px}
+#home .hm-next-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#home .hm-next-kick{
+  font-size:8.5px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:#37b6f5;
+  white-space:nowrap;
+}
+#home .hm-next.hot .hm-next-kick{color:#fc734d}
+#home .hm-next-chev{font-style:normal;font-size:16px;line-height:1;color:#7f93b3}
+#home .hm-next-main{display:flex;align-items:flex-start;gap:8px;min-width:0}
+#home .hm-next-ico{
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:rgba(2,151,222,.16);
+  font-size:14px;
+  line-height:1;
+}
+#home .hm-next.hot .hm-next-ico{background:rgba(252,115,77,.2)}
+#home .hm-next-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+#home .hm-next-txt b{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  font-size:13px;
+  font-weight:750;
+  line-height:1.25;
+  color:#fff;
+}
+#home .hm-next-txt small{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  font-size:10px;
+  line-height:1.35;
+  color:#8ea0bd;
+}
+
+@media(max-height:720px){
+  #home .hm-pair-next .hm-next-txt small{display:none}
+}
+
+html[data-theme="light"] #home .hm-rent-progress{
+  border-color:rgba(9,49,141,.25)!important;
+  background:radial-gradient(110% 90% at 0 0,rgba(9,49,141,.045),transparent 60%),linear-gradient(160deg,#F3F6FC,#FFFFFF 80%)!important;
+  box-shadow:0 10px 30px rgba(9,49,141,.08)!important;
+}
+html[data-theme="light"] #home .hm-rent-progress .hm-rent-name{color:#09318D!important}
+html[data-theme="light"] #home .hm-rent-progress .hm-rent-pct{color:#09318D}
+html[data-theme="light"] #home .hm-rent-progress.is-full .hm-rent-pct{color:#128a4a}
+html[data-theme="light"] #home .hm-rent-progress .hm-bar{background:rgba(9,49,141,.08)!important}
+html[data-theme="light"] #home .hm-rent-progress .hm-bar u{background:linear-gradient(90deg,#09318D,#F59ACC)!important}
+html[data-theme="light"] #home .hm-next{
+  border-color:rgba(9,49,141,.16);
+  background:#fff;
+  box-shadow:0 10px 30px rgba(9,49,141,.08);
+}
+html[data-theme="light"] #home .hm-next.hot{border-color:rgba(252,115,77,.45);background:#FFF1EC}
+html[data-theme="light"] #home .hm-next-kick{color:#09318D}
+html[data-theme="light"] #home .hm-next.hot .hm-next-kick{color:#d9542c}
+html[data-theme="light"] #home .hm-next-txt b{color:#09318D}
+html[data-theme="light"] #home .hm-next-txt small{color:#5B6D9E}
+html[data-theme="light"] #home .hm-next-chev{color:#5B6D9E}
