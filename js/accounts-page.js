@@ -11,15 +11,8 @@
  ];
  function acc(key,name,balance){const debt=Math.max(0,Number((state.reserveDebtByAccount||{})[key])||0);return{key,name,balance,debt,excluded:(state.accountVisibility||{})[key]===false}}
  function paramTarget(key){try{return Math.max(0,Number(currentVersion().params[key])||0)}catch(e){return 0}}
- function ymdLocal(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
- function shiftMonths(dateStr,k){const a=dateStr.split('-').map(Number),d=new Date(a[0],a[1]-1+k,1),y=d.getFullYear(),m=d.getMonth(),last=new Date(y,m+1,0).getDate();return ymdLocal(new Date(y,m,Math.min(a[2],last)))}
- function cushionTarget(){try{
-  const ops=getUnifiedOperations().filter(o=>!o.cancelled&&o.date),to=ymdLocal(new Date()),from=shiftMonths(to,-3);
-  let sum=0,first='';
-  ops.forEach(o=>{if(!first||o.date<first)first=o.date;if(o.type==='expense'&&o.date>from&&o.date<=to)sum+=Number(o.amount)||0});
-  let span=3;if(first){const days=(new Date(to+'T12:00:00')-new Date(first+'T12:00:00'))/864e5;span=Math.max(1,Math.min(3,days/30.4))}
-  const v=sum/span;return v>0?v:(Number(state.monthlyExpenses)||0);
- }catch(e){return Number(state.monthlyExpenses)||0}}
+ function accountTarget(key){try{const d=window.getHomeFinancialModeData&&window.getHomeFinancialModeData();if(d&&d.mode){if(key==='buffer')return Math.max(0,Number(d.mode.buffer)||0);if(key==='rent')return Math.max(0,Number(d.mode.rent)||0)}if(key==='cushion')return Math.max(0,Number((d&&d.expenses)||state.monthlyExpenses)||0)}catch(e){}
+  return key==='cushion'?(Number(state.monthlyExpenses)||0):paramTarget(key==='buffer'?'bufferTarget':'rentTarget')}
  function progressBlock(a,target,kind){if(!(target>0))return '';
   const ratio=Math.max(0,Math.min(1,a.balance/target)),pct=Math.round(ratio*100),full=ratio>=1;
   const color=full?'#3dff9a':'hsl('+Math.round(205-ratio*60)+' 82% 60%)';
@@ -30,9 +23,9 @@
  }
  function details(a){let extra='';
   if(SUB[a.key])extra+='<span class="acc-sub">'+SUB[a.key]+'</span>';
-  if(a.key==='rent')extra+=progressBlock(a,paramTarget('rentTarget'),'rent');
-  if(a.key==='buffer')extra+=progressBlock(a,paramTarget('bufferTarget'),'buffer');
-  if(a.key==='cushion')extra+=progressBlock(a,cushionTarget(),'cushion');
+  if(a.key==='rent')extra+=progressBlock(a,accountTarget('rent'),'rent');
+  if(a.key==='buffer')extra+=progressBlock(a,accountTarget('buffer'),'buffer');
+  if(a.key==='cushion')extra+=progressBlock(a,accountTarget('cushion'),'cushion');
   if(a.excluded)extra+='<span class="acc-note">не в общем балансе</span>';
   if(a.debt>0)extra+='<span class="acc-debt">долг резервам '+fmt(a.debt)+'</span>';
   return extra;

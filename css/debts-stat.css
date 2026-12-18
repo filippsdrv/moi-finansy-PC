@@ -87,7 +87,8 @@ html[data-theme="light"] .fm-popup .add-menu-sheet.fm-pop-sheet{background:#FFFF
 .fm-popup .fm-grid input{width:100%}
 .fm-popup .fm-expense-setting.fm-budget{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
 .fm-popup .fm-b-row{min-width:0;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:none!important;padding:9px 0!important}
-.fm-popup .fm-b-row input{width:100%;min-width:0}
+.fm-popup .fm-b-row input{flex:0 0 108px;width:108px;min-width:0}
+.fm-popup .fm-b-row span{flex:1 1 auto}
 .fm-popup .fm-budget-add{display:flex;gap:8px;min-width:0}
 .fm-popup .fm-budget-add input{flex:1 1 0;min-width:0}
 .fm-popup .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
