@@ -1,4 +1,4 @@
-.fm-card{overflow:visible}
+.fm-card{overflow:hidden}
 .fm-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .fm-kicker{font-size:9px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#99b9de;white-space:nowrap}
 .fm-head .fm-toggle{width:26px;height:26px;border-radius:8px;font-size:12px}
