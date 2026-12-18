@@ -1,0 +1,42 @@
+/* Redesign of «Счета и остатки» settings page */
+.set-accounts-card .set-acc-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;margin:0 0 14px;border:1px solid #2c3e5b;border-radius:18px;background:linear-gradient(145deg,#16263f,#0f1a2c 75%)}
+.set-acc-summary span{font-size:12px;color:#9fb4d1}
+.set-acc-summary strong{font-size:24px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.set-acc-groups{display:flex;flex-direction:column;gap:14px}
+.set-acc-group-title{margin:0 2px 6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#7f93b3}
+.set-acc-list{display:flex;flex-direction:column;border:1px solid #243247;border-radius:16px;overflow:hidden;background:#0e1626}
+.set-acc-row{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:10px 12px;border:0;border-top:1px solid #1d2a3d;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.set-acc-row:first-child{border-top:0}
+.set-acc-row:active{background:rgba(255,255,255,.04)}
+.set-acc-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,#5bbcf0);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#5bbcf0) 18%,transparent)}
+.set-acc-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.set-acc-name{font-size:14px;font-weight:600;color:#e8eefb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-acc-note,.set-acc-debt{font-size:10px;line-height:1.3;color:#8ea0bd}
+.set-acc-debt{color:#ff956b}
+.set-acc-sum{flex:none;font-size:14px;font-weight:650;white-space:nowrap}
+.set-acc-chev{flex:none;font-style:normal;font-size:18px;line-height:1;color:#5f7393;padding-left:2px}
+.set-acc-row.excluded .set-acc-dot{opacity:.45}
+.set-acc-row.excluded .set-acc-name,.set-acc-row.excluded .set-acc-sum{opacity:.55}
+body.adv-off .set-acc-debt{display:none}
+.set-acc-add{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;margin-top:14px;border:1px dashed rgba(55,182,245,.5);border-radius:14px;background:rgba(2,151,222,.08);color:#9fd8f7;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.set-acc-add span{font-size:18px;line-height:1;font-weight:600}
+.set-acc-add:active{background:rgba(2,151,222,.16)}
+.set-acc-delete{width:100%;min-height:42px;border:1px solid rgba(252,115,77,.35);border-radius:14px;background:rgba(252,115,77,.08);color:#ffb29b;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.set-acc-delete[hidden],#editAccountDebtField[hidden],#editAccountNameField[hidden],#editAccountGroupField[hidden]{display:none!important}
+#editAccountDebtField small{display:block;margin:6px 2px 0;font-size:11px;line-height:1.4;color:#8ea0bd}
+
+html[data-theme="light"] .set-acc-summary{border:1px solid #D3DCF0;background:#F3F6FC}
+html[data-theme="light"] .set-acc-summary span{color:#5B6D9E}
+html[data-theme="light"] .set-acc-summary strong{color:#09318D}
+html[data-theme="light"] .set-acc-group-title{color:#5B6D9E}
+html[data-theme="light"] .set-acc-list{border:1px solid #D3DCF0;background:#FFFFFF}
+html[data-theme="light"] .set-acc-row{border-top:1px solid #D3DCF0}
+html[data-theme="light"] .set-acc-row:active{background:rgba(9,49,141,.03)}
+html[data-theme="light"] .set-acc-name,html[data-theme="light"] .set-acc-sum{color:#09318D}
+html[data-theme="light"] .set-acc-note{color:#5B6D9E}
+html[data-theme="light"] .set-acc-debt{color:#D6589E}
+html[data-theme="light"] .set-acc-chev{color:#8A9BC4}
+html[data-theme="light"] .set-acc-add{border:1px dashed rgba(9,49,141,.35);background:#F3F6FC;color:#09318D}
+html[data-theme="light"] .set-acc-add:active{background:#E9EEF8}
+html[data-theme="light"] .set-acc-delete{border:1px solid rgba(214,88,158,.35);background:rgba(214,88,158,.06);color:#D6589E}
+html[data-theme="light"] #editAccountDebtField small{color:#5B6D9E}

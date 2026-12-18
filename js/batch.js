@@ -26,12 +26,13 @@
  const diffBox=document.createElement('div');diffBox.id='editAccountDiff';
  $('editAccountBalance').after(diffBox);
  let prevBalance=0;
- function updateDiff(){const raw=$('editAccountBalance').value.trim(),n=Number(raw);if(raw===''||!Number.isFinite(n)){diffBox.textContent='';diffBox.className='';return}const d=round(n-prevBalance);diffBox.className=d>0?'up':d<0?'down':'';diffBox.textContent=d===0?'Остаток совпадает с учётным.':'Разница '+(d>0?'+':'−')+fmt(Math.abs(d))+' — запишется в историю как корректировка.'}
+ function updateDiff(){if($('editAccountModal').dataset.mode==='create'){diffBox.textContent='';diffBox.className='';return}const raw=$('editAccountBalance').value.trim(),n=Number(raw);if(raw===''||!Number.isFinite(n)){diffBox.textContent='';diffBox.className='';return}const d=round(n-prevBalance);diffBox.className=d>0?'up':d<0?'down':'';diffBox.textContent=d===0?'Остаток совпадает с учётным.':'Разница '+(d>0?'+':'−')+fmt(Math.abs(d))+' — запишется в историю как корректировка.'}
  const oo=window.openEditAccountModal;
  window.openEditAccountModal=function(o){
   oo.apply(this,arguments);
   prevBalance=Number(o.balance)||0;
   const custom=o.customId!==null&&o.customId!==undefined;
+  if(o&&o.create){$('editAccountTitle').textContent='Новый счёт';const createHint=document.querySelector('#editAccountModal .expense-head .hint');if(createHint)createHint.textContent='Название, остаток и раздел на странице «Счета».';const createLab=document.querySelector('label[for="editAccountBalance"]');if(createLab)createLab.textContent='Текущий остаток, ₽';diffBox.textContent='';diffBox.className='';return}
   $('editAccountTitle').textContent=(custom?'Счёт «':'Сверка счёта «')+o.label+'»';
   const hint=document.querySelector('#editAccountModal .expense-head .hint');if(hint)hint.textContent='Введи фактический остаток. Разница запишется в историю как корректировка.';
   const lab=document.querySelector('label[for="editAccountBalance"]');if(lab)lab.textContent='Реальный остаток, ₽';
