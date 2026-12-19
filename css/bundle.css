@@ -1663,9 +1663,12 @@ html[data-theme="light"] .fm-popup .add-menu-sheet.fm-pop-sheet{background:#FFFF
 .fm-popup .fm-b-row span{flex:1 1 auto}
 .fm-popup .fm-budget-add{display:flex;gap:8px;min-width:0}
 .fm-popup .fm-budget-add input{flex:1 1 0;min-width:0}
-.fm-popup .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fm-popup .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .fm-popup .actions button{min-width:0;white-space:normal;padding:11px 8px!important;font-size:12px!important;line-height:1.25}
-.fm-popup #fmSave{grid-column:1/-1}
+.fm-popup #fmSave{grid-column:1/-1;order:1}
+.fm-popup #fmPrevious{order:2}
+.fm-popup #fmNext{order:3}
+.fm-popup .actions button:disabled{opacity:.45;cursor:default}
 #debts .debt-quick-operations{flex:1.3 1 0;min-height:130px;display:flex;flex-direction:column;margin:0!important}
 #debts .debt-quick-operations h3{display:none}
 #debts .debt-action-grid{flex:1;max-width:none!important;width:100%;margin:0!important;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:8px!important}
