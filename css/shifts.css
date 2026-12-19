@@ -8,32 +8,34 @@
 #shfDot:active{transform:translateY(-50%) scale(.9)}
 @keyframes shfBlink{50%{opacity:.15}}
 @media(prefers-reduced-motion:reduce){#shfBtn .dot,#shfDot{animation:none}}
-#shfSheet .sh,#shfLink .sh,#shfMan .sh{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+/* окна смены: компактная карточка по центру, лёгкая типографика */
+#shfSheet,#shfLink,#shfMan{align-items:center!important;justify-content:center;padding:16px;background:#04080fcc}
+#shfSheet .sh,#shfLink .sh,#shfMan .sh{width:100%;max-width:340px;max-height:82dvh;padding:18px 16px 16px;border:1px solid #2b3d5a;border-radius:22px;background:#0e1626;box-shadow:0 20px 50px #000a}
 .shf-t{font-size:10px;font-weight:700;letter-spacing:1.9px;color:#37b6f5;text-transform:uppercase}
-.shf-h{margin:6px 0 12px;font-size:20px;font-weight:800;color:#fff}
-.shf-big{width:100%;min-height:58px;border:0;border-radius:18px;background:linear-gradient(135deg,#FC734D,#ff9b6e);color:#fff;font:inherit;font-size:17px;font-weight:800;box-shadow:0 8px 24px rgba(252,115,77,.4);cursor:pointer}
-.shf-big.blue{background:linear-gradient(135deg,#0297DE,#37b6f5);box-shadow:0 8px 24px rgba(2,151,222,.35)}
-.shf-2{display:flex;gap:8px;margin-top:10px}.shf-2 button{flex:1;min-height:46px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.06);color:#dbe8fa;font:inherit;font-weight:700;cursor:pointer}
-.shf-2 button.on{border-color:rgba(252,115,77,.6);background:rgba(252,115,77,.16);color:#ffcfbd}
-.shf-lnk{display:block;margin:12px auto 0;border:0;background:none;color:#9fb4d1;font:inherit;font-size:13px;font-weight:600;padding:8px;cursor:pointer}.shf-lnk.del{color:#ff8a8a}
-.shf-log{margin:0 0 12px;padding:0;list-style:none;font-size:14px;color:#c9d6ea}.shf-log li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}.shf-log li b{color:#fff;font-variant-numeric:tabular-nums}
+.shf-h{margin:5px 0 12px;font-size:17px;font-weight:400;color:#fff}
+.shf-big{width:100%;min-height:42px;border:0;border-radius:12px;background:linear-gradient(135deg,#FC734D,#ff9b6e);color:#fff;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.shf-big.blue{background:rgba(2,151,222,.14);color:#8fd8ff;border:1px solid rgba(2,151,222,.35)}
+.shf-2{display:flex;gap:8px;margin-top:8px}.shf-2 button{flex:1;min-height:40px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.05);color:#dbe8fa;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.shf-2 button.on{border-color:rgba(252,115,77,.55);background:rgba(252,115,77,.14);color:#ffcfbd}
+.shf-lnk{display:block;margin:10px auto 0;border:0;background:none;color:#9fb4d1;font:inherit;font-size:12.5px;font-weight:400;padding:6px;cursor:pointer}.shf-lnk.del{color:#ff8a8a}
+.shf-log{margin:0 0 10px;padding:0;list-style:none;font-size:13px;color:#c9d6ea}.shf-log li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}.shf-log li b{color:#fff;font-weight:400;font-variant-numeric:tabular-nums}
 .shf-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.shf-f label{display:block;margin:10px 0 4px;font-size:10px;font-weight:700;letter-spacing:1.5px;color:#7f93b3;text-transform:uppercase}
+.shf-f label{display:block;margin:8px 0 4px;font-size:9.5px;font-weight:700;letter-spacing:1.5px;color:#7f93b3;text-transform:uppercase}
 .shf-g>div{min-width:0}.shf-f{min-width:0}
-.shf-f input{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left;box-sizing:border-box;min-height:46px;padding:0 12px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px}
-.shf-sub{margin:14px 0 4px;font-size:10px;font-weight:700;letter-spacing:1.5px;color:#37b6f5;text-transform:uppercase}
-.shf-pick{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
-.shf-pick input[type=checkbox]{width:20px;height:20px;accent-color:#FC734D;flex:none}
-.shf-pick div{flex:1;min-width:0}.shf-pick b{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shf-pick small{font-size:11px;color:#8fa6c4}
-.shf-pick em{font-style:normal;font-size:14px;font-weight:700;color:#fff;white-space:nowrap}
-.shf-pick input.am{width:84px;min-height:34px;padding:0 8px;border:1px solid rgba(252,115,77,.5);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;text-align:right}
-.shf-res{margin:14px 0 6px;padding:12px;border:1px solid rgba(2,151,222,.3);border-radius:16px;background:rgba(2,151,222,.08)}
-.shf-res div{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#c9d6ea}.shf-res div b{color:#fff;font-size:15px}.shf-res div.m b{color:#FC734D;font-size:17px}
+.shf-f input{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left;box-sizing:border-box;min-height:40px;padding:0 11px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:15px;font-weight:400}
+.shf-sub{margin:12px 0 2px;font-size:10px;font-weight:700;letter-spacing:1.5px;color:#37b6f5;text-transform:uppercase}
+.shf-pick{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
+.shf-pick input[type=checkbox]{width:18px;height:18px;accent-color:#FC734D;flex:none}
+.shf-pick div{flex:1;min-width:0}.shf-pick b{display:block;font-size:13px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shf-pick small{font-size:11px;color:#8fa6c4}
+.shf-pick em{font-style:normal;font-size:13px;font-weight:400;color:#fff;white-space:nowrap}
+.shf-pick input.am{width:80px;min-height:32px;padding:0 8px;border:1px solid rgba(252,115,77,.45);border-radius:10px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:13px;text-align:right}
+.shf-res{margin:12px 0 6px;padding:10px 12px;border:1px solid rgba(2,151,222,.25);border-radius:14px;background:rgba(2,151,222,.06)}
+.shf-res div{display:flex;justify-content:space-between;padding:3px 0;font-size:12.5px;color:#c9d6ea}.shf-res div b{color:#fff;font-size:13px;font-weight:500}.shf-res div.m b{color:#FC734D;font-size:15px;font-weight:500}
 .shf-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0;background:rgba(255,255,255,.05)}.shf-bar i{display:block;height:100%}
 .shf-bar .w{background:#0297DE}.shf-bar .r{background:#5c6f91}.shf-bar .u{background:#FC734D}
 .shf-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:#8fa6c4}.shf-leg span{display:flex;align-items:center;gap:5px}.shf-leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.shf-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:12px 2px;border-top:1px solid rgba(255,255,255,.07);cursor:pointer}
-.shf-row div{flex:1;min-width:0}.shf-row b{display:block;font-size:14px;color:#fff}.shf-row small{font-size:11px;color:#8fa6c4}.shf-row em{font-style:normal;font-size:14px;font-weight:800;color:#37b6f5;white-space:nowrap}.shf-row em.no{color:#FC734D;font-weight:700;font-size:12px}
-.shf-btn2{width:100%;min-height:46px;margin-top:10px;border:1px dashed rgba(55,182,245,.5);border-radius:14px;background:rgba(2,151,222,.08);color:#9fd8f7;font:inherit;font-weight:700;cursor:pointer}
+.shf-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;border-top:1px solid rgba(255,255,255,.06);cursor:pointer}
+.shf-row div{flex:1;min-width:0}.shf-row b{display:block;font-size:13px;font-weight:500;color:#fff}.shf-row small{font-size:11px;color:#8fa6c4}.shf-row em{font-style:normal;font-size:13px;font-weight:500;color:#37b6f5;white-space:nowrap}.shf-row em.no{color:#FC734D;font-weight:400;font-size:12px}
+.shf-btn2{width:100%;min-height:40px;margin-top:8px;border:1px dashed rgba(55,182,245,.4);border-radius:12px;background:rgba(2,151,222,.06);color:#9fd8f7;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
 #addMenu .am-shift{background:radial-gradient(110% 90% at 0 0,rgba(252,115,77,.28),transparent 60%),linear-gradient(135deg,#3a1f1c,#0a1430)!important;border-color:rgba(252,115,77,.55)!important;color:#fff!important}
 #addMenu .am-shift .am-ic{background:rgba(252,115,77,.28)!important}#addMenu .am-shift .am-ic svg{stroke:#ffb59c;fill:none;stroke-width:2;stroke-linecap:round}
