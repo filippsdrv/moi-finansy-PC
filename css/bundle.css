@@ -2177,10 +2177,16 @@ html.locked body>*:not(#lockScr):not(script):not(style){visibility:hidden!import
 .pf-n{display:flex;justify-content:space-between;margin-top:3px;font-size:11px;color:#8fa6c4}.pf-n span:last-child{color:#fff;font-weight:700}
 .pf-note{font-size:13px;line-height:1.45;color:#c9d6ea}
 
-#shfBtn[hidden]{display:none!important}#shfBtn{position:fixed;z-index:1200;top:calc(95px + env(safe-area-inset-top));right:16px;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:19px;background:rgba(10,20,48,.55);color:#fff;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:800 13px/1 inherit;font-variant-numeric:tabular-nums}
-#shfBtn:active{transform:scale(.94)}#shfBtn svg{width:19px;height:19px}
-#shfBtn.live{padding:0 12px;border-color:rgba(252,115,77,.7);background:rgba(252,115,77,.28);color:#fff}
-#shfBtn.live:before{content:'';width:8px;height:8px;border-radius:50%;background:#FC734D;box-shadow:0 0 8px #FC734D}
+/* идущая смена: чип REC справа от буфера (главная) + точка в шапке (все экраны) */
+#shfBtn[hidden]{display:none!important}#shfBtn{flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-bottom:2px;padding:8px 14px 8px 12px;border:0;border-radius:14px;background:linear-gradient(90deg,rgba(4,8,18,.78),rgba(4,8,18,0));color:#fff;cursor:pointer;font:800 12px/1 inherit;letter-spacing:.6px;white-space:nowrap}
+#shfBtn:active{transform:scale(.94)}
+#shfBtn .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 8px #ff4d3d;animation:shfBlink 1.2s ease-in-out infinite}
+#shfBtn b{font-weight:800;color:#ff8a75}
+#shfBtn span{font-variant-numeric:tabular-nums}
+#shfDot[hidden]{display:none!important}#shfDot{position:absolute;left:-16px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 10px #ff4d3d;cursor:pointer;pointer-events:auto;animation:shfBlink 1.2s ease-in-out infinite}
+#shfDot:active{transform:translateY(-50%) scale(.9)}
+@keyframes shfBlink{50%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){#shfBtn .dot,#shfDot{animation:none}}
 #shfSheet .sh,#shfLink .sh,#shfMan .sh{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .shf-t{font-size:10px;font-weight:700;letter-spacing:1.9px;color:#37b6f5;text-transform:uppercase}
 .shf-h{margin:6px 0 12px;font-size:20px;font-weight:800;color:#fff}

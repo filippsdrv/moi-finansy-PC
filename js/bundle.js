@@ -4426,9 +4426,13 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function elapsed(){const l=live();return l?(Date.now()-ms(l.out))/60000:0}
  function paintHome(){
   let b=$('shfBtn');
-  if(!b){b=document.createElement('button');b.type='button';b.id='shfBtn';b.setAttribute('aria-label','Смена');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5"/></svg><span hidden></span>';b.onclick=openMain;document.body.appendChild(b)}
-  const l=live(),t=b.querySelector('span'),ic=b.querySelector('svg');
-  b.classList.toggle('live',!!l);b.hidden=!l;t.hidden=!l;ic.style.display=l?'none':'';if(l)t.textContent=clock(elapsed())}
+  if(!b){b=document.createElement('button');b.type='button';b.id='shfBtn';b.setAttribute('aria-label','Идёт смена');b.innerHTML='<i class="dot" aria-hidden="true"></i><b>REC</b><span></span>';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openMain()})}
+  if(!b.isConnected){const row=document.querySelector('.hm-bufrow');if(row)row.appendChild(b)}
+  let d=$('shfDot');
+  if(!d){d=document.createElement('span');d.id='shfDot';d.setAttribute('role','button');d.setAttribute('tabindex','0');d.setAttribute('aria-label','Идёт смена');d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openMain()});d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMain()}})}
+  if(!d.isConnected){const br=document.querySelector('.pf-brand');if(br)br.appendChild(d)}
+  const l=live(),t=b.querySelector('span');
+  b.hidden=!l;d.hidden=!l;if(l)t.textContent=clock(elapsed())}
  function sheet(id){let m=$(id);if(m)return m;m=document.createElement('div');m.id=id;m.className='mSheet';m.hidden=true;m.innerHTML='<div class="sh"></div>';document.body.appendChild(m);m.addEventListener('mousedown',e=>{if(e.target===m)m.hidden=true});m.addEventListener('click',e=>{if(e.target===m)m.hidden=true});return m}
  const body=id=>sheet(id).querySelector('.sh');
  function openMain(){const m=sheet('shfSheet');paintMain();m.hidden=false}
