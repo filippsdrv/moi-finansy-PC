@@ -73,50 +73,74 @@
     return !!(window.google && google.accounts && google.accounts.oauth2);
   }
 
+  function loadGoogle() {
+    return new Promise(function (resolve) {
+      if (hasGoogle()) return resolve(true);
+      var existing = document.querySelector('script[data-google-gsi]');
+      if (existing) {
+        existing.addEventListener('load', function () { resolve(hasGoogle()); });
+        existing.addEventListener('error', function () { resolve(false); });
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.setAttribute('data-google-gsi', '');
+      s.onload = function () { resolve(hasGoogle()); };
+      s.onerror = function () { resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+
   function requestToken(interactive) {
     return new Promise(function (resolve) {
       if (token) return resolve(true);
-      if (!hasGoogle()) {
-        if (interactive) note('Google не загрузился. Проверь интернет и нажми ещё раз.', 'error');
-        return resolve(false);
-      }
-      var done = false;
-      var guard = setTimeout(function () {
-        if (done) return;
-        done = true;
-        note('Google не ответил. Проверь, что окно входа не заблокировано, и попробуй снова.', 'error');
-        resolve(false);
-      }, 90000);
-      function finish(ok) {
-        if (done) return;
-        done = true;
-        clearTimeout(guard);
-        resolve(ok);
-      }
-      try {
-        tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({
-          client_id: CLIENT_ID,
-          scope: SCOPE,
-          callback: function (resp) {
-            if (resp.error) {
-              note('Google не выдал доступ: ' + resp.error, 'error');
-              return finish(false);
+      function start() {
+        if (!hasGoogle()) {
+          if (interactive) note('Google не загрузился. Проверь интернет и нажми ещё раз.', 'error');
+          return resolve(false);
+        }
+        var done = false;
+        var guard = setTimeout(function () {
+          if (done) return;
+          done = true;
+          note('Google не ответил. Проверь, что окно входа не заблокировано, и попробуй снова.', 'error');
+          resolve(false);
+        }, 90000);
+        function finish(ok) {
+          if (done) return;
+          done = true;
+          clearTimeout(guard);
+          resolve(ok);
+        }
+        try {
+          tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({
+            client_id: CLIENT_ID,
+            scope: SCOPE,
+            callback: function (resp) {
+              if (resp.error) {
+                note('Google не выдал доступ: ' + resp.error, 'error');
+                return finish(false);
+              }
+              token = resp.access_token;
+              window.driveAccessToken = token;
+              localStorage.setItem(GRANTED_KEY, '1');
+              finish(true);
+            },
+            error_callback: function () {
+              note('Окно Google закрылось без доступа. Попробуй подключить снова.', 'error');
+              finish(false);
             }
-            token = resp.access_token;
-            window.driveAccessToken = token;
-            localStorage.setItem(GRANTED_KEY, '1');
-            finish(true);
-          },
-          error_callback: function () {
-            note('Окно Google закрылось без доступа. Попробуй подключить снова.', 'error');
-            finish(false);
-          }
-        });
-        tokenClient.requestAccessToken({ prompt: localStorage.getItem(GRANTED_KEY) ? '' : 'consent' });
-      } catch (e) {
-        note('Не удалось подключить Google Диск: ' + e.message, 'error');
-        finish(false);
+          });
+          tokenClient.requestAccessToken({ prompt: localStorage.getItem(GRANTED_KEY) ? '' : 'consent' });
+        } catch (e) {
+          note('Не удалось подключить Google Диск: ' + e.message, 'error');
+          finish(false);
+        }
       }
+      if (hasGoogle()) start();
+      else loadGoogle().then(start);
     });
   }
 
