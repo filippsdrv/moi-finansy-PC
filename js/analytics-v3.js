@@ -845,14 +845,14 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   return h}
  /* ---------- shell ---------- */
  function fillFilters(){
-  const a=$('an3Acc'),c=$('an3Cat');
-  const opts=accountOptions().filter(x=>x&&x[1]);
-  a.innerHTML='<option value="all">Все счета</option>'+opts.map(x=>'<option value="'+esc(x[1])+'">'+esc(x[0])+'</option>').join('');if([...a.options].some(o=>o.value===acc))a.value=acc;else acc='all';
-  if(sec==='inc'){const ns=[...new Set(ALL.filter(o=>o.type==='income').map(o=>o.title||'Доход'))].sort((x,y)=>x.localeCompare(y,'ru'));c.innerHTML='<option value="all">Все источники</option>'+ns.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(ns.includes(cat))c.value=cat;else cat='all';c.hidden=false;return}
-  if(sec==='deb'){const ns=[...new Set((state.debts||[]).filter(d=>d.direction===debDir&&d.status!=='archived'&&!d.archivedAt).map(d=>d.name))];c.innerHTML='<option value="all">Все долги</option>'+ns.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(ns.includes(cat))c.value=cat;else cat='all';c.hidden=false;return}
+  const c=$('an3Cat'),box=c&&c.closest?c.closest('.an3-filters'):null;
+  acc='all';
+  const showCat=h=>{c.hidden=h;if(box)box.hidden=h};
+  if(sec==='inc'){const ns=[...new Set(ALL.filter(o=>o.type==='income').map(o=>o.title||'Доход'))].sort((x,y)=>x.localeCompare(y,'ru'));c.innerHTML='<option value="all">Все источники</option>'+ns.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(ns.includes(cat))c.value=cat;else cat='all';showCat(false);return}
+  if(sec==='deb'){const ns=[...new Set((state.debts||[]).filter(d=>d.direction===debDir&&d.status!=='archived'&&!d.archivedAt).map(d=>d.name))];c.innerHTML='<option value="all">Все долги</option>'+ns.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(ns.includes(cat))c.value=cat;else cat='all';showCat(false);return}
   const cats=[...new Set(ALL.filter(o=>o.type==='expense').map(o=>o.categoryName))].sort((x,y)=>x.localeCompare(y,'ru'));
   c.innerHTML='<option value="all">Все категории</option>'+cats.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(cats.includes(cat))c.value=cat;else cat='all';
-  c.hidden=sec!=='exp'}
+  showCat(sec!=='exp')}
  function minMo(){let mn='';ALL.forEach(o=>{if(!mn||o.date<mn)mn=o.date});if(!mn)return 0;const n=new Date();return Math.min(0,(Number(mn.slice(0,4))-n.getFullYear())*12+Number(mn.slice(5,7))-1-n.getMonth())}
  /* ---- план / факт распределения по счетам ---- */
  const P_LIFE=['cushion','obligations','wants','investments','charity','Залог'];
@@ -982,7 +982,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   window.__shfChart={};
   function shfChart(r){
    const A=window.__shf,rows=A.inRange('0000-01-01',r.to).map(s=>({s,c:A.calc(s)})).filter(x=>x.c&&x.c.perWork!=null).slice(0,30).reverse();
-   if(rows.length<2)return '<div class="an3-card">'+secHead('Доход за рабочий час по сменам','последние 30 смен')+'<div class="an3-empty">Нужно хотя бы две смены с привязанным доходом.</div></div>';
+   if(rows.length<2)return '<div class="an3-card an3-hcol">'+secHead('Доход за рабочий час по сменам','последние 30 смен')+'<div class="an3-empty">Нужно хотя бы две смены с привязанным доходом.</div></div>';
    const n=rows.length,W=340,H=210,L=40,R=46,T=12,B=22,pw=W-L-R,ph=H-T-B,bw=pw/Math.max(n,8);
    let cp=0,cw=0;rows.forEach(x=>{cp+=x.c.payout;cw+=x.c.work/60;x.avg=cw>0?cp/cw:0});
    const avg=rows[n-1].avg;
@@ -999,13 +999,12 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
    g+='<text x="'+L+'" y="'+(H-6)+'">'+dm(rows[0].s.date)+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+dm(rows[n-1].s.date)+'</text>';
    window.__shfChart={rows};
    const effAvg=(()=>{let p=0,e=0,t=0;rows.forEach(x=>{p+=x.c.payout;e+=x.c.exp;t+=x.c.total/60});return t>0?(p-e)/t:null})();
-   return '<div class="an3-card">'+secHead('Доход за рабочий час по сменам','последние '+n+' смен')+'<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#8fa6c4;margin:2px 0 8px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#0297DE;margin-right:5px"></i>доход за рабочий час</span><span><i style="display:inline-block;width:14px;height:2px;background:#FC734D;margin:0 5px 3px 0"></i>эффективный час</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #9bd6f2;margin:0 5px 3px 0"></i>среднее рабочего</span></div><div class="st-chart"><svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg></div><div class="st-read" id="shfcRead">Среднее за '+n+' смен: рабочий час <b style="color:#fff">'+rub(avg)+'/ч</b>'+(effAvg!=null?', эффективный <b style="color:#ffb199">'+rub(effAvg)+'/ч</b>':'')+'. Нажми на столбик, чтобы увидеть смену.</div></div>'}
+   return '<div class="an3-card an3-hcol">'+secHead('Доход за рабочий час по сменам','последние '+n+' смен')+'<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#8fa6c4;margin:2px 0 8px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#0297DE;margin-right:5px"></i>доход за рабочий час</span><span><i style="display:inline-block;width:14px;height:2px;background:#FC734D;margin:0 5px 3px 0"></i>эффективный час</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #9bd6f2;margin:0 5px 3px 0"></i>среднее рабочего</span></div><div class="st-chart"><svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg></div><div class="st-read" id="shfcRead">Среднее за '+n+' смен: рабочий час <b style="color:#fff">'+rub(avg)+'/ч</b>'+(effAvg!=null?', эффективный <b style="color:#ffb199">'+rub(effAvg)+'/ч</b>':'')+'. Нажми на столбик, чтобы увидеть смену.</div></div>'}
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-shfc]');if(!t)return;const x=(window.__shfChart.rows||[])[+t.dataset.shfc],el=document.getElementById('shfcRead');if(!x||!el)return;el.innerHTML='<b style="color:#fff">'+x.s.date.slice(8,10)+'.'+x.s.date.slice(5,7)+'</b> · рабочий час <b style="color:#7fd0ff">'+rub(x.c.perWork)+'/ч</b> · эффективный <b style="color:#ffb199">'+rub(x.c.eff)+'/ч</b> · выплата '+rub(x.c.payout)+' · '+window.__shf.dur(x.c.total)});
  function secShf(r,pr){
   const A=window.__shf,cur=shfAgg(A.inRange(r.from,r.to)),prv=pr?shfAgg(A.inRange(pr.from,pr.to)):null;
   const per=v=>v==null||!isFinite(v)?'—':rub(v)+'/ч',pc=v=>Math.round(v*100);
-  const head='<div class="an3-card">'+secHead('Смены','доход за рабочий час')+'<button type="button" class="shf-btn2" id="shfNew" style="margin-top:0">+ Начать или внести смену</button></div>';
-  if(!cur.n)return head+'<div class="an3-card"><div class="an3-empty">Смен за период нет. Отмечай выход, приезд, отъезд и возвращение — приложение посчитает, сколько стоит твой час.</div></div>';
+  if(!cur.n)return '<div class="an3-card"><div class="an3-empty">Смен за период нет. Отмечай выход, приезд, отъезд и возвращение — приложение посчитает, сколько стоит твой час.</div></div>';
   const hasPrev=prv&&prv.nl>0;
   let h='<div class="shf-hero"><small>ДОХОД ЗА РАБОЧИЙ ЧАС</small><b>'+per(cur.per)+'</b>'+(hasPrev&&cur.per!=null&&prv.per!=null?'<span>'+dl(cur.per,prv.per,true)+'</span>':'')+'</div>'
    +'<div class="an3-kpis" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'
@@ -1034,7 +1033,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const gRows=grp(x=>[A.srcOf(x.s)||'Без источника']),pRows=grp(x=>{const t=A.tagsOf(x.s);return t.length?t:['Без тега']});
   if(gRows.length>1&&gRows[0].per>gRows[gRows.length-1].per*1.2)push('tip','«'+gRows[0].k+'» выгоднее по часу','Доход за рабочий час '+per(gRows[0].per)+' против '+per(gRows[gRows.length-1].per)+' у «'+gRows[gRows.length-1].k+'».');
   const order={warn:0,tip:1,good:2};ins.sort((a,b)=>order[a.t]-order[b.t]);
-  if(ins.length)h+='<div class="an3-card">'+secHead('Выводы и подсказки')+ins.slice(0,7).map(x=>'<div class="shf-ins '+x.t+'"><b>'+esc(x.h)+'</b><p>'+esc(x.s)+'</p></div>').join('')+'</div>';
+  if(ins.length)h+='<details class="an3-card an3-fold'+(ins.some(x=>x.t==='warn')?' has-warn':'')+'"><summary class="an3-fold-h"><b>Выводы и подсказки</b><span class="an3-fold-side"><em class="an3-fold-cnt">'+ins.length+'</em><i class="an3-fold-chev" aria-hidden="true"></i></span></summary><div class="an3-fold-b">'+ins.slice(0,7).map(x=>'<div class="shf-ins '+x.t+'"><b>'+esc(x.h)+'</b><p>'+esc(x.s)+'</p></div>').join('')+'</div></details>';
  h+=shfChart(r);
   /* график 1: эффективный час по сменам */
   const chrono=cur.rows.slice().sort((a,b)=>a.s.out<b.s.out?-1:1).slice(-20);
@@ -1058,8 +1057,8 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   {const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],bm=new Map();A.inRange('0000-01-01','9999-12-31').forEach(sx=>{const k=sx.date.slice(0,7);(bm.get(k)||bm.set(k,[]).get(k)).push(sx)});
    const mr=[...bm.keys()].sort().reverse().slice(0,6).map(k=>{const a=shfAgg(bm.get(k));return {k:MN[+k.slice(5,7)-1]+' '+k.slice(0,4),n:a.n,per:a.per,eff:a.eff}});
    if(mr.length)h+=tbl('Итоги по месяцам','средний рабочий и эффективный час','Месяц',mr)}
-  h+='<div class="an3-card">'+secHead('Все смены','нажми — расходы и доход')+cur.rows.map(x=>{const c=x.c;return '<button type="button" class="shf-row" data-shf="'+esc(x.s.id)+'"><div><b>'+esc(A.dlab(x.s.date))+'</b>'+(A.cmOf(x.s)?'<small class="shf-cm">'+esc(A.cmOf(x.s))+'</small>':'')+'<small>'+A.dur(c.total)+' · работа '+A.dur(c.work)+' · вне работы '+A.dur(c.road+c.unpaid)+'</small></div>'+(c.perWork!=null?'<em>'+per(c.perWork)+'</em>':'<em class="no">привязать доход</em>')+'</button>'}).join('')+'</div>';
-  return head+h}
+  h+='<details class="an3-card an3-fold"><summary class="an3-fold-h"><b>Все смены</b><span class="an3-fold-side"><small>нажми — расходы и доход</small><i class="an3-fold-chev" aria-hidden="true"></i></span></summary><div class="an3-fold-b">'+cur.rows.map(x=>{const c=x.c;return '<button type="button" class="shf-row" data-shf="'+esc(x.s.id)+'"><div><b>'+esc(A.dlab(x.s.date))+'</b>'+(A.cmOf(x.s)?'<small class="shf-cm">'+esc(A.cmOf(x.s))+'</small>':'')+'<small>'+A.dur(c.total)+' · работа '+A.dur(c.work)+' · вне работы '+A.dur(c.road+c.unpaid)+'</small></div>'+(c.perWork!=null?'<em>'+per(c.perWork)+'</em>':'<em class="no">привязать доход</em>')+'</button>'}).join('')+'</div></details>';
+  return h}
 
  let wkOff=0;window.__weekHtml=function(){ALL=ops();return secWk()};
  function wkRange(off){const n=new Date(),dow=(n.getDay()+6)%7,m=new Date(n.getFullYear(),n.getMonth(),n.getDate()-dow+off*7),e=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6),f=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return {from:f(m),to:f(e),m,e}}
@@ -1154,8 +1153,9 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const r=range(),pr=prevRange(r);
   document.querySelectorAll('[data-an3-p]').forEach(b=>b.classList.toggle('active',b.dataset.an3P===period));
   document.querySelectorAll('[data-an3-s]').forEach(b=>b.classList.toggle('active',b.dataset.an3S===sec));
+  (function(){const tb=$('an3Tabs'),ab=tb&&tb.querySelector('button.active');if(!tb||!ab)return;const tr=tb.getBoundingClientRect(),ar=ab.getBoundingClientRect();if(ar.left<tr.left||ar.right>tr.right)tb.scrollLeft+=(ar.left-tr.left)-(tr.width-ar.width)/2})();
   const lab=period==='month'?MF[r.vd.getMonth()]+' '+r.vd.getFullYear():period==='quarter'?'Последние 3 месяца':period==='year'?'Текущий год':'Всё время';
-  $('an3Label').textContent=lab;$('an3Pager').hidden=period!=='month';$('an3Month').textContent=lab;$('an3Prev').disabled=mo<=minMo();$('an3Next').disabled=mo>=0;
+  $('an3Label').textContent=lab;$('an3Pager').hidden=period!=='month';$('an3Month').textContent=period==='month'?MF[r.vd.getMonth()].slice(0,3)+' '+r.vd.getFullYear():lab;$('an3Prev').disabled=mo<=minMo();$('an3Next').disabled=mo>=0;
   fillFilters();
   $('an3Wrap').classList.toggle('an3-wk',sec==='wk'||sec==='dr');
   const fmtD=s=>Number(s.slice(8))+' '+MS[Number(s.slice(5,7))-1];
@@ -1191,7 +1191,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
    if(d.date&&$('operationDateFilter'))$('operationDateFilter').value=d.date;
    window.renderUnifiedOperations()});
   an.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.an3-tap')&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.closest('.an3-tap').click()}});
-  an.addEventListener('change',e=>{if(e.target.id==='an3Acc'){acc=e.target.value;window.renderAnalytics()}if(e.target.id==='an3Cat'){cat=e.target.value;window.renderAnalytics()}});
+  an.addEventListener('change',e=>{if(e.target.id==='an3Cat'){cat=e.target.value;window.renderAnalytics()}});
 
   try{window.renderAnalytics()}catch(e){}
  }

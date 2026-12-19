@@ -22,13 +22,14 @@
 .shh-rate{display:block;margin-top:2px;font-size:10px;color:#5eead4;white-space:nowrap}
 
 .shh-sheet [hidden]{display:none!important}
-.shh-form{gap:9px}
-.shh-f{min-width:0}
+.shh-form{gap:9px;min-width:0}
+.shh-f{min-width:0;max-width:100%}
 .shh-f label{display:block;margin:0 0 4px 2px;font-size:9.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#7f93b3}
-.shh-sheet input[type=date],.shh-sheet input[type=time],.shh-sheet input[type=text],.shh-sheet input[type=number]{display:block;width:100%;min-width:0;min-height:42px;box-sizing:border-box;border:1px solid #34435d;border-radius:12px;background:#0b1423;color:#f5f8ff;padding:8px 10px;font:inherit;font-size:14px}
+.shh-sheet input[type=date],.shh-sheet input[type=time],.shh-sheet input[type=text],.shh-sheet input[type=number]{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left;border:1px solid #34435d;border-radius:12px;background:#0b1423;color:#f5f8ff;padding:9px 10px;font:inherit;font-size:16px!important;line-height:1.2}
+.shh-sheet input[type=date]::-webkit-date-and-time-value,.shh-sheet input[type=time]::-webkit-date-and-time-value{text-align:left}
 .shh-sheet input[type=number]{appearance:textfield;-moz-appearance:textfield}
 .shh-sheet input[type=number]::-webkit-outer-spin-button,.shh-sheet input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.shh-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0;max-width:100%}
 .shh-calc{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid rgba(55,182,245,.3);border-radius:12px;background:rgba(2,151,222,.08)}
 .shh-calc span{font-size:9.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#7f93b3}
 .shh-calc b{font-size:16px;font-weight:750;color:#fff}

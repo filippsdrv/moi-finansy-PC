@@ -1,5 +1,5 @@
 /* Доходы по месяцам: ручной учёт для годовой статистики */
-.im-view .an3-seg,.im-view .an3-pager,.im-view .an3-cmp,.im-view .an3-filters,.im-view #an3Label{display:none!important}
+.im-view .an3-bar,.im-view .an3-seg,.im-view .an3-pager,.im-view .an3-cmp,.im-view .an3-filters,.im-view #an3Label{display:none!important}
 .im-card{padding-bottom:12px}
 .im-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
 .im-heading{min-width:0}

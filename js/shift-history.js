@@ -149,8 +149,8 @@
   if(!body)return;
   const old=document.getElementById('shhBlock');
   const active=document.querySelector('#an3Tabs button.active');
-  const isShf=!!(active&&active.dataset.an3S==='shf');
-  if(!isShf){
+  const isIm=!!(active&&active.dataset.an3S==='im');
+  if(!isIm){
    if(old)old.remove();
    return;
   }
@@ -161,9 +161,9 @@
    old.replaceWith(holder);
    return;
   }
-  const first=body.querySelector(':scope > .an3-card');
-  if(first){
-   first.insertAdjacentElement('afterend',holder);
+  const im=document.getElementById('incomeMonthlyBlock');
+  if(im&&im.parentNode===body){
+   im.insertAdjacentElement('afterend',holder);
   }else{
    body.appendChild(holder);
   }
