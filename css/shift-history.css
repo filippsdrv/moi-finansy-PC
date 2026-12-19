@@ -1,7 +1,19 @@
 /* Прошлые смены: ручной архив в аналитике «Смены» */
 #shhBlock{margin:0 0 10px}
-.shh-card{padding:14px}
-.shh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.shh-card{padding:14px 14px 12px}
+.shh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.shh-summary{cursor:pointer;border-radius:18px;outline:none;-webkit-tap-highlight-color:transparent}
+.shh-summary:focus-visible{outline:2px solid #37b6f5;outline-offset:3px}
+.shh-summary:active .shh-hero{filter:brightness(1.08)}
+.shh-toggle-hint{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:11px;font-weight:650;letter-spacing:.2px;color:#7fd0ff}
+.shh-toggle-hint i{font-style:normal;font-size:9px}
+.shh-details{margin-top:10px}
+.shh-details[hidden]{display:none!important}
+.shh-hero{margin:0 0 10px;padding:12px 14px;border:1px solid rgba(55,182,245,.35);border-radius:16px;background:linear-gradient(135deg,rgba(2,151,222,.22),rgba(5,10,22,.35))}
+.shh-hero small{display:block;font-size:10px;font-weight:700;letter-spacing:1.8px;color:#37b6f5}
+.shh-hero b{display:block;margin:4px 0 5px;font-size:clamp(30px,10vw,40px);font-weight:800;line-height:1.05;letter-spacing:-1px;color:#fff;overflow-wrap:anywhere}
+.shh-hero p{margin:0;font-size:11.5px;line-height:1.45;color:#a9bdd9}
+.shh-kg{margin-bottom:0}
 .shh-heading{min-width:0}
 .shh-heading b{display:block;font-size:15px;font-weight:750;line-height:1.2;color:#fff}
 .shh-heading small{display:block;margin-top:3px;font-size:10.5px;line-height:1.35;color:#8ea0bd}

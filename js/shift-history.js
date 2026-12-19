@@ -4,6 +4,7 @@
  const MS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
  let editingId=null;
  let modalBuilt=false;
+ let expanded=false;
 
  const pad=n=>String(n).padStart(2,'0');
  const esc=v=>{
@@ -114,16 +115,12 @@
  }
  function blockHtml(){
   const rows=historyList();
-  const h=rows.reduce((a,s)=>a+(Number(s.hours)||0),0);
-  const p=rows.reduce((a,s)=>a+(Number(s.pay)||0),0);
-  const summary=rows.length
-   ? '<div class="shh-sum">'
-    +'<span class="shh-chip">'+rows.length+' '+plural(rows.length,'смена','смены','смен')+'</span>'
-    +'<span class="shh-chip">'+hoursText(h)+'</span>'
-    +'<span class="shh-chip">'+money(p)+'</span>'
-    +'<span class="shh-chip">'+(h>0?rateText(p,h):'—')+'</span>'
-    +'</div>'
-   : '';
+  const hours=rows.reduce((a,s)=>a+(Number(s.hours)||0),0);
+  const pay=rows.reduce((a,s)=>a+(Number(s.pay)||0),0);
+  const has=rows.length>0;
+  const heroSub=has
+   ? rows.length+' '+plural(rows.length,'смена','смены','смен')+' · '+hoursText(hours)
+   : 'Добавьте прошлые смены — они будут учитываться в аналитике.';
   const list=rows.length
    ? '<div class="shh-list">'+rows.map(sh=>{
       const parts=[];
@@ -142,7 +139,16 @@
    +'<div class="shh-heading"><b>Прошлые смены</b><small>Ручной архив · не меняет балансы и историю доходов</small></div>'
    +'<button type="button" class="shh-add" data-shh-add>＋ Добавить</button>'
    +'</div>'
-   +summary+list+'</div>';
+   +'<div class="shh-summary" id="shhSummary" data-shh-toggle role="button" tabindex="0" aria-expanded="'+expanded+'" aria-controls="shhDetails" aria-label="'+(expanded?'Свернуть список прошлых смен':'Развернуть список прошлых смен')+'">'
+   +'<div class="shh-hero"><small>ЗАРАБОТАНО ЗА СМЕНЫ</small><b>'+(has?money(pay):'0 ₽')+'</b><p>'+heroSub+'</p></div>'
+   +'<div class="an3-kg shh-kg">'
+   +'<div class="an3-k"><span>Отработано</span><b>'+(has?hoursText(hours):'—')+'</b><em class="an3-d">'+(has?'по всем сменам':'нет данных')+'</em></div>'
+   +'<div class="an3-k"><span>Средний час</span><b>'+(has?rateText(pay,hours):'—')+'</b><em class="an3-d">'+(has?'по выплатам':'нет данных')+'</em></div>'
+   +'</div>'
+   +'<span class="shh-toggle-hint">'+(expanded?'Свернуть <i aria-hidden="true">▲</i>':'Развернуть список <i aria-hidden="true">▼</i>')+'</span>'
+   +'</div>'
+   +'<div class="shh-details" id="shhDetails"'+(expanded?'':' hidden')+'>'+list+'</div>'
+   +'</div>';
  }
  function syncBlock(){
   const body=document.getElementById('an3Body');
@@ -388,6 +394,12 @@
  }
 
  /* ---------- обработчики ---------- */
+ function toggleSummary(){
+  expanded=!expanded;
+  syncBlock();
+  const fresh=document.getElementById('shhSummary');
+  if(fresh)fresh.focus();
+ }
  function onDocumentClick(e){
   const t=e.target;
   if(!t||!t.closest)return;
@@ -398,6 +410,10 @@
   const edit=t.closest('#shhBlock [data-shh-edit]');
   if(edit){
    openModal(edit.dataset.shhEdit);
+   return;
+  }
+  if(t.closest('#shhBlock [data-shh-toggle]')){
+   toggleSummary();
   }
  }
  function onCaptureClick(e){
@@ -418,9 +434,16 @@
   document.addEventListener('click',onDocumentClick);
   document.addEventListener('click',onCaptureClick,true);
   document.addEventListener('keydown',e=>{
-   if(e.key!=='Escape')return;
-   const modal=document.getElementById('shhModal');
-   if(modal&&!modal.hidden)closeModal();
+   if(e.key==='Escape'){
+    const modal=document.getElementById('shhModal');
+    if(modal&&!modal.hidden)closeModal();
+    return;
+   }
+   if(e.key!=='Enter'&&e.key!==' ')return;
+   const toggle=e.target&&e.target.closest&&e.target.closest('#shhBlock [data-shh-toggle]');
+   if(!toggle)return;
+   e.preventDefault();
+   toggleSummary();
   });
   const orig=window.renderAnalytics;
   if(typeof orig==='function'&&!orig.__shhWrapped){
