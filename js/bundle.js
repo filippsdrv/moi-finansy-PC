@@ -4427,7 +4427,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function paintHome(){
   let b=$('shfBtn');
   if(!b){b=document.createElement('button');b.type='button';b.id='shfBtn';b.setAttribute('aria-label','Идёт смена');b.innerHTML='<i class="dot" aria-hidden="true"></i><b>REC</b><span></span>';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openMain()})}
-  if(!b.isConnected){const row=document.querySelector('.hm-bufrow');if(row)row.appendChild(b)}
+  if(!b.isConnected){const card=document.querySelector('.hm-card');if(card)card.appendChild(b)}
   let d=$('shfDot');
   if(!d){d=document.createElement('span');d.id='shfDot';d.setAttribute('role','button');d.setAttribute('tabindex','0');d.setAttribute('aria-label','Идёт смена');d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openMain()});d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMain()}})}
   if(!d.isConnected){const br=document.querySelector('.pf-brand');if(br)br.appendChild(d)}

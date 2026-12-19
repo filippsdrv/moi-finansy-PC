@@ -2178,7 +2178,7 @@ html.locked body>*:not(#lockScr):not(script):not(style){visibility:hidden!import
 .pf-note{font-size:13px;line-height:1.45;color:#c9d6ea}
 
 /* идущая смена: чип REC справа от буфера (главная) + точка в шапке (все экраны) */
-#shfBtn[hidden]{display:none!important}#shfBtn{flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-bottom:2px;padding:8px 14px 8px 12px;border:0;border-radius:14px;background:linear-gradient(90deg,rgba(4,8,18,.78),rgba(4,8,18,0));color:#fff;cursor:pointer;font:800 12px/1 inherit;letter-spacing:.6px;white-space:nowrap}
+#shfBtn[hidden]{display:none!important}#shfBtn{position:absolute;top:12px;right:14px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 14px 7px 12px;border:0;border-radius:14px;background:linear-gradient(270deg,rgba(4,8,18,.78),rgba(4,8,18,0));color:#fff;cursor:pointer;font:800 12px/1 inherit;letter-spacing:.6px;white-space:nowrap}
 #shfBtn:active{transform:scale(.94)}
 #shfBtn .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 8px #ff4d3d;animation:shfBlink 1.2s ease-in-out infinite}
 #shfBtn b{font-weight:800;color:#ff8a75}
