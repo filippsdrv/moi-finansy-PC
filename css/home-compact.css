@@ -14,12 +14,12 @@
 #home .hm-bufwrap{gap:4px}
 #home .hm-bufwrap b{font-size:clamp(54px,18vw,92px)!important;letter-spacing:-2px;line-height:1.02}
 #home .hm-bufwrap small{font-size:10px!important;letter-spacing:2px!important}
-#home .hm-card .hm-side{gap:6px!important;margin-top:6px!important}
-#home .hm-card .hm-side .hm-fl{height:42px!important}
-#home .hm-card .hm-side .hm-fl-face{gap:3px;padding:4px 4px;border-radius:12px}
-#home .hm-card .hm-side .hm-fl-front>span{font-size:7.5px}
-#home .hm-card .hm-side .hm-fl-front svg{width:16px;height:16px}
-#home .hm-fl-back b{font-size:clamp(15px,4.4vw,20px)}
+#home .hm-card .hm-side{gap:7px!important;margin-top:8px!important}
+#home .hm-card .hm-side .hm-fl{height:54px!important}
+#home .hm-card .hm-side .hm-fl-face{gap:4px;padding:6px 5px;border-radius:13px}
+#home .hm-card .hm-side .hm-fl-front>span{font-size:8.5px}
+#home .hm-card .hm-side .hm-fl-front svg{width:18px;height:18px}
+#home .hm-fl-back b{font-size:clamp(16px,4.8vw,21px)}
 #home .hm-stats{gap:6px}
 #home .hm-stats>div{padding:6px 8px 5px;border-radius:11px}
 #home .hm-stats b{font-size:11.5px!important}
@@ -32,11 +32,11 @@
 #home .hm-rent-progress .hm-rent-pct{font-size:clamp(22px,7.2vw,28px)!important;letter-spacing:-.8px}
 #home .hm-rent-progress .hm-rent-seg{height:7px!important}
 
-#home .hm-debt-row{gap:8px}
-#home .hm-debt-row .hm-debt,#home .hm-debt-row .hm-all{min-height:44px!important;padding:10px 13px!important;border-radius:14px!important}
-#home .hm-debt-row .hm-debt span,#home .hm-debt-row .hm-all span{font-size:8.5px!important}
-#home .hm-debt-row .hm-debt b,#home .hm-debt-row .hm-all b{font-size:11.5px!important}
-#home .hm-debt-row .hm-debt i,#home .hm-debt-row .hm-all i{font-size:17px}
+#home .hm-debt-row{gap:9px}
+#home .hm-debt-row .hm-debt,#home .hm-debt-row .hm-all{min-height:56px!important;padding:12px 15px!important;border-radius:16px!important}
+#home .hm-debt-row .hm-debt span,#home .hm-debt-row .hm-all span{font-size:9.5px!important}
+#home .hm-debt-row .hm-debt b,#home .hm-debt-row .hm-all b{font-size:13.5px!important}
+#home .hm-debt-row .hm-debt i,#home .hm-debt-row .hm-all i{font-size:19px}
 
 /* Блоки плавно растягиваются на свободную высоту: на низких экранах остаются компактными, на высоких заполняют экран */
 #home .hm-debt-row{margin-top:auto!important}
