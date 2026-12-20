@@ -36,8 +36,10 @@
  function paintTile(cfg){
   const tile=$(cfg.tileId),pctEl=$(cfg.pctId),meter=$(cfg.meterId);
   if(!tile||!pctEl||!meter)return;
-  const balance=Math.max(0,Number((state.balances||{})[cfg.key])||0);
+  let balance=Math.max(0,Number((state.balances||{})[cfg.key])||0);
   const target=cfg.target();
+  let covered=false;
+  if(cfg.key==='rent'&&target>0){try{const cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(target,balance):null;if(cov&&cov.covered){covered=true;if(cov.source==='payment')balance=Math.max(balance,target)}}catch(e){}}
   const ratio=target>0?Math.max(0,Math.min(1,balance/target)):0;
   const pct=Math.round(ratio*100);
   const full=target>0&&ratio>=1;
@@ -56,7 +58,7 @@
   meter.setAttribute('aria-valuenow',String(pct));
   tile.classList.toggle('has-fill',lit>0);
   tile.classList.toggle('is-full',full);
-  tile.setAttribute('aria-label',full?cfg.label+' накоплена. Открыть счета':cfg.label+': накоплено '+pct+'%. Открыть счета');
+  tile.setAttribute('aria-label',full?(cfg.key==='rent'&&covered?'Аренда оплачена. Открыть счета':cfg.label+' накоплена. Открыть счета'):cfg.label+': накоплено '+pct+'%. Открыть счета');
  }
  function render(){
   paintTile({tileId:'homeRentTile',pctId:'dashRentPct',meterId:'dashRentMeter',sprayId:'dashRentSpray',key:'rent',label:'Аренда',target:rentTarget});

@@ -11,7 +11,7 @@
  const kfmt=n=>{n=Math.abs(n);return n>=1e6?(Math.round(n/1e5)/10+'').replace('.',',')+'м':n>=1000?(Math.round(n/100)/10+'').replace('.',',')+'к':String(Math.round(n))};
  const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
  function shift(s,k){const a=s.split('-').map(Number),t=new Date(a[0],a[1]-1+k,1);return ymd(new Date(t.getFullYear(),t.getMonth(),Math.min(a[2],lastDay(t.getFullYear(),t.getMonth()))))}
- const ops=()=>getUnifiedOperations().filter(o=>!o.cancelled&&o.date);
+ const ops=()=>getUnifiedOperations().filter(o=>!o.cancelled&&o.date).map(o=>o.type==='expenseRefund'?Object.assign({},o,{type:'expense',refund:true,originalType:'expenseRefund',amount:-Math.abs(Number(o.amount)||0)}):o);
  let ALL=[];
  function range(){const n=new Date(),T=ymd(n);
   if(period==='month'){const d=new Date(n.getFullYear(),n.getMonth()+mo,1),e=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));return {from:ymd(d),to:e>T?T:e,k:1,full:e<=T,vd:d}}
@@ -42,15 +42,15 @@
    if(out.length>24)out.splice(0,out.length-24)}
   return out}
  function chart(bk,series){ /* series: [{cls,vals}] */
-  const mx=Math.max(1,...series.flatMap(s=>s.vals.map(Math.abs))),n=bk.length,single=series.length===1;
-  const avg=single?series[0].vals.reduce((a,b)=>a+b,0)/Math.max(1,n):0;
+  const mx=Math.max(1,...series.flatMap(s=>s.vals.map(v=>Math.max(0,Number(v)||0)))),n=bk.length,single=series.length===1;
+  const avg=single?series[0].vals.reduce((a,b)=>a+(Number(b)||0),0)/Math.max(1,n):0;
   const showV=n<=12,every=n>16?5:1;
   let h='<div class="an3-chart"><div class="an3-plot"><div class="an3-area">';
   [1,.75,.5,.25].forEach(f=>{h+='<div class="an3-grid" style="bottom:'+(f*100)+'%"><s>'+(mx*f>=1000?(mx*f/1000).toFixed(1).replace('.',',').replace(',0','')+'к':Math.round(mx*f))+'</s></div>'});
   if(single&&avg>0)h+='<div class="an3-avg" style="bottom:'+(avg/mx*100).toFixed(1)+'%"><u>среднее '+kfmt(avg)+'</u></div>';
   bk.forEach((b,i)=>{const t=b.date?{date:b.date,period:'all'}:{period:b.period};
    h+='<button type="button" class="an3-col an3-tap"'+tap({type:series.type||'',period:t.period,date:t.date})+' aria-label="'+esc(b.label)+'">';
-   h+='<span class="bars">'+series.map(s=>{const v=Math.abs(s.vals[i]);return '<i class="'+s.cls+'" style="height:'+(v/mx*100).toFixed(1)+'%'+(v>0?';min-height:2px':'')+'">'+((showV&&single&&v>0)?'<em class="v">'+kfmt(v)+'</em>':'')+'</i>'}).join('')+'</span></button>'});
+   h+='<span class="bars">'+series.map(s=>{const v=Math.max(0,Number(s.vals[i])||0);return '<i class="'+s.cls+'" style="height:'+(v/mx*100).toFixed(1)+'%'+(v>0?';min-height:2px':'')+'">'+((showV&&single&&v>0)?'<em class="v">'+kfmt(v)+'</em>':'')+'</i>'}).join('')+'</span></button>'});
   h+='</div></div><div class="an3-axis">'+bk.map((b,i)=>'<span>'+((i%every===0)?b.label:'')+'</span>').join('')+'</div></div>';
   return h}
  /* shared pieces */
@@ -60,9 +60,9 @@
   const gc=groupsOf(cur,o=>searchMode?o.title:o.categoryName),gp=groupsOf(prev,o=>searchMode?o.title:o.categoryName),tot=sum(cur);
   const names=[...gc.keys()].sort((a,b)=>gc.get(b)-gc.get(a));
   if(!names.length)return '<div class="an3-empty">Нет данных за выбранный период.</div>';
-  return '<div class="an3-tbl"><div class="th"><span>'+(searchMode?'Источник':'Категория')+'</span><span>Сумма</span><span>Δ ₽</span><span>Δ %</span></div>'+names.map(nm=>{const v=gc.get(nm),p=hasPrev?(gp.get(nm)||0):null,sh=tot>0?v/tot*100:0;
+  return '<div class="an3-tbl"><div class="th"><span>'+(searchMode?'Источник':'Категория')+'</span><span>Сумма</span><span>Δ ₽</span><span>Δ %</span></div>'+names.map(nm=>{const v=gc.get(nm),p=hasPrev?(gp.get(nm)||0):null,sh=tot>0&&v>0?Math.max(0,Math.min(100,v/tot*100)):0;
    let subH='';if(type==='expense'&&!searchMode){const cc=cur.filter(o=>o.categoryName===nm),sc=groupsOf(cc,o=>o.subName||''),sp=groupsOf(prev.filter(o=>o.categoryName===nm),o=>o.subName||'');
-    if([...sc.keys()].some(k=>k)){subH=[...sc.keys()].sort((a,b)=>(a===''?1:b===''?-1:0)||sc.get(b)-sc.get(a)).map(k=>{const sv=sc.get(k),spv=hasPrev?(sp.get(k)||0):null;return '<div class="tr sub an3-tap"'+tap({type,period:hp(),cat:nm,search:''})+'><span class="nm"><b>'+esc(k||'Без подкатегории')+'</b><small>'+Math.round(v>0?sv/v*100:0)+'% категории</small></span><span class="am">'+rub(sv)+'</span><span>'+dAbs(sv,spv,up)+'</span><span>'+dPct(sv,spv,up)+'</span></div>'}).join('')}}
+    if([...sc.keys()].some(k=>k)){subH=[...sc.keys()].sort((a,b)=>(a===''?1:b===''?-1:0)||sc.get(b)-sc.get(a)).map(k=>{const sv=sc.get(k),spv=hasPrev?(sp.get(k)||0):null;return '<div class="tr sub an3-tap"'+tap({type,period:hp(),cat:nm,search:''})+'><span class="nm"><b>'+esc(k||'Без подкатегории')+'</b><small>'+Math.round(v>0&&sv>0?Math.max(0,Math.min(100,sv/v*100)):0)+'% категории</small></span><span class="am">'+rub(sv)+'</span><span>'+dAbs(sv,spv,up)+'</span><span>'+dPct(sv,spv,up)+'</span></div>'}).join('')}}
    return '<div class="tr an3-tap"'+tap({type,period:hp(),cat:searchMode?'':nm,search:searchMode?nm:''})+'><span class="nm"><b>'+esc(nm)+'</b><i style="--w:'+sh.toFixed(1)+'%"></i><small>'+Math.round(sh)+'% от всего</small></span><span class="am">'+rub(v)+'</span><span>'+dAbs(v,p,up)+'</span><span>'+dPct(v,p,up)+'</span></div>'+subH}).join('')+'</div>'}
  /* ---------- score / streak ---------- */
  function streaks(){const set=new Set(ALL.filter(o=>o.type==='income'||o.type==='expense').map(o=>o.date)),T=ST();
@@ -237,15 +237,16 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
  const PAL=['#0297de','#FC734D','#5fc8f5','#ffa88f','#2a6fb8','#c4472a','#a9c4e6','#8a98ad'];
  function secExp(r,pr){
   const cur=pick(['expense'],r,true),prev=pr?pick(['expense'],pr,true):[],te=sum(cur),pe=pr?sum(prev):null,dn=days(r);
+  const purchases=cur.filter(o=>!o.refund&&o.amount>0),prevPurch=prev.filter(o=>!o.refund&&o.amount>0);
   const bk=buckets(r),vals=bk.map(b=>sum(cur.filter(o=>o.date>=b.from&&o.date<=b.to)));
-  let h='<div class="an3-kg">'+kpi('Всего',rub(te),dl(te,pe,false),{type:'expense',period:hp(),cat:cat==='all'?'':cat})+kpi('В день в среднем',rub(te/dn),dl(te/dn,pr?pe/Math.max(1,days(pr)):null,false))+kpi('Операций',String(cur.length),dl(cur.length,pr?prev.length:null,false,true))+kpi('Средний чек',rub(cur.length?te/cur.length:0),dl(cur.length?te/cur.length:0,pr?(prev.length?pe/prev.length:0):null,false))+'</div>';
-  h+='<div class="an3-card">'+secHead('Динамика',period==='month'?'по дням':'по месяцам')+(te>0?chart(bk,Object.assign([{cls:'exp',vals}],{type:'expense'})):'<div class="an3-empty">Нет расходов за период.</div>')+'</div>';
+  let h='<div class="an3-kg">'+kpi('Всего',rub(te),dl(te,pe,false),{type:'expense',period:hp(),cat:cat==='all'?'':cat})+kpi('В день в среднем',rub(te/dn),dl(te/dn,pr?pe/Math.max(1,days(pr)):null,false))+kpi('Операций',String(purchases.length),dl(purchases.length,pr?prevPurch.length:null,false,true))+kpi('Средний чек',rub(purchases.length?te/purchases.length:0),dl(purchases.length?te/purchases.length:0,pr&&prevPurch.length?pe/prevPurch.length:null,false))+'</div>';
+  h+='<div class="an3-card">'+secHead('Динамика',period==='month'?'по дням':'по месяцам')+(purchases.length||te>0?chart(bk,Object.assign([{cls:'exp',vals}],{type:'expense'})):'<div class="an3-empty">Нет расходов за период.</div>')+'</div>';
   h+=avg30Card('exp');
-  const gc=groupsOf(cur,o=>o.categoryName),names=[...gc.keys()].sort((a,b)=>gc.get(b)-gc.get(a));
+  const gc=groupsOf(cur,o=>o.categoryName),names=[...gc.keys()].filter(k=>gc.get(k)>0).sort((a,b)=>gc.get(b)-gc.get(a));
   if(names.length){const top=names.slice(0,5),rest=te-top.reduce((a,k)=>a+gc.get(k),0);
-   h+='<div class="an3-card">'+secHead('Структура расходов')+'<div class="an3-stack">'+top.map((k,i)=>'<i style="flex:'+gc.get(k)+';background:'+PAL[i]+'"></i>').join('')+(rest>0?'<i style="flex:'+rest+';background:'+PAL[7]+'"></i>':'')+'</div><div class="an3-lg">'+top.map((k,i)=>'<span><i style="background:'+PAL[i]+'"></i>'+esc(k)+' '+Math.round(gc.get(k)/te*100)+'%</span>').join('')+(rest>0?'<span><i style="background:'+PAL[7]+'"></i>Прочее '+Math.round(rest/te*100)+'%</span>':'')+'</div></div>'}
+   h+='<div class="an3-card">'+secHead('Структура расходов')+'<div class="an3-stack">'+top.map((k,i)=>'<i style="flex:'+gc.get(k)+';background:'+PAL[i]+'"></i>').join('')+(rest>0?'<i style="flex:'+rest+';background:'+PAL[7]+'"></i>':'')+'</div><div class="an3-lg">'+top.map((k,i)=>'<span><i style="background:'+PAL[i]+'"></i>'+esc(k)+' '+Math.round(te>0?gc.get(k)/te*100:0)+'%</span>').join('')+(rest>0?'<span><i style="background:'+PAL[7]+'"></i>Прочее '+Math.round(te>0?rest/te*100:0)+'%</span>':'')+'</div></div>'}
   h+='<div class="an3-card">'+secHead('Категории','нажмите — операции')+catTable(cur,prev,!!pr,'expense',false,false)+'</div>';
-  const big=cur.slice().sort((a,b)=>b.amount-a.amount).slice(0,3);
+  const big=purchases.slice().sort((a,b)=>b.amount-a.amount).slice(0,3);
   if(big.length)h+='<div class="an3-card">'+secHead('Крупные покупки')+big.map(o=>'<div class="an3-op an3-tap"'+tap({type:'expense',period:'all',cat:o.categoryName,date:o.date})+'><span><b>'+esc(o.categoryName)+'</b><small>'+o.date.split('-').reverse().join('.')+(o.detail?' · '+esc(String(o.detail).split(' · ').slice(1).join(' · ')||String(o.detail).split(' · ')[0]):'')+'</small></span><em class="neg">−'+fmt(o.amount)+'</em></div>').join('')+'</div>';
   return h}
  /* ---------- CASH FLOW ---------- */
@@ -260,7 +261,7 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
   let h='<div class="an3-kg">'+kpi('Поступления',rub(tin),dl(tin,pin,true))+kpi('Списания',rub(tout),dl(tout,pout,false))+kpi('Итог периода',(net<0?'−':'+')+fmt(Math.abs(net)),dl(net,pr?pin-pout:null,true))+kpi('Остаток на конец',useBal?'≈ '+rub(endBal):'—',useBal&&startBal!==null?'<em class="an3-d">на начало ≈ '+rub(startBal)+'</em>':'<em class="an3-d">выберите «Все счета»</em>')+'</div>';
   h+='<div class="an3-card">'+secHead('Поступления и списания',period==='month'?'по дням':'по месяцам')+((tin+tout)>0?chart(bk,Object.assign([{cls:'inc',vals:bk.map(b=>b.i)},{cls:'exp',vals:bk.map(b=>b.o)}],{type:''})):'<div class="an3-empty">Нет движений за период.</div>')+'<div class="an3-lg"><span><i style="background:#0297de"></i>Поступления</span><span><i style="background:#FC734D"></i>Списания</span></div></div>';
   const rows=bk.slice().reverse().filter(b=>b.i||b.o);
-  if(rows.length)h+='<div class="an3-card">'+secHead('По '+(period==='month'?'дням':'месяцам'),useBal?'остаток ≈ расчётный':'')+'<div class="an3-tbl cf"><div class="th"><span>'+(period==='month'?'День':'Месяц')+'</span><span>Пост.</span><span>Спис.</span><span>Итог</span>'+(useBal?'<span>Остаток</span>':'')+'</div>'+rows.map(b=>{const nn=b.i-b.o;return '<div class="tr an3-tap'+(useBal?' b5':'')+'"'+tap(b.date?{period:'all',date:b.date}:{period:b.period})+'><span class="nm"><b>'+(b.date?Number(b.date.slice(8))+' '+MG[Number(b.date.slice(5,7))-1]:MS[b.m]+(b.yy?' '+String(b.yy).slice(2):''))+'</b></span><span class="pos">'+kfmt(b.i)+'</span><span class="neg">'+kfmt(b.o)+'</span><span class="'+(nn<0?'neg':'pos')+'">'+(nn<0?'−':'+')+kfmt(nn)+'</span>'+(useBal?'<span>'+kfmt(balAt(b.to))+'</span>':'')+'</div>'}).join('')+'</div></div>';
+  if(rows.length)h+='<div class="an3-card">'+secHead('По '+(period==='month'?'дням':'месяцам'),useBal?'остаток ≈ расчётный':'')+'<div class="an3-tbl cf"><div class="th"><span>'+(period==='month'?'День':'Месяц')+'</span><span>Пост.</span><span>Спис.</span><span>Итог</span>'+(useBal?'<span>Остаток</span>':'')+'</div>'+rows.map(b=>{const nn=b.i-b.o;return '<div class="tr an3-tap'+(useBal?' b5':'')+'"'+tap(b.date?{period:'all',date:b.date}:{period:b.period})+'><span class="nm"><b>'+(b.date?Number(b.date.slice(8))+' '+MG[Number(b.date.slice(5,7))-1]:MS[b.m]+(b.yy?' '+String(b.yy).slice(2):''))+'</b></span><span class="pos">'+kfmt(b.i)+'</span><span class="'+(b.o<0?'pos':'neg')+'">'+(b.o<0?'+':'')+kfmt(b.o)+'</span><span class="'+(nn<0?'neg':'pos')+'">'+(nn<0?'−':'+')+kfmt(nn)+'</span>'+(useBal?'<span>'+kfmt(balAt(b.to))+'</span>':'')+'</div>'}).join('')+'</div></div>';
   return h}
 
  /* ---------- BUDGET ---------- */
@@ -304,14 +305,14 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
   if(!list.length)return '<div class="an3-empty">Нет данных.</div>';
   const mx=Math.max(1,...list.map(x=>Math.max(x.fact,x.lim)));
   return '<div class="an3-tbl bud"><div class="th"><span>Категория</span><span>Факт</span><span>Лимит</span><span>'+(withState?'Остаток':'')+'</span></div>'+list.slice().sort((a,b)=>(b.lim?b.fact/b.lim:-1)-(a.lim?a.fact/a.lim:-1)||b.fact-a.fact).map(x=>{
-   const st=withState?rowState(x,el||1,tot||0):'none',u=x.lim>0?Math.min(100,x.fact/x.lim*100):Math.min(100,x.fact/mx*100),rest=x.lim-x.fact;
+   const st=withState?rowState(x,el||1,tot||0):'none',u=Math.max(0,Math.min(100,x.lim>0?x.fact/x.lim*100:x.fact/mx*100)),rest=x.lim-x.fact;
    const sm=(x.lim>0?Math.round(x.fact/x.lim*100)+'% лимита':'без лимита')+(x.prev!==null?' · было '+kfmt(x.prev):'');
    return '<div class="tr an3-tap" '+tap({type:'expense',period:hp(),cat:x.name}).trim()+'><span class="nm"><b>'+esc(x.name)+'</b><i class="bd '+st+'" style="--w:'+u.toFixed(1)+'%"></i><small>'+sm+'</small></span><span class="am">'+rub(x.fact)+'</span><span class="am">'+(x.id?'<button type="button" class="bd-lim" data-an3-lim="'+esc(x.id)+'" data-name="'+esc(x.name)+'">'+(x.lim>0?kfmt(x.lim):'＋')+'</button>':'—')+'</span><span class="'+(withState?(rest<0?'neg':'pos'):'')+'">'+(withState?(rest<0?'−':'')+kfmt(Math.abs(rest)):'')+'</span></div>'}).join('')+'</div>'}
  function budChart(r,limited,lim,fc,dim){
   if(period==='month'){
    const n=days(r),names=new Set(limited.map(x=>x.name)),ex=pick(['expense'],r,false).filter(o=>names.has(o.categoryName));
    let cum=0;const pts=[0];for(let d=1;d<=n;d++){const ds=r.from.slice(0,8)+pad(d);cum+=sum(ex.filter(o=>o.date===ds));pts.push(cum)}
-   const mx=Math.max(lim,cum,fc||0)*1.08||1,X=d=>(d/dim*300).toFixed(1),Y=v=>(112-v/mx*104).toFixed(1);
+   const mx=Math.max(1,lim,cum,fc||0)*1.08,X=d=>(d/dim*300).toFixed(1),Y=v=>(112-v/mx*104).toFixed(1);
    const path=pts.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' '),over=cum>lim;
    return '<div class="an3-bdc"><svg viewBox="0 0 300 120" preserveAspectRatio="none"><defs><linearGradient id="bdA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(over?'#FC734D':'#0297DE')+'" stop-opacity=".35"/><stop offset="1" stop-color="'+(over?'#FC734D':'#0297DE')+'" stop-opacity="0"/></linearGradient></defs>'
     +'<line x1="0" y1="'+Y(lim)+'" x2="300" y2="'+Y(lim)+'" stroke="#FC734D" stroke-width="1.2" stroke-dasharray="4 3"/>'
@@ -320,8 +321,8 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
     +'<path d="'+path+' L'+X(n)+' 112 L0 112 Z" fill="url(#bdA)"/><path d="'+path+'" stroke="'+(over?'#FC734D':'#37b6f5')+'" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg></div>'
     +'<div class="an3-lg"><span><i style="background:#37b6f5"></i>Факт</span><span><i style="background:#8ea0bd"></i>Равномерный темп</span><span><i style="background:#FC734D"></i>Лимит '+kfmt(lim)+'</span></div>'}
   const lm=lim/Math.max(1,monthsIn(r)),names=new Set(limited.map(x=>x.name)),ex=pick(['expense'],r,false).filter(o=>names.has(o.categoryName));
-  const bk=buckets(r),vals=bk.map(b=>sum(ex.filter(o=>o.date>=b.from&&o.date<=b.to))),mx=Math.max(lm,...vals)*1.1||1,every=bk.length>16?5:1;
-  return '<div class="an3-chart"><div class="an3-plot"><div class="an3-area"><div class="an3-avg bdl" style="bottom:'+(lm/mx*100).toFixed(1)+'%"><u>лимит '+kfmt(lm)+'</u></div>'+bk.map((b,i)=>'<button type="button" class="an3-col an3-tap"'+tap({type:'expense',period:b.period})+' aria-label="'+esc(b.label)+'"><span class="bars"><i class="'+(vals[i]>lm?'exp':'inc')+'" style="height:'+(vals[i]/mx*100).toFixed(1)+'%'+(vals[i]>0?';min-height:2px':'')+'">'+(bk.length<=12&&vals[i]>0?'<em class="v">'+kfmt(vals[i])+'</em>':'')+'</i></span></button>').join('')+'</div></div><div class="an3-axis">'+bk.map((b,i)=>'<span>'+((i%every===0)?b.label:'')+'</span>').join('')+'</div></div>'}
+  const bk=buckets(r),vals=bk.map(b=>sum(ex.filter(o=>o.date>=b.from&&o.date<=b.to))),mx=Math.max(1,lm,...vals.map(v=>Math.max(0,Number(v)||0)))*1.1,every=bk.length>16?5:1;
+  return '<div class="an3-chart"><div class="an3-plot"><div class="an3-area"><div class="an3-avg bdl" style="bottom:'+(lm/mx*100).toFixed(1)+'%"><u>лимит '+kfmt(lm)+'</u></div>'+bk.map((b,i)=>{const v=Math.max(0,Number(vals[i])||0);return '<button type="button" class="an3-col an3-tap"'+tap({type:'expense',period:b.period})+' aria-label="'+esc(b.label)+'"><span class="bars"><i class="'+(vals[i]>lm?'exp':'inc')+'" style="height:'+(v/mx*100).toFixed(1)+'%'+(v>0?';min-height:2px':'')+'">'+(bk.length<=12&&v>0?'<em class="v">'+kfmt(v)+'</em>':'')+'</i></span></button>'}).join('')+'</div></div><div class="an3-axis">'+bk.map((b,i)=>'<span>'+((i%every===0)?b.label:'')+'</span>').join('')+'</div></div>'}
  /* limit editing */
  function applyBudget(){state.monthlyBudget=state.monthlyBudget||{};
   const total=budItems().reduce((a,i)=>a+limOf(i.id),0);if(total>0)state.monthlyExpenses=Math.max(1,Math.round(total));
@@ -857,17 +858,31 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  /* ---- план / факт распределения по счетам ---- */
  const P_LIFE=['cushion','obligations','wants','investments','charity','Залог'];
  function pWeights(total,weights){total=Math.max(0,Math.round(Number(total)||0));const sum=(weights||[]).reduce((a,b)=>a+(Number(b)||0),0);if(!sum)return (weights||[]).map(()=>0);const exact=weights.map(w=>total*Math.max(0,Number(w)||0)/sum),out=exact.map(Math.floor);let left=total-out.reduce((a,b)=>a+b,0);exact.map((x,i)=>[i,x-out[i]]).sort((a,b)=>b[1]-a[1]).slice(0,left).forEach(([i])=>{out[i]++});return out}
- function planCtx(date){
+ function planCtx(date,asOfEventSeq){
   const cur=()=>{let mode=null;try{const h=window.getHomeFinancialModeData&&window.getHomeFinancialModeData();mode=h&&h.mode}catch(e){}
    if(!mode&&state.financialModes)mode=state.financialModes[1]||Object.values(state.financialModes)[0]||null;
    return {mode,buffer:Number(state.balances&&state.balances.buffer)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0,reserveDebtByAccount:state.reserveDebtByAccount||{},rentSaved:Number(state.balances&&state.balances.rent)||0}};
-  if(!date||date>=ST())return cur();
+  const opDate=(function(){const s=String(date||'DATE');const p=s.split('-').map(Number);if(p.length===3){const d=new Date(p[0],p[1]-1,p[2]);if(d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2])return s}return ST()})();
+  const targetMonth=window.RentPayments&&window.RentPayments.monthAfter?window.RentPayments.monthAfter(opDate):'';
+  const finish=(ctx,allowBalanceProof)=>{
+   let fallbackTarget=0;try{const p=currentVersion().params;fallbackTarget=Number(p.rentTarget)||0}catch(e){}
+   const rt=Math.max(0,Number(ctx.mode&&ctx.mode.rent)||fallbackTarget);
+   let cov=null;
+   try{cov=window.RentPayments&&window.RentPayments.coverageAt?window.RentPayments.coverageAt({month:targetMonth,operationDate:opDate,asOfEventSeq:asOfEventSeq!=null?asOfEventSeq:null,rentSaved:Number(ctx.rentSaved)||0,rentTarget:rt,allowBalanceProof:!!allowBalanceProof}):null}catch(e){}
+   ctx.rentTargetMonth=targetMonth;
+   ctx.rentCovered=!!(cov&&cov.covered);
+   ctx.rentCoverageSource=cov?cov.source:null;
+   ctx.rentCoveredByPaymentId=cov?cov.paymentId:null;
+   return ctx;
+  };
+  if(!date||opDate>=ST())return finish(cur(),true);
   let rec=null,recIdx=-1;
-  (state.records||[]).forEach((r,i)=>{if(!r||r.cancelled||r.status==='cancelled'||!r.date||r.date>date)return;const m=r.scenarioParams&&r.scenarioParams.stages?r.scenarioParams:null;if(!m)return;if(!rec||r.date>rec.date||(r.date===rec.date&&i>recIdx)){rec=r;recIdx=i}});
-  if(!rec)return cur();
+  (state.records||[]).forEach((r,i)=>{if(!r||r.cancelled||r.status==='cancelled'||!r.date||r.date>opDate)return;const m=r.scenarioParams&&r.scenarioParams.stages?r.scenarioParams:null;if(!m)return;if(!rec||r.date>rec.date||(r.date===rec.date&&i>recIdx)){rec=r;recIdx=i}});
+  if(!rec){const ctx=cur();ctx.rentSaved=0;return finish(ctx,false)}
   const after=rec.balanceAfter&&rec.balanceAfter.balances;
-  if(rec.date<date&&after)return {mode:rec.scenarioParams,buffer:Number(after.buffer)||0,reserveDebt:Number(after.reserveDebt)||0,reserveDebtByAccount:(rec.balanceAfter&&rec.balanceAfter.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(after.rent)||0};
-  return {mode:rec.scenarioParams,buffer:Number(rec.buffer)||0,reserveDebt:Number(rec.debt)||0,reserveDebtByAccount:(rec.balanceBefore&&rec.balanceBefore.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(rec.rentSaved)||0}}
+  if(rec.date<opDate&&after)return finish({mode:rec.scenarioParams,buffer:Number(after.buffer)||0,reserveDebt:Number(after.reserveDebt)||0,reserveDebtByAccount:(rec.balanceAfter&&rec.balanceAfter.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(after.rent)||0},false);
+  return finish({mode:rec.scenarioParams,buffer:Number(rec.buffer)||0,reserveDebt:Number(rec.debt)||0,reserveDebtByAccount:(rec.balanceBefore&&rec.balanceBefore.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(rec.rentSaved)||0},false)
+ }
  function reserveSplit(amount,map){
   const norm={};Object.keys(map||{}).forEach(k=>{if(!k||k==='buffer'||k==='reserveDebt'||(Number(map[k])||0)<=0)return;const key=k==='other'?'buffer':k;norm[key]=(norm[key]||0)+(Number(map[k])||0)});
   const keys=Object.keys(norm);
@@ -875,10 +890,10 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const parts=pWeights(amount,keys.map(k=>norm[k]));
   return keys.map((k,i)=>[k,parts[i]]).filter(([,v])=>v>0);
  }
- function planSplitLegacy(a){
+ function planSplitLegacy(a,ctx){
   const p=currentVersion().params,pc=k=>(Number(p[k])||0)/100,out=[],rd=Math.round;
   const split=(base,keys)=>{let used=0;return keys.map((k,i)=>{const v=i===keys.length-1?base-used:rd(base*pc(k));used+=v;return v})};
-  const rentDone=(Number(state.balances.rent)||0)>=(Number(p.rentTarget)||0);
+  const rentDone=!!(ctx&&ctx.rentCovered);
   if(!rentDone){const [rt,bf]=split(a,['rentShare','lifeShare']);out.push(['rent',rt],['buffer',bf]);return out}
   const buf=rd(a*pc('bufferAfterRent')),rest=a-buf;out.push(['buffer',buf]);
   const [w,o,iv,cu,ch]=split(rest,['wants','obligations','investments','cushion','charity']);
@@ -886,7 +901,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   out.push(['wantsLarge',lg],['wantsSmall',sm],['alimony',al],['people',pe],['banks',bk],['investments',iv],['cushion',cu],['charity',ch]);return out}
  function planSplit(a,ctx){
   const m=ctx&&ctx.mode;
-  if(!m||!m.stages||typeof m.stages!=='object')return planSplitLegacy(a);
+  if(!m||!m.stages||typeof m.stages!=='object')return planSplitLegacy(a,ctx);
   a=Math.max(0,Number(a)||0);if(a<=0)return [];
   const out=new Map(),add=(k,v)=>{if(v>0)out.set(k,(out.get(k)||0)+v)},rd=Math.round;
   const bufferStart=Math.max(0,Number(ctx.buffer)||0),bufferTarget=Math.max(0,Number(m.buffer)||0);
@@ -895,7 +910,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   let remaining=a,bufferPart=0,rent=0,reservePay=0,lifeAmount=0;
   const fillBuffer=want=>{const amount=Math.min(Math.max(0,rd(want)),Math.max(0,bufferTarget-bufferStart-bufferPart));bufferPart+=amount;return amount};
   const applyAfterRent=()=>{const stage=reserveDebt>0?m.stages.debt:m.stages.clear;if(!stage)return;const base=remaining,bufferBudget=rd(base*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const debtBudget=rd(base*(Number(stage[2])||0)/100)+overflow;reservePay=Math.min(reserveDebt,debtBudget,remaining);remaining-=reservePay;lifeAmount+=remaining;remaining=0};
-  if(rentTarget<=0||rentSaved>=rentTarget)applyAfterRent();
+  if(rentTarget<=0||(ctx&&ctx.rentCovered))applyAfterRent();
   else{const stage=m.stages.rent||[0,100,0,0],bufferBudget=rd(a*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const rentBudget=rd(a*(Number(stage[1])||0)/100)+overflow;rent=Math.min(Math.max(0,rentTarget-rentSaved),rentBudget,remaining);remaining-=rent;if(rentSaved+rent>=rentTarget&&remaining>0)applyAfterRent()}
   if(remaining>0){lifeAmount+=remaining;remaining=0}
   add('buffer',bufferPart);add('rent',rent);reserveSplit(reservePay,ctx.reserveDebtByAccount).forEach(([k,v])=>add(k,v));
@@ -914,7 +929,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const reserveRec=o=>{const m=/^allocation_([^_]+)_(\d+)_/.exec(String(o.id||''));if(!m)return null;const rec=(state.records||[]).find(r=>String(r.id)===String(m[1]));const it=rec&&Array.isArray(rec.items)?rec.items[Number(m[2])]:null;return it&&it.name==='Возврат в резервы'?rec:null};
   ALL.forEach(o=>{if(!inR(o,R))return;
    if(o.type==='allocation'){if(o.title==='Возврат в резервы'||o.accountKey==='Возврат в резервы'){const rec=reserveRec(o);reserveSplit(o.amount,rec&&rec.reserveAllocation).forEach(([k,v])=>{add(fact,k,v);add(plan,k,v)})}else{add(fact,o.accountKey,o.amount);add(plan,o.accountKey,o.amount)}}
-   else if(o.type==='income'){inc+=o.amount;if(o.simpleIncome){simple+=o.amount;add(fact,o.accountKey,o.amount);planSplit(o.amount,planCtx(o.date)).forEach(([k,v])=>add(plan,k,v))}}});
+   else if(o.type==='income'){inc+=o.amount;if(o.simpleIncome){simple+=o.amount;add(fact,o.accountKey,o.amount);planSplit(o.amount,planCtx(o.date,o.eventSeq!=null?o.eventSeq:null)).forEach(([k,v])=>add(plan,k,v))}}});
   const flows=new Map();
   (state.transfers||[]).forEach(x=>{if(x.type!=='transfer'||x.reversedAt||x.cancelledAt||!x.date||x.date<from||x.date>to)return;const a=Number(x.amount)||0;add(fact,x.fromKey,-a);add(fact,x.toKey,a);const k=x.fromKey+'>'+x.toKey;flows.set(k,(flows.get(k)||0)+a)});
   const keys=[...accountOptions().map(o=>o[1]),...Object.keys(plan),...Object.keys(fact)].filter((k,i,a)=>a.indexOf(k)===i).filter(k=>k!=='reserveDebt').filter(k=>Math.abs(plan[k]||0)>=1||Math.abs(fact[k]||0)>=1);
@@ -944,7 +959,9 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const bp=currentVersion().params,bm=(function(){try{return (window.getHomeFinancialModeData&&window.getHomeFinancialModeData().mode)||{}}catch(e){return {}}})(),bb=accountBalance('buffer'),bt=Number(bm.buffer)||Number(bp.bufferTarget)||0;
   if(bt>0&&bb>bt*1.5)push('tip','Буфер выше цели: '+rub(bb)+' при цели '+rub(bt),'Излишек можно направить на цели из режима: подушку, обязательства или хотелки.');
   const rentRow=rows.find(x=>x.k==='rent'),rt=Number(bm.rent)||Number(bp.rentTarget)||0;
-  if(rt>0&&(rentRow||accountBalance('rent')>0)){const rb=accountBalance('rent'),q=pc(Math.min(1,rb/rt));if(q<100)push(q<50?'warn':'tip','Аренда накоплена на '+q+'%','Сейчас '+rub(rb)+' из '+rub(rt)+'. Пока аренда не собрана, режим направляет в неё основную часть дохода.')}
+  if(rt>0){const rb=accountBalance('rent');let cov=null;try{cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(rt,rb):null}catch(e){}
+   if(cov&&cov.covered&&cov.source==='payment'){const p=window.RentPayments.activePaymentForMonth?window.RentPayments.activePaymentForMonth(cov.month):null;push('good','Аренда за '+window.RentPayments.monthLabel(cov.month)+' оплачена','Оплата от '+(p?String(p.paidDate).slice(8,10)+'.'+String(p.paidDate).slice(5,7)+'.'+String(p.paidDate).slice(0,4):'—')+'. Баланс конверта «Аренда»: '+rub(rb)+', дальнейшие периоды копят следующий месяц.')}
+   else if(rentRow||rb>0||(cov&&cov.covered)){const q=pc(Math.min(1,Math.max(0,cov&&cov.covered?1:rb/rt)));if(q<100)push(q<50?'warn':'tip','Аренда накоплена на '+q+'%','Сейчас '+rub(rb)+' из '+rub(rt)+'. Пока аренда не собрана, режим направляет в неё основную часть дохода.')}}
   const tr=[...D.flows].sort((a,b)=>b[1]-a[1]),trSum=tr.reduce((a,x)=>a+x[1],0);
   if(tr.length){const[f,t]=tr[0][0].split('>');push('tip','Крупнее всего перевод «'+(D.names[f]||f)+'» → «'+(D.names[t]||t)+'»: '+rub(tr[0][1]),'Всего за период переведено '+rub(trSum)+(tr.length>1?' по '+tr.length+' направлениям':'')+'. Именно переводы чаще всего уводят распределение от плана.')}
   if(inc>0&&D.simple/inc>=0.3)push('tip',pc(D.simple/inc)+'% дохода внесено без распределения','Для них план считается по процентам режима условно. Чтобы деньги сразу шли по счетам, вносите доход через «+» → «Доход → Рассчитать и распределить».');
@@ -1077,7 +1094,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const ix={};days.forEach((d,i)=>ix[d.date]=i);const cats=new Map();let big=null,ti=0,te=0,ni=0,ne=0;
   ALL.forEach(o=>{const i=ix[o.date];if(i==null)return;
    if(o.type==='income'){days[i].inc+=o.amount;ti+=o.amount;ni++}
-   else if(o.type==='expense'){days[i].exp+=o.amount;te+=o.amount;ne++;const k=o.categoryName||'Без категории';cats.set(k,(cats.get(k)||0)+o.amount);if(!big||o.amount>big.amount)big=o}});
+   else if(o.type==='expense'){days[i].exp+=o.amount;te+=o.amount;if(!o.refund&&o.amount>0){ne++;const k=o.categoryName||'Без категории';cats.set(k,(cats.get(k)||0)+o.amount);if(!big||o.amount>big.amount)big=o}}});
   const wd=window.__wdSet?window.__wdSet(ALL.filter(o=>o.type==='income'&&ix[o.date]!=null)).size:days.filter(d=>d.inc>0).length,SA=window.__shf;let sh={n:0,h:0,eff:null,per:null};
   try{const l=SA.inRange(R.from,R.to),c=l.map(x=>SA.calc(x)).filter(Boolean);sh.n=l.length;sh.h=c.reduce((a,x)=>a+(x.total||0),0)/60;const lk=c.filter(x=>x.linked&&x.eff!=null);if(lk.length){const p=lk.reduce((a,x)=>a+x.payout-x.exp,0),hh=lk.reduce((a,x)=>a+x.total/60,0);sh.eff=hh>0?p/hh:null;const wl=lk.reduce((a,x)=>a+x.work/60,0),pw=lk.reduce((a,x)=>a+x.payout,0);sh.per=wl>0?pw/wl:null}}catch(e){}
   return {days,ti,te,ni,ne,wd,avg:wd?ti/wd:0,cats,ppl:peopleAgg(R,false).filter(e=>e.n!=='Без тега').sort((a,b)=>b.s-a.s),big,sh,
@@ -1085,7 +1102,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function wkText(D,P,R){
   const L=[];L.push('Неделя '+D.lab);L.push('Доход: '+rub(D.ti)+' ('+D.wd+' раб. дн., '+rub(D.avg)+' за день)');L.push('Расходы: '+rub(D.te));L.push('Остаток: '+(D.ti-D.te>=0?'+':'−')+rub(Math.abs(D.ti-D.te)));
   if(D.sh.n)L.push('Смены: '+D.sh.n+', '+D.sh.h.toFixed(1).replace('.',',')+' ч'+(D.sh.per!=null?', рабочий час '+rub(D.sh.per):'')+(D.sh.eff!=null?', эффективный '+rub(D.sh.eff):''));
-  const top=[...D.cats.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);if(top.length)L.push('Больше всего потрачено: '+top.map(x=>x[0]+' '+rub(x[1])).join(', '));
+  const top=[...D.cats.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);if(top.length)L.push('Больше всего потрачено: '+top.map(x=>x[0]+' '+rub(x[1])).join(', '));
   if(D.ppl.length)L.push('С кем работал: '+D.ppl.map(x=>x.n+' '+rub(x.s)+' ('+x.c+')').join(', '));
   L.push('К прошлой неделе: доход '+(D.ti>=P.ti?'+':'−')+rub(Math.abs(D.ti-P.ti))+', расходы '+(D.te>=P.te?'+':'−')+rub(Math.abs(D.te-P.te)));return L.join('\n')}
  function secWk(){
@@ -1101,7 +1118,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   D.days.forEach((d,i)=>{const bx=L+i*bw,w=bw*.34;if(d.inc>0)g+='<rect x="'+(bx+bw*.12)+'" y="'+y(d.inc)+'" width="'+w+'" height="'+(T+ph-y(d.inc))+'" rx="2" fill="#0297DE"/>';if(d.exp>0)g+='<rect x="'+(bx+bw*.12+w+2)+'" y="'+y(d.exp)+'" width="'+w+'" height="'+(T+ph-y(d.exp))+'" rx="2" fill="#FC734D"/>';g+='<text x="'+(bx+bw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+WN[i]+'</text>'});
   h+='<div class="an3-card">'+secHead('По дням','доходы и расходы')+'<div style="display:flex;gap:14px;font-size:11px;color:#8fa6c4;margin:2px 0 8px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#0297DE;margin-right:5px"></i>доход</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#FC734D;margin-right:5px"></i>расход</span></div><div class="st-chart"><svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg></div></div>';
   /* categories */
-  const top=[...D.cats.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const top=[...D.cats.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+='<div class="an3-card">'+secHead('На что ушло','топ категорий')+top.map(([k,v])=>{const pv=P.cats.get(k)||0,df=v-pv;return '<div class="ppl-r"><div class="ppl-t"><b>'+esc(k)+'</b><em>'+rub(v)+'</em></div><i style="--w:'+(v/top[0][1]*100).toFixed(0)+'%"></i><small>'+Math.round(v/Math.max(1,D.te)*100)+'% расходов · '+(P.te?(df>=0?'▲ +':'▼ −')+rub(Math.abs(df))+' к прошлой':'прошлая неделя без расходов')+'</small></div>'}).join('')+'</div>';
   /* people */
   if(D.ppl.length)h+='<div class="an3-card">'+secHead('С кем работал','за неделю')+D.ppl.map(x=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(x.n)+'</b><em>'+rub(x.s)+'</em></div><small>'+x.c+' '+smPl(x.c)+' · в среднем '+(x.c?rub(x.s/x.c):'—')+' за смену'+(x.x?' · <span title="Доход с этим тегом не привязан ни к одной смене: например, услуга или смена без отметки">'+x.x+' '+dPl(x.x)+' вне смен · '+rub(x.xs)+'</span>':'')+'</small></div>').join('')+'</div>';

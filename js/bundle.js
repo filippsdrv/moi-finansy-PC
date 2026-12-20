@@ -818,7 +818,7 @@ try {
  if(!state.migrations)state.migrations={};if(!state.migrations.zeroedLegacyNegativeCategories){['people','wantsSmall'].forEach(key=>{if(Number(state.balances?.[key])<0)state.balances[key]=0;});state.migrations.zeroedLegacyNegativeCategories=true;persist();} if(!state.reserveDebtComposition)state.reserveDebtComposition={cushion:0,wantsSmall:0,people:0,other:0};else if(state.reserveDebtComposition.other==null)state.reserveDebtComposition.other=0;
 function migrateUnassignedReserveDebt(){const total=Math.round((Math.max(0,Number(state.balances?.reserveDebt)||0)))/1;const map=state.reserveDebtByAccount||{};let gap=Math.round((total-reserveDebtMapTotal(map)))/1;if(gap<=0.01)return;const ops=[...(state.expenses||[]).filter(x=>!x.debtAccountRecorded&&Number(x.debtIncrease)>0).map(x=>({kind:'expense',x,key:x.debtAccountKey||x.accountKey,amount:Math.round(Number(x.debtIncrease))/1,at:x.createdAt||''})),...(state.transfers||[]).filter(x=>!x.debtAccountRecorded&&Number(x.reserveDebtDelta)>0).map(x=>({kind:'transfer',x,key:x.debtAccountKey||x.fromKey,amount:Math.round(Number(x.reserveDebtDelta))/1,at:x.createdAt||''}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));let changed=false;for(const op of ops){if(gap<=0.01)break;if(op.amount>gap+0.01)continue;map[op.key]=Math.round(((Number(map[op.key])||0)+op.amount))/1;gap=Math.round((gap-op.amount))/1;op.x.debtAccountKey=op.key;op.x.debtAccountRecorded=true;changed=true;}if(changed&&gap<=0.01){state.reserveDebtByAccount=map;persist();}}
 migrateUnassignedReserveDebt();
-function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');if(!s.paramsVersions||!s.paramsVersions.length)s.paramsVersions=[{id:1,createdAt:new Date().toISOString(),label:'Октябрьский образец',params:{...DEFAULTS}}];s.paramsVersions.forEach(v=>{if(v.params&&v.params.bufferAfterRent===undefined)v.params.bufferAfterRent=30;if(v.params&&v.params.charity===undefined)v.params.charity=1});if(!s.records)s.records=[];if(!s.expenses)s.expenses=[];if(!s.expenseCategories)s.expenseCategories=[{id:'food',name:'Питание',active:true},{id:'transport',name:'Транспорт',active:true},{id:'home',name:'Дом и быт',active:true},{id:'health',name:'Здоровье',active:true},{id:'leisure',name:'Досуг',active:true},{id:'gifts',name:'Подарки',active:true},{id:'other',name:'Другое',active:true}];if(!s.expenseTags)s.expenseTags=['работа','обед','подписки','сын','разовое'];if(!s.incomeTags)s.incomeTags=[];if(!s.customAccounts)s.customAccounts=[];if(!s.debts)s.debts=[];if(!s.debtPayments)s.debtPayments=[];if(!s.transfers)s.transfers=[];if(!s.incomes)s.incomes=[];if(!s.accountVisibility)s.accountVisibility={};if(!s.incomeSources)s.incomeSources=['Подработка','Зарплата','Оплата за услуги','Возврат долга','Премия','Другое поступление'];if(!s.accountOrder)s.accountOrder=[];if(!s.debtOrder)s.debtOrder=[];if(!s.balances)s.balances={rent:0,buffer:0,reserveDebt:0,cushion:0,investments:0,charity:0,wantsLarge:0,wantsSmall:0,alimony:0,people:0,banks:0};if(!s.reserveDebtByAccount||typeof s.reserveDebtByAccount!=='object'){const debt=Math.round((Number(s.balances.reserveDebt)||0))/1;s.reserveDebtByAccount=debt===18500?{cushion:6500,wantsSmall:10562,people:1438}:{};}s.currentVersionId=s.currentVersionId||s.paramsVersions[s.paramsVersions.length-1].id;const cv=s.paramsVersions.find(v=>String(v.id)===String(s.currentVersionId));if(cv&&(!s.records||s.records.length===0)&&Number(cv.params.obligations)===40)cv.params.obligations=39;return s}catch(e){return{paramsVersions:[{id:1,createdAt:new Date().toISOString(),label:'Октябрьский образец',params:{...DEFAULTS}}],currentVersionId:1,records:[],expenses:[],incomes:[],accountVisibility:{},customAccounts:[],debts:[],debtPayments:[],balances:{rent:0,buffer:0,reserveDebt:0,cushion:0,investments:0,charity:0,wantsLarge:0,wantsSmall:0,alimony:0,people:0,banks:0}}}}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');if(!s.paramsVersions||!s.paramsVersions.length)s.paramsVersions=[{id:1,createdAt:new Date().toISOString(),label:'Октябрьский образец',params:{...DEFAULTS}}];s.paramsVersions.forEach(v=>{if(v.params&&v.params.bufferAfterRent===undefined)v.params.bufferAfterRent=30;if(v.params&&v.params.charity===undefined)v.params.charity=1});if(!s.records)s.records=[];if(!s.expenses)s.expenses=[];if(!s.expenseCategories)s.expenseCategories=[{id:'food',name:'Питание',active:true},{id:'transport',name:'Транспорт',active:true},{id:'home',name:'Дом и быт',active:true},{id:'health',name:'Здоровье',active:true},{id:'leisure',name:'Досуг',active:true},{id:'gifts',name:'Подарки',active:true},{id:'other',name:'Другое',active:true}];if(!s.expenseTags)s.expenseTags=['работа','обед','подписки','сын','разовое'];if(!s.incomeTags)s.incomeTags=[];if(!s.customAccounts)s.customAccounts=[];if(!s.debts)s.debts=[];if(!s.debtPayments)s.debtPayments=[];if(!s.transfers)s.transfers=[];if(!s.incomes)s.incomes=[];if(!s.accountVisibility)s.accountVisibility={};if(!s.incomeSources)s.incomeSources=['Подработка','Зарплата','Оплата за услуги','Возврат долга','Премия','Другое поступление'];if(!s.accountOrder)s.accountOrder=[];if(!s.debtOrder)s.debtOrder=[];if(!s.balances)s.balances={rent:0,buffer:0,reserveDebt:0,cushion:0,investments:0,charity:0,wantsLarge:0,wantsSmall:0,alimony:0,people:0,banks:0};if(!s.reserveDebtByAccount||typeof s.reserveDebtByAccount!=='object'){const debt=Math.round((Number(s.balances.reserveDebt)||0))/1;s.reserveDebtByAccount=debt===18500?{cushion:6500,wantsSmall:10562,people:1438}:{};}s.currentVersionId=s.currentVersionId||s.paramsVersions[s.paramsVersions.length-1].id;const cv=s.paramsVersions.find(v=>String(v.id)===String(s.currentVersionId));if(cv&&(!s.records||s.records.length===0)&&Number(cv.params.obligations)===40)cv.params.obligations=39;if(!Array.isArray(s.rentPayments))s.rentPayments=[];if(!Number.isFinite(Number(s.eventSeq)))s.eventSeq=0;let __ev=Math.round(Number(s.eventSeq))||0;const __b=v=>{const n=Math.round(Number(v));if(Number.isFinite(n)&&n>__ev)__ev=n};(s.records||[]).forEach(r=>{if(r)__b(r.eventSeq)});(s.rentPayments||[]).forEach(p=>{if(!p)return;__b(p.paidEventSeq);__b(p.refundEventSeq)});s.eventSeq=__ev;return s}catch(e){return{paramsVersions:[{id:1,createdAt:new Date().toISOString(),label:'Октябрьский образец',params:{...DEFAULTS}}],currentVersionId:1,records:[],expenses:[],incomes:[],accountVisibility:{},customAccounts:[],debts:[],debtPayments:[],rentPayments:[],eventSeq:0,balances:{rent:0,buffer:0,reserveDebt:0,cushion:0,investments:0,charity:0,wantsLarge:0,wantsSmall:0,alimony:0,people:0,banks:0}}}}
 function showToast(message='Запись сохранена'){const t=$('successToast');if(!t)return;t.textContent=message;t.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){alert('Не удалось сохранить в браузере. Экспортируй историю CSV и освободи место в Safari.');return}try{if(typeof scheduleDriveBackup==='function')scheduleDriveBackup()}catch(e){}}
 function currentVersion(){return state.paramsVersions.find(v=>v.id===state.currentVersionId)||state.paramsVersions[state.paramsVersions.length-1]}
@@ -837,7 +837,7 @@ function reserveDebtCanEdit(key){return !!key&&key!=='buffer'&&key!=='reserveDeb
 function refreshOpeningForm(){}
 function saveOpeningBalances(){}
 function addItem(a,name,amount,percent,icon,children=[]){amount=Math.round(Number(amount)||0);if(amount>0)a.push({name,amount,percent:Math.round(Number(percent)||0),icon,children:children.map(([label,value])=>[label,Math.round(Number(value)||0)])})}
-function calculate(){const p=Object.fromEntries(Object.entries(currentVersion().params).map(([key,value])=>[key,Math.round(Number(value)||0)])),income=num('amount'),buffer=Math.max(0,Math.round(Number(state.balances.buffer)||0)),debt=Math.max(0,Math.round(Number(state.balances.reserveDebt)||0)),rentSaved=Math.min(p.rentTarget,Math.max(0,Math.round(Number(state.balances.rent)||0)));rentAccumulated=rentSaved>=p.rentTarget;let items=[],rent=0,bufferPart=0,reservePay=0,remaining=income,charity=0,wantNet=0,obligations=0,invest=0,cushion=0;
+function calculate(){const p=Object.fromEntries(Object.entries(currentVersion().params).map(([key,value])=>[key,Math.round(Number(value)||0)])),income=num('amount'),buffer=Math.max(0,Math.round(Number(state.balances.buffer)||0)),debt=Math.max(0,Math.round(Number(state.balances.reserveDebt)||0)),rentSaved=Math.min(p.rentTarget,Math.max(0,Math.round(Number(state.balances.rent)||0)));const __rentDate=($('date')&&$('date').value)||localToday(),__rentTargetMonth=(window.RentPayments?RentPayments.monthAfter(__rentDate):''),__allowBalanceProof=__rentDate>=localToday(),__rentCov=window.RentPayments?RentPayments.coverageAt({month:__rentTargetMonth,operationDate:__rentDate,rentSaved,rentTarget:p.rentTarget,allowBalanceProof:__allowBalanceProof}):{covered:rentSaved>=p.rentTarget,source:rentSaved>=p.rentTarget?'balance':null,paymentId:null};rentAccumulated=__rentCov.covered;let items=[],rent=0,bufferPart=0,reservePay=0,remaining=income,charity=0,wantNet=0,obligations=0,invest=0,cushion=0;
 // Режимы: до накопления аренды — 70% аренда / 30% буфер; после — буфер 30% до цели, остаток по категориям. При достижении цели аренды или погашении резерва внутри поступления остаток сразу переходит в режим накопления.
 const splitInteger=(base,keys)=>{const total=Math.round(Number(base)||0),parts=[];let used=0;keys.forEach((key,index)=>{const value=index===keys.length-1?total-used:Math.round(total*pct(p[key]));parts.push(value);used+=value});return parts};const splitLife=base=>{base=Math.round(Number(base)||0);if(base<=0)return;const [want,obl,inv,cush,char]=splitInteger(base,['wants','obligations','investments','cushion','charity']);wantNet+=want;obligations+=obl;invest+=inv;cushion+=cush;charity+=char;const [big,small]=splitInteger(want,[`large`,`small`]);addItem(items,'Хотелки',want,income?want/income*100:0,'✧',[['Крупные хотелки',big],['Мелкие хотелки',small]]);addItem(items,'Обязательства',obl,income?obl/income*100:0,'◎',[['Алименты',splitInteger(obl,['alimony','people','banks'])[0]],['Долги людям',splitInteger(obl,['alimony','people','banks'])[1]],['Долги банкам',splitInteger(obl,['alimony','people','banks'])[2]]]);addItem(items,'Инвестиции',inv,income?inv/income*100:0,'▥');addItem(items,'Подушка',cush,income?cush/income*100:0,'⛨');addItem(items,'Благотворительность',char,income?char/income*100:0,'♡')};
 const addBuffer=base=>{base=Math.round(Number(base)||0);const part=Math.min(Math.max(0,base),Math.max(0,p.bufferTarget-buffer-bufferPart));bufferPart+=part;return part};
@@ -867,27 +867,27 @@ if(rentAccumulated){
 }
 addItem(items,'Буфер',bufferPart,income?bufferPart/income*100:0,'◈');
 addItem(items,'Аренда',rent,income?rent/income*100:0,'⌂');
-const amountOf=name=>{const x=items.find(i=>i.name===name);return x?x.amount:0};const initialMode=!rentAccumulated?'Фундамент':debt>0?'Погашение':'Рост',distributedAfterRent=wantNet+obligations+invest+cushion+charity>0,rentModeSwitch=!rentAccumulated&&rentSaved+rent>=p.rentTarget&&distributedAfterRent,debtModeSwitch=rentAccumulated&&debt>0&&reservePay>=debt-0.0001&&income-reservePay>0,modeLabel=rentModeSwitch?'Фундамент → Рост':debtModeSwitch?'Погашение → Рост':initialMode;$('planMode').textContent='Финансовый режим «'+modeLabel+'»';$('total').textContent=fmt(income);$('bufferResult').textContent=fmt(bufferPart);$('reserveResult').textContent=fmt(reservePay);$('rentResult').textContent=fmt(rent);$('wantsResult').textContent=fmt(amountOf('Хотелки'));$('obligationsResult').textContent=fmt(amountOf('Обязательства'));$('investmentsResult').textContent=fmt(amountOf('Инвестиции'));$('cushionResult').textContent=fmt(amountOf('Подушка'));$('charityResult').textContent=fmt(amountOf('Благотворительность'));$('allocations').innerHTML=items.filter(x=>x.name==='Хотелки'||x.name==='Обязательства').map(x=>`<div class="alloc compact-alloc"><div class="alloc-name">${x.children.map(c=>`<div class="compact-alloc-row"><span>${c[0]}</span><b>${fmt(c[1])}</b></div>`).join('')}</div></div>`).join('');const allocated=bufferPart+reservePay+rent+wantNet+obligations+invest+cushion+charity;const difference=Math.round((income-allocated))/1;const ok=income>0&&Math.abs(difference)<=0.01;$('reconcile').classList.toggle('bad',!ok);$('reconcile').classList.toggle('ok',ok);$('reconcileTitle').textContent=ok?'Сумма сходится':'Есть расхождение';$('reconcileText').textContent=ok?'':'Поступление '+fmt(income)+', распределено '+fmt(allocated)+'. Разница: '+fmt(difference)+'. Проверь параметры и расчёт.';let warn='';if(debt>income*pct(p.excess)&&rentAccumulated)warn='Возврат в резервы ограничен '+p.excess+'% дохода по текущей версии параметров.';const w=$('warning');w.textContent=warn;w.classList.toggle('show',!!warn);lastPlan={date:$('date').value,source:$('source').value,comment:$('comment').value.trim(),income,buffer,debt,rentAccumulated,rentSaved,items,bufferPart,reservePay,rent,charity,remaining,allocated,difference,checkOk:ok,modeLabel,paramsVersionId:currentVersion().id,params:{...p}};$('status').classList.remove('show')}
+const amountOf=name=>{const x=items.find(i=>i.name===name);return x?x.amount:0};const initialMode=!rentAccumulated?'Фундамент':debt>0?'Погашение':'Рост',distributedAfterRent=wantNet+obligations+invest+cushion+charity>0,rentModeSwitch=!rentAccumulated&&rentSaved+rent>=p.rentTarget&&distributedAfterRent,debtModeSwitch=rentAccumulated&&debt>0&&reservePay>=debt-0.0001&&income-reservePay>0,modeLabel=rentModeSwitch?'Фундамент → Рост':debtModeSwitch?'Погашение → Рост':initialMode;$('planMode').textContent='Финансовый режим «'+modeLabel+'»';$('total').textContent=fmt(income);$('bufferResult').textContent=fmt(bufferPart);$('reserveResult').textContent=fmt(reservePay);$('rentResult').textContent=fmt(rent);$('wantsResult').textContent=fmt(amountOf('Хотелки'));$('obligationsResult').textContent=fmt(amountOf('Обязательства'));$('investmentsResult').textContent=fmt(amountOf('Инвестиции'));$('cushionResult').textContent=fmt(amountOf('Подушка'));$('charityResult').textContent=fmt(amountOf('Благотворительность'));$('allocations').innerHTML=items.filter(x=>x.name==='Хотелки'||x.name==='Обязательства').map(x=>`<div class="alloc compact-alloc"><div class="alloc-name">${x.children.map(c=>`<div class="compact-alloc-row"><span>${c[0]}</span><b>${fmt(c[1])}</b></div>`).join('')}</div></div>`).join('');const allocated=bufferPart+reservePay+rent+wantNet+obligations+invest+cushion+charity;const difference=Math.round((income-allocated))/1;const ok=income>0&&Math.abs(difference)<=0.01;$('reconcile').classList.toggle('bad',!ok);$('reconcile').classList.toggle('ok',ok);$('reconcileTitle').textContent=ok?'Сумма сходится':'Есть расхождение';$('reconcileText').textContent=ok?'':'Поступление '+fmt(income)+', распределено '+fmt(allocated)+'. Разница: '+fmt(difference)+'. Проверь параметры и расчёт.';let warn='';if(debt>income*pct(p.excess)&&rentAccumulated)warn='Возврат в резервы ограничен '+p.excess+'% дохода по текущей версии параметров.';const w=$('warning');w.textContent=warn;w.classList.toggle('show',!!warn);lastPlan={date:$('date').value,source:$('source').value,comment:$('comment').value.trim(),income,buffer,debt,rentAccumulated,rentCovered:rentAccumulated,rentCoverageSource:__rentCov.source||null,rentCoveredBy:__rentCov.source||null,rentCoveredByPaymentId:__rentCov.paymentId||null,rentTargetMonth:__rentTargetMonth,rentSaved,items,bufferPart,reservePay,rent,charity,remaining,allocated,difference,checkOk:ok,modeLabel,paramsVersionId:currentVersion().id,params:{...p}};$('status').classList.remove('show')}
 function openReserveAllocation(amount){reserveAllocationExpected=Math.round((Number(amount)||0))/1;pendingReserveAllocation=null;const debtMap=state.reserveDebtByAccount||{},accounts=reserveDebtAccounts().filter(([name,key])=>Number(debtMap[key])>0.0001).sort((a,b)=>(a[1]==='cushion'?0:1)-(b[1]==='cushion'?0:1)||String(a[0]).localeCompare(String(b[0]),'ru'));reserveAllocationAccountKeys=accounts.map(([,key])=>key);reserveAllocationIntegerTarget=Math.min(Math.floor(reserveAllocationExpected),accounts.reduce((sum,[,key])=>sum+Math.floor(Math.max(0,Number(debtMap[key])||0)),0));$('reservePayNeeded').textContent=fmt(Math.floor(reserveAllocationExpected));let left=reserveAllocationIntegerTarget;const rows=$('reserveDebtAllocationRows');rows.innerHTML=accounts.map(([name,key],index)=>{const owed=Math.max(0,Number(debtMap[key])||0),value=Math.min(left,Math.floor(owed));left-=value;const balance=String(key).startsWith('custom:')?((state.customAccounts||[]).find(account=>String(account.id)===String(key).slice(7))?.balance||0):(Number(state.balances[key])||0);return '<div class="debt-allocation-input"><div class="debt-allocation-info"><label for="reserveDebtAllocationInput'+index+'">'+escapeHtml(name)+'</label><div class="debt-allocation-meta">На счёте: '+escapeHtml(fmt(balance))+' · долг резервам: '+escapeHtml(fmt(owed))+'</div></div><div class="debt-allocation-control"><input id="reserveDebtAllocationInput'+index+'" type="number" min="0" step="1" inputmode="numeric" aria-label="Погашение долга по счёту '+escapeHtml(name)+'" value="'+value+'" max="'+Math.floor(owed)+'" data-account-cap="'+owed+'" data-account-key="'+escapeHtml(key)+'"></div></div>'}).join('')||'<div class="field debt-allocation-empty">Нет счетов с непогашенным долгом резервам.</div>';rows.querySelectorAll('[data-account-key]').forEach(input=>input.addEventListener('input',()=>syncAllocationSlider(input.id)));updateReserveAllocationTotal();$('reserveAllocationStatus').classList.remove('show');const screen=$('reserveDebtAllocationModal');$('distribution').appendChild(screen);screen.hidden=false;screen.style.display='block';screen.setAttribute('aria-hidden','false');$('planInputScreen').hidden=true;$('planResultScreen').hidden=true;window.scrollTo({top:0,behavior:'smooth'})}function syncAllocationSlider(id){const input=$(id);if(!input)return;const otherIds=reserveAllocationAccountKeys.map((_,index)=>'reserveDebtAllocationInput'+index).filter(otherId=>otherId!==id),others=otherIds.reduce((sum,otherId)=>sum+(Number($(otherId).value)||0),0),cap=Math.max(0,Math.min(Math.floor(Number(input.getAttribute('data-account-cap')||input.max||0)),reserveAllocationIntegerTarget-others));input.value=String(Math.max(0,Math.min(Math.round(Number(input.value)||0),cap)));updateReserveAllocationTotal()}function updateReserveAllocationTotal(){const total=reserveAllocationAccountKeys.reduce((sum,_,index)=>sum+Math.max(0,Math.round(Number($('reserveDebtAllocationInput'+index).value)||0)),0),target=reserveAllocationIntegerTarget,ok=total===target,el=$('reserveAllocationTotal');el.classList.toggle('good',ok);el.classList.toggle('bad',!ok);$('reserveAllocationSum').textContent=fmt(total)+(ok?' · сходится':' · нужно '+fmt(target))}function cancelReserveAllocation(){pendingReserveAllocation=null;const m=$('reserveDebtAllocationModal');m.hidden=true;m.style.display='';m.setAttribute('aria-hidden','true');$('planResultScreen').hidden=false;$('planInputScreen').hidden=true;window.scrollTo({top:0,behavior:'smooth'})}
 function confirmReserveAllocation(){const debtMap=state.reserveDebtByAccount||{},a=Object.fromEntries(reserveAllocationAccountKeys.map((key,index)=>[key,Math.max(0,Math.round(Number($('reserveDebtAllocationInput'+index).value)||0))])),total=Object.values(a).reduce((sum,value)=>sum+value,0),target=reserveAllocationIntegerTarget,remainder=Math.round((reserveAllocationExpected-total))/1,overLimit=Object.entries(a).some(([key,value])=>value>Math.max(0,Number(debtMap[key])||0)+.0001);if(Object.values(a).some(x=>x<0)||overLimit||total!==target){$('reserveAllocationStatus').textContent='Распредели сумму целыми рублями по существующим долгам.';$('reserveAllocationStatus').classList.add('show');return}if(remainder>0){let left=remainder;for(const key of reserveAllocationAccountKeys){const room=Math.max(0,Math.round(((Number(debtMap[key])||0)-a[key]))/1),part=Math.min(room,left);if(part>0){a[key]=Math.round((a[key]+part))/1;left=Math.round((left-part))/1}if(left<=0)break}if(left>0){$('reserveAllocationStatus').textContent='Остаток нельзя безопасно распределить по доступным счетам.';$('reserveAllocationStatus').classList.add('show');return}}pendingReserveAllocation=a;const m=$('reserveDebtAllocationModal');m.hidden=true;m.style.display='';m.setAttribute('aria-hidden','true');$('planResultScreen').hidden=false;commitPlan(pendingPlan||lastPlan)}let planSaving=false,pendingPlan=null,reserveAllocationAccountKeys=[];function renderPlanTags(){const root=$('planTagChoices');if(!root)return;root.innerHTML=(state.incomeTags||[]).map(tag=>`<button type="button" class="plan-tag-choice ${selectedPlanTags.includes(tag)?'selected':''}" data-plan-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`).join('')||'<span class="plan-tag-empty">Добавь тег или выбери созданный</span>';root.querySelectorAll('[data-plan-tag]').forEach(button=>button.onclick=()=>{const tag=button.getAttribute('data-plan-tag');selectedPlanTags=selectedPlanTags.includes(tag)?selectedPlanTags.filter(x=>x!==tag):[...selectedPlanTags,tag];renderPlanTags()})}
 function addPlanTag(){const input=$('newPlanTag'),raw=input.value.trim().replace(/^#/,'');if(!raw)return;state.incomeTags=state.incomeTags||[];const tag=state.incomeTags.find(x=>x.toLocaleLowerCase()===raw.toLocaleLowerCase())||raw;if(!state.incomeTags.includes(tag))state.incomeTags.push(tag);if(!selectedPlanTags.includes(tag))selectedPlanTags.push(tag);input.value='';persist();renderPlanTags()}
 function openPlanSuccess(rec){const modal=$('planSuccessModal');document.body.appendChild(modal);modal.hidden=false;modal.setAttribute('aria-hidden','false');const mode=rec.modeLabel||(!rec.rentAccumulated?'Фундамент':rec.debt>0?'Погашение':'Рост');$('planSuccessCopy').textContent='Операция прошла успешно. Доход распределён в соответствии с финансовым режимом «'+mode+'».';$('planSuccessAmount').textContent=fmt(rec.income);const totals=new Map(),add=(name,amount)=>{amount=Number(amount)||0;if(amount>0)totals.set(name,(totals.get(name)||0)+amount)};for(const item of rec.items||[]){if(item.name==='Возврат в резервы')continue;if(Array.isArray(item.children)&&item.children.length){for(const child of item.children)add(child[0],child[1])}else add(item.name,item.amount)}const a=rec.reserveAllocation||{},accountNames=new Map(reserveDebtAccounts().map(([name,key])=>[key,name]));for(const [key,amount] of Object.entries(a))add(accountNames.get(key)||key,amount);const list=$('planSuccessAccounts');list.textContent='';for(const [name,amount] of totals){const li=document.createElement('li'),label=document.createElement('span'),value=document.createElement('strong');label.textContent=name;value.textContent=fmt(amount);li.appendChild(label);li.appendChild(value);list.appendChild(li)}}
-function captureFinancialSnapshot(){return{balances:{...(state.balances||{})},reserveDebtByAccount:{...(state.reserveDebtByAccount||{})},reserveDebtComposition:{...(state.reserveDebtComposition||{})},customAccounts:Object.fromEntries((state.customAccounts||[]).map(a=>[String(a.id),Number(a.balance)||0]))}} function closePlanSuccess(){const modal=$('planSuccessModal');modal.hidden=true;modal.setAttribute('aria-hidden','true');showPage('home')}function confirmPlan(){if(planSaving)return;calculate();if(!lastPlan.checkOk){$('status').textContent='Не сохранено: сначала добейся, чтобы итоговая сумма сходилась.';$('status').classList.add('show');return}if(num('amount')<=0){$('status').textContent='Введи сумму дохода больше нуля.';$('status').classList.add('show');return}if(lastPlan.reservePay>0&&!pendingReserveAllocation){pendingPlan=JSON.parse(JSON.stringify(lastPlan));openReserveAllocation(lastPlan.reservePay);return}commitPlan(lastPlan)}function commitPlan(plan){if(planSaving)return;planSaving=true;try{const balanceBefore=captureFinancialSnapshot();const rec={...plan,tags:[...selectedPlanTags],reserveAllocation:pendingReserveAllocation?{...pendingReserveAllocation}:null,id:Date.now(),confirmedAt:new Date().toISOString(),balanceBefore};state.records.push(rec);state.balances.buffer=Math.max(0,state.balances.buffer+rec.bufferPart);state.balances.rent=Math.min(rec.params.rentTarget,Math.max(0,state.balances.rent+rec.rent));state.balances.reserveDebt=Math.max(0,state.balances.reserveDebt-rec.reservePay);if(rec.reserveAllocation){const a=rec.reserveAllocation,debtMap=state.reserveDebtByAccount||{};state.reserveDebtComposition=state.reserveDebtComposition||{};for(const [key,amount] of Object.entries(a)){if(!(amount>0))continue;const current=String(key).startsWith('custom:')?((state.customAccounts||[]).find(x=>String(x.id)===String(key).slice(7))?.balance||0):(Number(state.balances[key])||0);setAccountBalance(key,current+amount);state.reserveDebtComposition[key]=Math.max(0,(Number(state.reserveDebtComposition[key])||0)-amount);const remaining=Math.round(((Number(debtMap[key])||0)-amount))/1;if(remaining>0.0001)debtMap[key]=remaining;else delete debtMap[key]}state.reserveDebtByAccount=debtMap;state.balances.reserveDebt=reserveDebtMapTotal(debtMap)}pendingReserveAllocation=null;pendingPlan=null;state.balances.cushion=(state.balances.cushion||0)+(rec.items.find(i=>i.name==='Подушка')?.amount||0);state.balances.investments=(state.balances.investments||0)+(rec.items.find(i=>i.name==='Инвестиции')?.amount||0);state.balances.charity=(state.balances.charity||0)+(rec.charity||0);const wants=rec.items.find(i=>i.name==='Хотелки');if(wants){state.balances.wantsLarge=(state.balances.wantsLarge||0)+(wants.children.find(c=>c[0]==='Крупные хотелки')||['',0])[1];state.balances.wantsSmall=(state.balances.wantsSmall||0)+(wants.children.find(c=>c[0]==='Мелкие хотелки')||['',0])[1]}const obligations=rec.items.find(i=>i.name==='Обязательства');if(obligations){state.balances.alimony=(state.balances.alimony||0)+(obligations.children.find(c=>c[0]==='Алименты')||['',0])[1];state.balances.people=(state.balances.people||0)+(obligations.children.find(c=>c[0]==='Долги людям')||['',0])[1];state.balances.banks=(state.balances.banks||0)+(obligations.children.find(c=>c[0]==='Долги банкам')||['',0])[1]}rec.balanceAfter=captureFinancialSnapshot();persist();try{renderHistory();renderDashboard();refreshOpeningForm()}catch(renderError){console.error('Запись сохранена, но экран не обновился:',renderError)}selectedPlanTags=[];renderPlanTags();$('status').textContent='Сохранено в журнале. Эта запись останется с версией параметров №'+rec.paramsVersionId+', даже если ты изменишь правила позже.';$('status').classList.add('show');planSaving=false;openPlanSuccess(rec)}catch(saveError){planSaving=false;console.error('Не удалось сохранить распределение:',saveError);$('status').textContent='Не удалось сохранить распределение. Проверь журнал перед повторной попыткой.';$('status').classList.add('show');}}
+function captureFinancialSnapshot(){return{balances:{...(state.balances||{})},reserveDebtByAccount:{...(state.reserveDebtByAccount||{})},reserveDebtComposition:{...(state.reserveDebtComposition||{})},customAccounts:Object.fromEntries((state.customAccounts||[]).map(a=>[String(a.id),Number(a.balance)||0]))}} function closePlanSuccess(){const modal=$('planSuccessModal');modal.hidden=true;modal.setAttribute('aria-hidden','true');showPage('home')}function confirmPlan(){if(planSaving)return;calculate();if(!lastPlan.checkOk){$('status').textContent='Не сохранено: сначала добейся, чтобы итоговая сумма сходилась.';$('status').classList.add('show');return}if(num('amount')<=0){$('status').textContent='Введи сумму дохода больше нуля.';$('status').classList.add('show');return}if(lastPlan.reservePay>0&&!pendingReserveAllocation){pendingPlan=JSON.parse(JSON.stringify(lastPlan));openReserveAllocation(lastPlan.reservePay);return}commitPlan(lastPlan)}function commitPlan(plan){if(planSaving)return;planSaving=true;try{const balanceBefore=captureFinancialSnapshot();const __rentSeq=window.RentPayments?RentPayments.nextEventSeq(state):((state.eventSeq=Math.max(0,Math.round(Number(state.eventSeq)||0))+1));const rec={...plan,tags:[...selectedPlanTags],reserveAllocation:pendingReserveAllocation?{...pendingReserveAllocation}:null,id:Date.now(),eventSeq:__rentSeq,confirmedAt:new Date().toISOString(),balanceBefore};state.records.push(rec);state.balances.buffer=Math.max(0,state.balances.buffer+rec.bufferPart);state.balances.rent=Math.min(rec.params.rentTarget,Math.max(0,state.balances.rent+rec.rent));state.balances.reserveDebt=Math.max(0,state.balances.reserveDebt-rec.reservePay);if(rec.reserveAllocation){const a=rec.reserveAllocation,debtMap=state.reserveDebtByAccount||{};state.reserveDebtComposition=state.reserveDebtComposition||{};for(const [key,amount] of Object.entries(a)){if(!(amount>0))continue;const current=String(key).startsWith('custom:')?((state.customAccounts||[]).find(x=>String(x.id)===String(key).slice(7))?.balance||0):(Number(state.balances[key])||0);setAccountBalance(key,current+amount);state.reserveDebtComposition[key]=Math.max(0,(Number(state.reserveDebtComposition[key])||0)-amount);const remaining=Math.round(((Number(debtMap[key])||0)-amount))/1;if(remaining>0.0001)debtMap[key]=remaining;else delete debtMap[key]}state.reserveDebtByAccount=debtMap;state.balances.reserveDebt=reserveDebtMapTotal(debtMap)}pendingReserveAllocation=null;pendingPlan=null;state.balances.cushion=(state.balances.cushion||0)+(rec.items.find(i=>i.name==='Подушка')?.amount||0);state.balances.investments=(state.balances.investments||0)+(rec.items.find(i=>i.name==='Инвестиции')?.amount||0);state.balances.charity=(state.balances.charity||0)+(rec.charity||0);const wants=rec.items.find(i=>i.name==='Хотелки');if(wants){state.balances.wantsLarge=(state.balances.wantsLarge||0)+(wants.children.find(c=>c[0]==='Крупные хотелки')||['',0])[1];state.balances.wantsSmall=(state.balances.wantsSmall||0)+(wants.children.find(c=>c[0]==='Мелкие хотелки')||['',0])[1]}const obligations=rec.items.find(i=>i.name==='Обязательства');if(obligations){state.balances.alimony=(state.balances.alimony||0)+(obligations.children.find(c=>c[0]==='Алименты')||['',0])[1];state.balances.people=(state.balances.people||0)+(obligations.children.find(c=>c[0]==='Долги людям')||['',0])[1];state.balances.banks=(state.balances.banks||0)+(obligations.children.find(c=>c[0]==='Долги банкам')||['',0])[1]}rec.balanceAfter=captureFinancialSnapshot();persist();try{renderHistory();renderDashboard();refreshOpeningForm()}catch(renderError){console.error('Запись сохранена, но экран не обновился:',renderError)}selectedPlanTags=[];renderPlanTags();$('status').textContent='Сохранено в журнале. Эта запись останется с версией параметров №'+rec.paramsVersionId+', даже если ты изменишь правила позже.';$('status').classList.add('show');planSaving=false;openPlanSuccess(rec)}catch(saveError){planSaving=false;console.error('Не удалось сохранить распределение:',saveError);$('status').textContent='Не удалось сохранить распределение. Проверь журнал перед повторной попыткой.';$('status').classList.add('show');}}
 function showPlanStage(stage){const input=$('planInputScreen'),result=$('planResultScreen'),allocation=$('reserveDebtAllocationModal');input.hidden=stage!=='input';result.hidden=stage!=='result';if(stage!=='allocation'){allocation.hidden=true;allocation.style.display='';allocation.setAttribute('aria-hidden','true')}window.scrollTo({top:0,behavior:'smooth'})}
 function previewPlan(){calculate();const status=$('inputStatus');if(num('amount')<=0){status.textContent='Введи сумму дохода больше нуля.';status.classList.add('show');return}if(!lastPlan.checkOk){status.textContent='Сумма распределения не сходится. Проверь настройки распределения.';status.classList.add('show');return}status.classList.remove('show');showPlanStage('result')}
 function resetForm(){$('amount').value='';$('source').selectedIndex=0;$('comment').value='';selectedPlanTags=[];renderPlanTags();calculate();showPlanStage('input')}
 function saveParams(){const p=getParamsFromForm(),errors=validateParams(p);const box=$('paramWarning');box.textContent=errors.join(' ');box.classList.toggle('show',errors.length>0);if(errors.length)return;const id=Math.max(...state.paramsVersions.map(v=>v.id))+1;state.paramsVersions.push({id,createdAt:new Date().toISOString(),label:'Версия '+id,params:p});state.currentVersionId=id;persist();$('paramStatus').textContent='Создана версия '+id+'. Она будет применяться к следующим расчётам; сохранённые записи не изменены.';$('paramStatus').classList.add('show');calculate()}
 function resetParams(){setParamsForm(DEFAULTS);saveParams()}
-function renderExpenseAnalytics(){const by={};(state.expenses||[]).forEach(e=>{const name=e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name||'Без категории';by[name]=(by[name]||0)+(Number(e.amount)||0)});const root=$('expenseAnalytics');if(root)root.innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([name,total])=>`<div class="history-item"><div><strong>${escapeHtml(name)}</strong><span>${(state.expenses||[]).filter(e=>(e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name||'Без категории')===name).length} операций</span></div><b>${fmt(total)}</b></div>`).join('')||'<div class="empty">Расходов пока нет.</div>';const list=$('expenseHistory');if(list)list.innerHTML=[...(state.expenses||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,50).map(e=>`<div class="history-item"><div><strong>${escapeHtml(e.categoryName||'Без категории')} · ${fmt(e.amount)}</strong><span>${escapeHtml(e.date||'')} · ${escapeHtml(e.accountName||e.accountKey||'')} ${e.comment?'· '+escapeHtml(e.comment):''}${e.tags&&e.tags.length?' · '+e.tags.map(t=>'#'+escapeHtml(t)).join(' '):''}</span></div><div class="category-actions"><button class="secondary" type="button" onclick="editExpense('${e.id}')">Изменить</button><button class="secondary" type="button" onclick="deleteExpense('${e.id}')">Удалить</button></div></div>`).join('')||'<div class="empty">Расходов пока нет.</div>';}
+function renderExpenseAnalytics(){const catName=e=>e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name||'Без категории';const by={},counts={};(state.expenses||[]).forEach(e=>{const name=catName(e);by[name]=(by[name]||0)+(Number(e.amount)||0);counts[name]=(counts[name]||0)+1});(state.rentPayments||[]).forEach(p=>{if(!p||p.status!=='cancelled')return;const e=(state.expenses||[]).find(x=>String(x.id)===String(p.expenseId));if(!e)return;const name=catName(e);by[name]=(by[name]||0)-(Number(p.amount)||0)});const root=$('expenseAnalytics');if(root)root.innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([name,total])=>`<div class="history-item"><div><strong>${escapeHtml(name)}</strong><span>${counts[name]||0} операций</span></div><b>${fmt(total)}</b></div>`).join('')||'<div class="empty">Расходов пока нет.</div>';const list=$('expenseHistory');if(list)list.innerHTML=[...(state.expenses||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,50).map(e=>{const linked=e.kind==='rentPayment'||e.rentPaymentId;const p=linked?(state.rentPayments||[]).find(x=>String(x.id)===String(e.rentPaymentId||'')):null;const actions=linked?`<span class="hint">${p&&p.status==='cancelled'?'Оплата отменена · возврат оформлен в истории':'Связано с оплатой аренды · изменить или удалить нельзя'}</span>`:`<div class="category-actions"><button class="secondary" type="button" onclick="editExpense('${e.id}')">Изменить</button><button class="secondary" type="button" onclick="deleteExpense('${e.id}')">Удалить</button></div>`;return `<div class="history-item"><div><strong>${escapeHtml(catName(e))} · ${fmt(e.amount)}</strong><span>${escapeHtml(e.date||'')} · ${escapeHtml(e.accountName||e.accountKey||'')} ${e.comment?'· '+escapeHtml(e.comment):''}${e.tags&&e.tags.length?' · '+e.tags.map(t=>'#'+escapeHtml(t)).join(' '):''}</span></div>${actions}</div>`}).join('')||'<div class="empty">Расходов пока нет.</div>'}
 function reverseExpense(e){const key=e.accountKey,delta=Number(e.amount)||0;if(key&&key.startsWith('custom:')){const a=(state.customAccounts||[]).find(x=>x.id===key.slice(7));if(a)a.balance=Math.round(((Number(a.balance)||0)+delta))/1;}else if(key&&state.balances[key]!==undefined)state.balances[key]=Math.round(((Number(state.balances[key])||0)+delta))/1;const debt=Number(e.debtIncrease)||0;if(e.debtAccountRecorded&&debt>0)adjustReserveDebtForAccount(e.debtAccountKey||key,-debt);else state.balances.reserveDebt=Math.max(0,Math.round(((Number(state.balances.reserveDebt)||0)-debt))/1);}
-function editExpense(id){const e=(state.expenses||[]).find(x=>String(x.id)===String(id));if(!e)return;editingExpenseId=e.id;openExpenseModal();editingExpenseId=e.id;$('expenseTitle').textContent='Изменить расход';$('expenseSave').textContent='Сохранить изменения';$('expenseDelete').hidden=false;const sel=$('expenseAccount');if(![...sel.options].some(o=>o.value===e.accountKey)){const opt=document.createElement('option');opt.value=e.accountKey;opt.textContent=e.accountName||e.accountKey;sel.appendChild(opt)}sel.value=e.accountKey;$('expenseAmount').value=e.amount;$('expenseDate').value=e.date||localToday();$('expenseComment').value=e.comment||'';$('expenseCategory').value=e.categoryId||'';if(window.fillExpenseSubs)window.fillExpenseSubs(e.subId);$('expenseReserveCheck').checked=!!e.restoreReserve;renderExpenseTags();$('expenseTagChoices').querySelectorAll('input').forEach(x=>x.checked=(e.tags||[]).includes(x.value));$('expenseModal').hidden=false;}
-let pendingOperationConfirmAction=null;function openOperationConfirm(message,action,title='Подтверди удаление'){const modal=$('operationConfirmModal');if(!modal)return;pendingOperationConfirmAction=action;$('operationConfirmTitle').textContent=title;$('operationConfirmMessage').textContent=message;modal.hidden=false;modal.setAttribute('aria-hidden','false');}function closeOperationConfirm(){const modal=$('operationConfirmModal');if(modal){modal.hidden=true;modal.setAttribute('aria-hidden','true')}pendingOperationConfirmAction=null}function runOperationConfirm(){const action=pendingOperationConfirmAction;closeOperationConfirm();if(typeof action==='function'){try{action()}catch(err){console.error(err);showToast('Не удалось выполнить действие: '+(err&&err.message?err.message:'ошибка'))}}}function deleteExpense(id){const i=state.expenses.findIndex(x=>String(x.id)===String(id));if(i<0){showToast('Расход не найден в текущих данных');return;}const e=state.expenses[i],cover=linkedCoverTransfer(e);if(cover&&accountBalance(cover.toKey)+(Number(e.amount)||0)+0.0001<(Number(cover.amount)||0)){showToast('Удаление невозможно: не хватает денег для отмены перевода покрытия');return;}openOperationConfirm('Удалить расход '+fmt(e.amount)+' из «'+(e.categoryName||'Без категории')+'»? Связанный перевод покрытия и долг резервам будут отменены вместе с расходом.',()=>{const idx=state.expenses.findIndex(x=>String(x.id)===String(id));if(idx<0){showToast('Расход уже отсутствует');return;}const current=state.expenses[idx];reverseExpense(current);reverseLinkedCoverTransfer(current);state.expenses.splice(idx,1);persist();renderExpenseAnalytics();renderDashboard();refreshOpeningForm();renderExpenseCategories();renderReserveDebtBreakdown();renderHistory();closeExpenseModal();editingExpenseId=null;showToast('Расход и связанное покрытие удалены');});}
+function editExpense(id){const e=(state.expenses||[]).find(x=>String(x.id)===String(id));if(!e)return;if(e.kind==='rentPayment'||e.rentPaymentId){showToast('Связанный расход аренды нельзя изменить обычной формой. Используйте отмену оплаты в разделе «Счета».');return;}editingExpenseId=e.id;openExpenseModal();editingExpenseId=e.id;$('expenseTitle').textContent='Изменить расход';$('expenseSave').textContent='Сохранить изменения';$('expenseDelete').hidden=false;const sel=$('expenseAccount');if(![...sel.options].some(o=>o.value===e.accountKey)){const opt=document.createElement('option');opt.value=e.accountKey;opt.textContent=e.accountName||e.accountKey;sel.appendChild(opt)}sel.value=e.accountKey;$('expenseAmount').value=e.amount;$('expenseDate').value=e.date||localToday();$('expenseComment').value=e.comment||'';$('expenseCategory').value=e.categoryId||'';if(window.fillExpenseSubs)window.fillExpenseSubs(e.subId);$('expenseReserveCheck').checked=!!e.restoreReserve;renderExpenseTags();$('expenseTagChoices').querySelectorAll('input').forEach(x=>x.checked=(e.tags||[]).includes(x.value));$('expenseModal').hidden=false;}
+let pendingOperationConfirmAction=null;function openOperationConfirm(message,action,title='Подтверди удаление'){const modal=$('operationConfirmModal');if(!modal)return;pendingOperationConfirmAction=action;$('operationConfirmTitle').textContent=title;$('operationConfirmMessage').textContent=message;modal.hidden=false;modal.setAttribute('aria-hidden','false');}function closeOperationConfirm(){const modal=$('operationConfirmModal');if(modal){modal.hidden=true;modal.setAttribute('aria-hidden','true')}pendingOperationConfirmAction=null}function runOperationConfirm(){const action=pendingOperationConfirmAction;closeOperationConfirm();if(typeof action==='function'){try{action()}catch(err){console.error(err);showToast('Не удалось выполнить действие: '+(err&&err.message?err.message:'ошибка'))}}}function deleteExpense(id){const i=state.expenses.findIndex(x=>String(x.id)===String(id));if(i<0){showToast('Расход не найден в текущих данных');return;}const e=state.expenses[i];if(e.kind==='rentPayment'||e.rentPaymentId){showToast('Связанный расход аренды нельзя удалить отдельно. Оформите отмену оплаты с возвратом.');return;}const cover=linkedCoverTransfer(e);if(cover&&accountBalance(cover.toKey)+(Number(e.amount)||0)+0.0001<(Number(cover.amount)||0)){showToast('Удаление невозможно: не хватает денег для отмены перевода покрытия');return;}openOperationConfirm('Удалить расход '+fmt(e.amount)+' из «'+(e.categoryName||'Без категории')+'»? Связанный перевод покрытия и долг резервам будут отменены вместе с расходом.',()=>{const idx=state.expenses.findIndex(x=>String(x.id)===String(id));if(idx<0){showToast('Расход уже отсутствует');return;}const current=state.expenses[idx];reverseExpense(current);reverseLinkedCoverTransfer(current);state.expenses.splice(idx,1);persist();renderExpenseAnalytics();renderDashboard();refreshOpeningForm();renderExpenseCategories();renderReserveDebtBreakdown();renderHistory();closeExpenseModal();editingExpenseId=null;showToast('Расход и связанное покрытие удалены');});}
 function reverseDistribution(rec){const items=rec.items||[];const findAmount=name=>{const x=items.find(i=>i.name===name);return x?Number(x.amount)||0:0};state.balances.buffer=Math.round(((Number(state.balances.buffer)||0)-(Number(rec.bufferPart)||0)))/1;state.balances.rent=Math.round(((Number(state.balances.rent)||0)-(Number(rec.rent)||0)))/1;state.balances.reserveDebt=Math.round(((Number(state.balances.reserveDebt)||0)+(Number(rec.reservePay)||0)))/1;if(rec.reserveAllocation){const a=rec.reserveAllocation;state.balances.cushion=Math.round(((Number(state.balances.cushion)||0)-a.cushion))/1;state.balances.wantsSmall=Math.round(((Number(state.balances.wantsSmall)||0)-a.wantsSmall))/1;state.balances.people=Math.round(((Number(state.balances.people)||0)-a.people))/1;state.balances.buffer=Math.round(((Number(state.balances.buffer)||0)-a.other))/1;state.reserveDebtComposition.other=(Number(state.reserveDebtComposition.other)||0)+a.other;state.reserveDebtComposition.cushion=(Number(state.reserveDebtComposition.cushion)||0)+a.cushion;state.reserveDebtComposition.wantsSmall=(Number(state.reserveDebtComposition.wantsSmall)||0)+a.wantsSmall;state.reserveDebtComposition.people=(Number(state.reserveDebtComposition.people)||0)+a.people}state.balances.cushion=Math.round(((Number(state.balances.cushion)||0)-findAmount('Подушка')))/1;state.balances.investments=Math.round(((Number(state.balances.investments)||0)-findAmount('Инвестиции')))/1;state.balances.charity=Math.round(((Number(state.balances.charity)||0)-(Number(rec.charity)||0)))/1;const wants=items.find(i=>i.name==='Хотелки');if(wants){state.balances.wantsLarge=Math.round(((Number(state.balances.wantsLarge)||0)-Number((wants.children||[]).find(c=>c[0]==='Крупные хотелки')?.[1]||0)))/1;state.balances.wantsSmall=Math.round(((Number(state.balances.wantsSmall)||0)-Number((wants.children||[]).find(c=>c[0]==='Мелкие хотелки')?.[1]||0)))/1}const ob=items.find(i=>i.name==='Обязательства');if(ob){state.balances.alimony=Math.round(((Number(state.balances.alimony)||0)-Number((ob.children||[]).find(c=>c[0]==='Алименты')?.[1]||0)))/1;state.balances.people=Math.round(((Number(state.balances.people)||0)-Number((ob.children||[]).find(c=>c[0]==='Долги людям')?.[1]||0)))/1;state.balances.banks=Math.round(((Number(state.balances.banks)||0)-Number((ob.children||[]).find(c=>c[0]==='Долги банкам')?.[1]||0)))/1}}
 function getUnifiedOperations(){
  const ops=[];
  (state.incomes||[]).forEach(r=>ops.push({id:'simpleincome_'+r.id,type:'income',date:r.date||'',createdAt:r.createdAt||'',amount:Number(r.amount)||0,title:r.source||'Доход',detail:(r.accountName||r.accountKey||'')+(r.comment?' · '+r.comment:'')+(r.tags&&r.tags.length?' · '+r.tags.map(t=>'#'+t).join(' '):''),recordId:r.id,simpleIncome:true,accountKey:r.accountKey||'',accountName:r.accountName||r.accountKey||'',categoryName:''}));
  (state.records||[]).forEach(r=>{const tagText=(r.tags||[]).map(t=>'#'+t).join(' ');
-   ops.push({id:'income_'+r.id,type:'income',date:r.date||'',createdAt:r.confirmedAt||'',amount:Number(r.income)||0,title:r.source||'Доход',detail:(r.comment||'')+(r.items&&r.items.length?' · распределено по '+r.items.length+' категориям':'')+(tagText?' · '+tagText:''),recordId:r.id,accountKey:'buffer',accountName:'Буфер',categoryName:''});
+   ops.push({id:'income_'+r.id,type:'income',date:r.date||'',createdAt:r.confirmedAt||'',amount:Number(r.income)||0,title:r.source||'Доход',detail:(r.comment||'')+(r.items&&r.items.length?' · распределено по '+r.items.length+' категориям':'')+(tagText?' · '+tagText:''),recordId:r.id,eventSeq:r.eventSeq||null,accountKey:'buffer',accountName:'Буфер',categoryName:''});
    (r.items||[]).forEach((item,i)=>{
      const children=item.children||[];
      const add=(name,amount)=>{if((Number(amount)||0)>0)ops.push({id:'allocation_'+r.id+'_'+i+'_'+name,type:'allocation',date:r.date||'',createdAt:r.confirmedAt||'',amount:Number(amount)||0,title:name,detail:'Распределение дохода · '+(r.source||'Доход')+(tagText?' · '+tagText:''),recordId:r.id,accountKey:({'Буфер':'buffer','Аренда':'rent','Подушка':'cushion','Инвестиции':'investments','Крупные хотелки':'wantsLarge','Мелкие хотелки':'wantsSmall','Алименты':'alimony','Долги людям':'people','Долги банкам':'banks','Благотворительность':'charity'})[name]||name,accountName:name,categoryName:''})};
@@ -897,8 +897,8 @@ function getUnifiedOperations(){
      else add(item.name,item.amount);
    });
  });
- (state.expenses||[]).forEach(e=>ops.push({id:'expense_'+e.id,type:'expense',date:e.date||'',createdAt:e.createdAt||'',amount:Number(e.amount)||0,title:e.categoryName||'Расход',detail:(e.subName?e.subName+' · ':'')+(e.accountName||e.accountKey||'')+(e.comment?' · '+e.comment:'')+(e.tags&&e.tags.length?' · '+e.tags.map(t=>'#'+t).join(' '):''),recordId:e.id,subName:e.subName||'',accountKey:e.accountKey||'',accountName:e.accountName||e.accountKey||'',categoryName:e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name||'Без категории'}));
- const transfers=state.transfers||[], debtPayments=state.debtPayments||[];
+ (state.expenses||[]).forEach(e=>ops.push({id:'expense_'+e.id,type:'expense',date:e.date||'',createdAt:e.createdAt||'',amount:Number(e.amount)||0,title:e.categoryName||'Расход',detail:(e.subName?e.subName+' · ':'')+(e.accountName||e.accountKey||'')+(e.comment?' · '+e.comment:'')+(e.tags&&e.tags.length?' · '+e.tags.map(t=>'#'+t).join(' '):''),recordId:e.id,kind:e.kind||'',rentPaymentId:e.rentPaymentId||'',subName:e.subName||'',accountKey:e.accountKey||'',accountName:e.accountName||e.accountKey||'',categoryName:e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name||'Без категории'}));
+ (state.rentPayments||[]).forEach(p=>{if(!p||p.status!=='cancelled'||!p.cancelledAt)return;const e=(state.expenses||[]).find(x=>String(x.id)===String(p.expenseId));const ml=window.RentPayments?RentPayments.monthLabel(p.month):p.month;ops.push({id:'rentrefund_'+p.id,type:'expenseRefund',date:p.cancelledAt,createdAt:p.refundCreatedAt||p.cancelledAt,amount:Number(p.amount)||0,title:'Возврат аренды · '+ml,detail:'Оплата от '+(p.paidDate||'')+(p.cancelReason?' · '+p.cancelReason:'')+(p.refundEventSeq?' · событие #'+p.refundEventSeq:''),recordId:p.id,rentPaymentId:p.id,refundOfExpenseId:p.expenseId||'',accountKey:(e&&e.accountKey)||'rent',accountName:(e&&e.accountName)||'Аренда',categoryName:(e&&e.categoryName)||'Аренда',refund:true,eventSeq:p.refundEventSeq||null})});const transfers=state.transfers||[], debtPayments=state.debtPayments||[];
  const seenPaymentIds=new Set(), transferFingerprints=new Map();
  const fingerprint=(debtId,type,date,amount)=>[String(debtId||''),type,String(date||''),String(Math.round((Number(amount)||0))/1)].join('|');
  transfers.forEach(x=>{let title='',detail='',type=x.type,accountKey='',accountName='';if(type==='transfer'){title='Перевод между счетами';detail=(x.fromName||x.fromKey)+' → '+(x.toName||x.toKey)+(x.comment?' · '+x.comment:'');accountKey=[x.fromKey,x.toKey].filter(Boolean).join('|');accountName=[x.fromName||x.fromKey,x.toName||x.toKey].filter(Boolean).join(' → ')}else if(type==='borrowing'){title='Получен заём · '+(x.creditor||'кредитор');detail='Зачислено на '+(x.toName||x.toKey);accountKey=x.toKey||'';accountName=x.toName||x.toKey||''}else if(type==='debtPayment'||type==='lending'){const d=(state.debts||[]).find(y=>String(y.id)===String(x.debtId));title=(type==='lending'?'Выдано в долг · ':'Погашение долга · ')+(d?d.name:(x.debtor||'кредитор'));detail='Счёт: '+(x.fromName||x.fromKey);accountKey=x.fromKey||'';accountName=x.fromName||x.fromKey||'';type=type==='lending'?'lending':'debtPayment'}else if(type==='debtReceived'){const d=(state.debts||[]).find(y=>String(y.id)===String(x.debtId));title='Получен возврат · '+(d?d.name:(x.debtor||'должник'));detail='Зачислено на '+(x.toName||x.toKey);accountKey=x.toKey||'';accountName=x.toName||x.toKey||'';type='debtReceived'}else return;ops.push({id:'movement_'+x.id,type,date:x.date||'',createdAt:x.createdAt||'',amount:Number(x.amount)||0,title,detail,recordId:x.id,cancelled:!!(x.reversedAt||x.cancelledAt),accountKey,accountName,categoryName:''});if(x.paymentId)seenPaymentIds.add(String(x.paymentId));if(x.debtId&&!x.paymentId&&!x.operationId){const key=fingerprint(x.debtId,type,x.date,x.amount);transferFingerprints.set(key,(transferFingerprints.get(key)||0)+1)}});
@@ -907,11 +907,11 @@ function getUnifiedOperations(){
  debtPayments.forEach(p=>{if(p.compatibilityOperationId&&transfers.some(x=>String(x.operationId||'')===String(p.compatibilityOperationId)))return;if(seenPaymentIds.has(String(p.id)))return;const type=paymentType[p.direction];if(!type)return;const key=fingerprint(p.debtId,type,p.date,p.amount),available=transferFingerprints.get(key)||0,used=paymentFingerprintsUsed.get(key)||0;if(used<available){paymentFingerprintsUsed.set(key,used+1);return;}const debt=(state.debts||[]).find(d=>String(d.id)===String(p.debtId));const outgoing=type==='debtPayment';ops.push({id:'debtpayment_'+p.id,type,date:p.date||'',createdAt:p.createdAt||'',amount:Number(p.amount)||0,title:(type==='borrowing'?'Получен заём · ':type==='debtPayment'?'Погашение долга · ':'Получен возврат · ')+(debt?debt.name:'долг'),detail:(p.accountName||p.accountKey||'Счёт')+(p.comment?' · '+p.comment:''),recordId:p.id,cancelled:p.status==='cancelled'||!!p.cancelledAt,accountKey:p.accountKey||'',accountName:p.accountName||p.accountKey||'',categoryName:''});});
  return ops;
 }
-function operationTypeLabel(type){return ({income:'Доход',expense:'Расход',transfer:'Перевод',borrowing:'Получение займа',lending:'Выдача займа',debtReceived:'Получение возврата',debtPayment:'Погашение долга',allocation:'Распределение'})[type]||'Операция'}
+function operationTypeLabel(type){return ({income:'Доход',expense:'Расход',transfer:'Перевод',borrowing:'Получение займа',lending:'Выдача займа',debtReceived:'Получение возврата',debtPayment:'Погашение долга',allocation:'Распределение',expenseRefund:'Возврат расхода'})[type]||'Операция'}
 function debtOpPaymentId(o){const movement=(state.transfers||[]).find(x=>String(x.id)===String(o.recordId)),paymentId=o.paymentId||(movement&&movement.paymentId)||((state.debtPayments||[]).some(p=>String(p.id)===String(o.recordId))?o.recordId:''),payment=(state.debtPayments||[]).find(p=>String(p.id)===String(paymentId)),linked=(state.debtOperations||[]).find(op=>String(op.legacyPaymentId||op.paymentId||'')===String(paymentId));return payment&&linked&&!linked.legacyReadOnly&&!linked.auditOnly&&linked.status!=='legacy'?paymentId:null}
-function operationTappable(o){if(o.cancelled)return false;if(['income','expense','transfer'].includes(o.type))return true;if(['borrowing','debtPayment','lending','debtReceived'].includes(o.type))return !!debtOpPaymentId(o);return false}
+function operationTappable(o){if(o.cancelled)return false;if(['income','expense','expenseRefund','transfer'].includes(o.type))return true;if(['borrowing','debtPayment','lending','debtReceived'].includes(o.type))return !!debtOpPaymentId(o);return false}
 function operationMarkup(o){
- const plus=o.type==='income'||o.type==='borrowing'||o.type==='debtReceived'||o.type==='allocation'||(o.type==='adjustment'&&o.delta>0),minus=o.type==='expense'||o.type==='debtPayment'||o.type==='lending'||(o.type==='adjustment'&&o.delta<0);
+ const plus=o.type==='income'||o.type==='borrowing'||o.type==='debtReceived'||o.type==='allocation'||(o.type==='adjustment'&&o.delta>0),minus=o.type==='expense'||o.type==='expenseRefund'||o.type==='debtPayment'||o.type==='lending'||(o.type==='adjustment'&&o.delta<0);
  const sign=plus?'+':minus?'−':'↔',amountText=(o.type==='transfer'?'':sign)+fmt(o.amount),cls=plus?'positive':minus?'negative':'';
  const tap=operationTappable(o),attrs=tap?` data-tap="1" data-op-type="${escapeHtml(o.type)}" data-op-id="${escapeHtml(String(o.recordId))}" data-op-simple="${o.simpleIncome?1:0}" role="button" tabindex="0"`:'';
  const route=o.type==='transfer'?(o.detail.split(' · ')[0]||o.accountName||'Перевод'):o.type==='expense'?(o.accountName||o.accountKey||''):(o.accountName||'');const extra=o.detail&&o.type==='transfer'?'':o.detail;
@@ -925,15 +925,15 @@ function renderUnifiedOperations(){
  if(accountSelect){const prev=accountSelect.value;const accounts=new Map();all.forEach(o=>{if(o.type==='transfer'&&String(o.accountKey||'').includes('|')){const keys=String(o.accountKey).split('|'),names=String(o.accountName||'').split(' → ');keys.forEach((k,i)=>{if(k)accounts.set(k,names[i]||k)})}else if(o.accountKey)accounts.set(String(o.accountKey),o.accountName||o.accountKey)});Object.entries(state.balances||{}).forEach(([k])=>accounts.set(k,({rent:'Аренда',buffer:'Буфер',reserveDebt:'Долг резервам',cushion:'Подушка',investments:'Инвестиции',wantsLarge:'Крупные хотелки',wantsSmall:'Мелкие хотелки',alimony:'Алименты',people:'Долги людям',banks:'Долги банкам',charity:'Благотворительность'})[k]||k));(state.customAccounts||[]).forEach(a=>accounts.set('custom:'+a.id,a.name));accountSelect.innerHTML='<option value="all">Все счета</option>'+[...accounts].sort((a,b)=>a[1].localeCompare(b[1],'ru')).map(([k,n])=>'<option value="'+escapeHtml(k)+'">'+escapeHtml(n)+'</option>').join('');if([...accountSelect.options].some(o=>o.value===prev))accountSelect.value=prev}
  if(categorySelect){const prev=categorySelect.value;const cats=[...new Set((state.expenses||[]).map(e=>e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name||'Без категории'))].sort((a,b)=>a.localeCompare(b,'ru'));categorySelect.innerHTML='<option value="all">Все категории</option>'+cats.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');if([...categorySelect.options].some(o=>o.value===prev))categorySelect.value=prev}
  const selectedAccount=accountSelect?.value||'all',selectedCategory=categorySelect?.value||'all',query=($('operationSearch')?.value||'').trim().toLocaleLowerCase('ru');
- let list=all.filter(o=>(type==='all'||o.type===type)&&(!date||o.date===date)&&(!window.__inHistoryPeriod||window.__inHistoryPeriod(o.date))&&(selectedCategory==='all'||(o.type==='expense'&&o.categoryName===selectedCategory))&&(selectedAccount==='all'||(o.type==='transfer'?String(o.accountKey||'').split('|').includes(selectedAccount):String(o.accountKey||'')===selectedAccount))&&(!query||[o.title,o.detail,o.accountName,o.categoryName,o.date].join(' ').toLocaleLowerCase('ru').includes(query)));
+ let list=all.filter(o=>(type==='all'||o.type===type)&&(!date||o.date===date)&&(!window.__inHistoryPeriod||window.__inHistoryPeriod(o.date))&&(selectedCategory==='all'||((o.type==='expense'||o.type==='expenseRefund')&&o.categoryName===selectedCategory))&&(selectedAccount==='all'||(o.type==='transfer'?String(o.accountKey||'').split('|').includes(selectedAccount):String(o.accountKey||'')===selectedAccount))&&(!query||[o.title,o.detail,o.accountName,o.categoryName,o.date].join(' ').toLocaleLowerCase('ru').includes(query)));
  list.sort((a,b)=>{const dateOrder=sort==='oldest'?(a.date||'').localeCompare(b.date||''):(b.date||'').localeCompare(a.date||'');if(dateOrder)return dateOrder;if(sort==='amountDesc')return b.amount-a.amount;if(sort==='amountAsc')return a.amount-b.amount;return (sort==='oldest'?1:-1)*(a.createdAt||'').localeCompare(b.createdAt||'')});
- $('operationCount').textContent=String(list.length);const total=list.reduce((n,o)=>n+((o.type==='income'||o.type==='borrowing')?o.amount:0),0),out=list.reduce((n,o)=>n+((o.type==='expense'||o.type==='debtPayment')?o.amount:0),0);$('operationTotal').textContent='+'+fmt(total)+' · −'+fmt(out);
- if(list.length){const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],months=new Map(),sumOf=(items,t)=>items.filter(o=>o.type===t&&!o.cancelled).reduce((n,o)=>n+o.amount,0);list.forEach(o=>{const mk=(o.date||'').slice(0,7),dk=o.date||'';if(!months.has(mk))months.set(mk,new Map());const days=months.get(mk);if(!days.has(dk))days.set(dk,[]);days.get(dk).push(o)});
- const sums=(inc,exp)=>(inc?'<i class="pos">+'+fmt(inc)+'</i>':'')+(exp?'<i class="neg">−'+fmt(exp)+'</i>':'');
+ $('operationCount').textContent=String(list.length);const total=list.reduce((n,o)=>n+((o.type==='income'||o.type==='borrowing')?o.amount:0),0),out=list.reduce((n,o)=>n+((o.type==='expense'||o.type==='debtPayment')?o.amount:(o.type==='expenseRefund'?-o.amount:0)),0);$('operationTotal').textContent='+'+fmt(total)+' · '+(out<0?'+'+fmt(-out):'−'+fmt(out));
+ if(list.length){const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],months=new Map(),sumOf=(items,t)=>items.filter(o=>!o.cancelled&&(o.type===t||(t==='expense'&&o.type==='expenseRefund'))).reduce((n,o)=>n+(o.type==='expenseRefund'?-o.amount:o.amount),0);list.forEach(o=>{const mk=(o.date||'').slice(0,7),dk=o.date||'';if(!months.has(mk))months.set(mk,new Map());const days=months.get(mk);if(!days.has(dk))days.set(dk,[]);days.get(dk).push(o)});
+ const sums=(inc,exp)=>(inc?'<i class="pos">+'+fmt(inc)+'</i>':'')+(exp<0?'<i class="pos">+'+fmt(-exp)+'</i>':exp?'<i class="neg">−'+fmt(exp)+'</i>':'');
  root.innerHTML=[...months].map(([mk,days])=>{const all=[...days.values()].flat(),label=/^\d{4}-\d{2}$/.test(mk)?MN[Number(mk.slice(5,7))-1]+' '+mk.slice(0,4):'Без даты';return '<section class="history-month"><div class="history-month-head"><span>'+escapeHtml(label)+'</span><span class="hm-sums">'+sums(sumOf(all,'income'),sumOf(all,'expense'))+'</span></div>'+[...days].map(([day,items])=>{const dl=day?new Date(day+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'}):'Без даты';return '<div class="history-day"><div class="history-day-head"><span>'+escapeHtml(dl)+'</span><span class="hm-sums">'+sums(sumOf(items,'income'),sumOf(items,'expense'))+'</span></div>'+(window.__opGroupMarkup?window.__opGroupMarkup(items):items.map(operationMarkup).join(''))+'</div>'}).join('')+'</section>'}).join('')}else root.innerHTML='<div class="empty">Нет операций для выбранных фильтров.</div>';
 }
 function applyDistributionBalances(rec,sign=1){const items=rec.items||[],amount=name=>Number(items.find(i=>i.name===name)?.amount)||0;state.balances.buffer=(Number(state.balances.buffer)||0)+sign*(Number(rec.bufferPart)||0);state.balances.rent=(Number(state.balances.rent)||0)+sign*(Number(rec.rent)||0);state.balances.reserveDebt=Math.max(0,(Number(state.balances.reserveDebt)||0)-sign*(Number(rec.reservePay)||0));state.balances.cushion=(Number(state.balances.cushion)||0)+sign*amount('Подушка');state.balances.investments=(Number(state.balances.investments)||0)+sign*amount('Инвестиции');state.balances.charity=(Number(state.balances.charity)||0)+sign*(Number(rec.charity)||0);const w=items.find(i=>i.name==='Хотелки');if(w){state.balances.wantsLarge=(Number(state.balances.wantsLarge)||0)+sign*Number((w.children||[]).find(c=>c[0]==='Крупные хотелки')?.[1]||0);state.balances.wantsSmall=(Number(state.balances.wantsSmall)||0)+sign*Number((w.children||[]).find(c=>c[0]==='Мелкие хотелки')?.[1]||0)}const ob=items.find(i=>i.name==='Обязательства');if(ob){state.balances.alimony=(Number(state.balances.alimony)||0)+sign*Number((ob.children||[]).find(c=>c[0]==='Алименты')?.[1]||0);state.balances.people=(Number(state.balances.people)||0)+sign*Number((ob.children||[]).find(c=>c[0]==='Долги людям')?.[1]||0);state.balances.banks=(Number(state.balances.banks)||0)+sign*Number((ob.children||[]).find(c=>c[0]==='Долги банкам')?.[1]||0)}}
-function editOperation(type,id){if(type==='expense')return editExpense(id);if(type==='transfer')return editTransfer(id);if(type==='income'){const r=(state.records||[]).find(x=>String(x.id)===String(id));if(!r)return;editingDistributionId=id;editingIncomeId=null;$('incomeModalTitle').textContent='✎ Изменить распределение дохода';$('incomeModalAmount').value=r.income;$('incomeModalDate').value=r.date||localToday();refreshIncomeSourceSelect(r.source||'Доход');$('incomeModalComment').value=r.comment||'';$('incomeModalTags').value=(r.tags||[]).join(', ');populateIncomeAccounts('buffer');$('incomeModalAccount').disabled=true;$('incomeModalSource').disabled=true;$('incomeModalStatus').classList.remove('show');$('incomeModalAdd').textContent='Сохранить изменения';$('incomeDelete').hidden=false;$('incomeModalDistribute').style.display='none';$('incomeModal').hidden=false;}}
+function editOperation(type,id){if(type==='expenseRefund'){showToast('Возврат аренды хранится в истории оплат и не редактируется отдельно.');return;}if(type==='expense')return editExpense(id);if(type==='transfer')return editTransfer(id);if(type==='income'){const r=(state.records||[]).find(x=>String(x.id)===String(id));if(!r)return;editingDistributionId=id;editingIncomeId=null;$('incomeModalTitle').textContent='✎ Изменить распределение дохода';$('incomeModalAmount').value=r.income;$('incomeModalDate').value=r.date||localToday();refreshIncomeSourceSelect(r.source||'Доход');$('incomeModalComment').value=r.comment||'';$('incomeModalTags').value=(r.tags||[]).join(', ');populateIncomeAccounts('buffer');$('incomeModalAccount').disabled=true;$('incomeModalSource').disabled=true;$('incomeModalStatus').classList.remove('show');$('incomeModalAdd').textContent='Сохранить изменения';$('incomeDelete').hidden=false;$('incomeModalDistribute').style.display='none';$('incomeModal').hidden=false;}}
 function renderHistory(){renderUnifiedOperations();renderExpenseAnalytics();const total=state.records.reduce((a,r)=>a+r.income,0);$('historyCount').textContent=state.records.length;$('historyTotal').textContent=state.records.length?'Всего доходов: '+fmt(total)+' · последняя запись '+new Date(state.records[state.records.length-1].confirmedAt).toLocaleDateString('ru-RU'):'Пока нет сохранённых записей.';const records=[...state.records].reverse();$('historyList').innerHTML=records.length?records.map(r=>`<div class="history-item history-record" data-record-id="${r.id}" role="button" tabindex="0"><div><strong>${r.date||'Без даты'} · ${fmt(r.income)}</strong><span>${r.source}${r.comment?' · '+r.comment:''}${r.tags&&r.tags.length?' · '+r.tags.map(t=>'#'+t).join(' '):''} · версия параметров ${r.paramsVersionId}<br>${r.items.map(i=>i.name+': '+fmt(i.amount)).join(' · ')}</span></div><span class="history-record-chevron" aria-hidden="true">›</span></div>`).join(''):'<div class="empty">Подтверждённые распределения появятся здесь.</div>';document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.delete);const rec=state.records.find(r=>r.id===id);if(!rec)return;if(!confirm('Удалить распределение дохода '+fmt(rec.income)+'? Все изменения конвертов, связанные с этой операцией, будут отменены.'))return;reverseDistribution(rec);state.records=state.records.filter(r=>r.id!==id);persist();renderHistory();renderDashboard();refreshOpeningForm()})}
 function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}function exportPlan(asText){const cols=['Тип записи','ID записи','Дата','Источник/счёт/контрагент','Направление','Комментарий','Сумма','Категория/конверт','Доля дохода %','Остаток до','Остаток после','ID связанной записи','Флаг возврата резервов','Изменение долга резервам','Версия параметров','ID версии параметров','Аренда цель ₽','Буфер цель ₽','Хотелки %','Обязательства %','Подушка %','Инвестиции %','Аренда базовая %','Жизнь/буфер базовая %','Возврат резервов максимум %','Крупные хотелки %','Мелкие хотелки %','Алименты %','Долги людям %','Долги банкам %','Дата создания/подтверждения'];const rows=[cols];for(const r of state.records||[]){const p=r.params||DEFAULTS;for(const item of r.items||[]){rows.push(['Распределение',r.id,r.date,r.source,'',r.comment||'',item.amount,item.name,item.percent,r.buffer,'', '', '', '',r.paramsVersionId,'Версия '+r.paramsVersionId,p.rentTarget,p.bufferTarget,p.wants,p.obligations,p.cushion,p.investments,p.rentShare,p.lifeShare,p.excess,p.large,p.small,p.alimony,p.people,p.banks,r.confirmedAt]);for(const child of item.children||[])rows.push(['Детализация распределения',r.id,r.date,r.source,'',r.comment||'',child[1],child[0],'',r.buffer,'','','','','',r.paramsVersionId,'','','','','','','','','','','','','','',r.confirmedAt])}}for(const inc of state.incomes||[])rows.push(['Доход',inc.id,inc.date,inc.accountName||inc.accountKey,'Поступление',(inc.comment||'')+(inc.tags&&inc.tags.length?' | Теги: '+inc.tags.join(', '):''),inc.amount,inc.source||'Доход','','','','','','','','','','','','','','','','','','','','','','',inc.createdAt||'']);for(const e of state.expenses||[])rows.push(['Расход',e.id,e.date,e.accountName||e.accountKey,'Расход',(e.comment||'')+(e.tags&&e.tags.length?' | Теги: '+e.tags.join(', '):''),e.amount,e.categoryName||e.categoryId||'Без категории','',e.balanceBefore,e.balanceAfter,'',e.restoreReserve?'Да':'Нет',e.debtIncrease||0,'','','','','','','','','','','','','','','','',e.createdAt||'']);for(const x of state.debtPayments||[]){const d=(state.debts||[]).find(z=>z.id===x.debtId);rows.push(['Платёж по долгу',x.id,x.date,d?d.name:'Удалённая запись',x.direction==='owed'?'Ты вернул':'Тебе вернули',x.comment||'',x.amount,x.accountKey,'','','',x.debtId,'','','','','','','','','','','','','','','','','',x.createdAt||''])}for(const d of state.debts||[])rows.push(['Долг',d.id,d.createdAt||'',d.name,d.direction==='owed'?'Ты должен':'Должны тебе',d.note||'',d.remaining,'', '',d.original,d.remaining,'','','','','','','','','','','','','','','','','','',d.createdAt||'']);const labels={rent:'Аренда',buffer:'Буфер',reserveDebt:'Долг резервам',cushion:'Подушка',investments:'Инвестиции',wantsLarge:'Крупные хотелки',wantsSmall:'Мелкие хотелки',alimony:'Алименты',people:'Долги людям',banks:'Долги банкам',charity:'Благотворительность'};for(const [k,v] of Object.entries(state.balances||{}))rows.push(['Остаток конверта',k,new Date().toISOString().slice(0,10),labels[k]||k,'','',Number(v)||0,k,'','','','','','','','','','','','','','','','','','','','','','',new Date().toISOString()]);for(const a of state.customAccounts||[])rows.push(['Дополнительный счёт',a.id,new Date().toISOString().slice(0,10),a.name,'','',Number(a.balance)||0,'','','','','','','','','','','','','','','','','','','','','','',new Date().toISOString()]);for(const v of state.paramsVersions||[]){const p=v.params||DEFAULTS;rows.push(['Параметры',v.id,v.createdAt||'',v.label||'','', '', '', '', '', '', '', '', '', '', 'Версия '+v.id,v.id,p.rentTarget,p.bufferTarget,p.wants,p.obligations,p.cushion,p.investments,p.rentShare,p.lifeShare,p.excess,p.large,p.small,p.alimony,p.people,p.banks,v.createdAt||''])}return '\ufeff'+rows.map(row=>cols.map((_,i)=>csvCell(row[i]??'')).join(';')).join('\r\n')}
 function buildCsvText(){return exportPlan(true)}
@@ -943,7 +943,7 @@ function renderReserveDebtBreakdown(){const root=$('reserveDebtBreakdownRows');i
 function openReserveDebtBreakdown(){renderReserveDebtBreakdown();$('reserveDebtBreakdownModal').hidden=false;}
 function closeReserveDebtBreakdown(){$('reserveDebtBreakdownModal').hidden=true;}
 function openReserveDebtSettings(){closeReserveDebtBreakdown();showPage('parameters');openSettingsPage('accounts');}
-function monthSummaryEntries(kind){const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');if(kind==='income'){const distributed=(state.records||[]).filter(r=>String(r.date||'').slice(0,7)===month).map(r=>({date:r.date,amount:Number(r.income)||0,group:r.source||'Распределённый доход',detail:r.comment||'',operation:'Распределение'}));const direct=(state.incomes||[]).filter(r=>String(r.date||'').slice(0,7)===month).map(r=>({date:r.date,amount:Number(r.amount)||0,group:r.source||'Доход',detail:[r.accountName||r.accountKey,r.comment].filter(Boolean).join(' · '),operation:'Поступление'}));return distributed.concat(direct)}return(state.expenses||[]).filter(e=>String(e.date||'').slice(0,7)===month).map(e=>({date:e.date,amount:Number(e.amount)||0,group:e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name||'Без категории',detail:[e.accountName||e.accountKey,e.comment].filter(Boolean).join(' · '),operation:'Расход'}))}
+function monthSummaryEntries(kind){const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');if(kind==='income'){const distributed=(state.records||[]).filter(r=>String(r.date||'').slice(0,7)===month).map(r=>({date:r.date,amount:Number(r.income)||0,group:r.source||'Распределённый доход',detail:r.comment||'',operation:'Распределение'}));const direct=(state.incomes||[]).filter(r=>String(r.date||'').slice(0,7)===month).map(r=>({date:r.date,amount:Number(r.amount)||0,group:r.source||'Доход',detail:[r.accountName||r.accountKey,r.comment].filter(Boolean).join(' · '),operation:'Поступление'}));return distributed.concat(direct)}const list=(state.expenses||[]).filter(e=>String(e.date||'').slice(0,7)===month).map(e=>({date:e.date,amount:Number(e.amount)||0,group:e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name||'Без категории',detail:[e.accountName||e.accountKey,e.comment].filter(Boolean).join(' · '),operation:'Расход'}));(state.rentPayments||[]).forEach(p=>{if(!p||p.status!=='cancelled'||String(p.cancelledAt||'').slice(0,7)!==month)return;const e=(state.expenses||[]).find(x=>String(x.id)===String(p.expenseId));list.push({date:p.cancelledAt,amount:-(Number(p.amount)||0),group:(e&&(e.categoryName||((state.expenseCategories||[]).find(c=>c.id===e.categoryId)||{}).name))||'Аренда',detail:'Возврат оплаты аренды'+(p.cancelReason?' · '+p.cancelReason:''),operation:'Возврат расхода'})});return list}
 function openMonthSummary(kind){const isIncome=kind==='income',entries=monthSummaryEntries(kind),total=entries.reduce((sum,x)=>sum+x.amount,0),now=new Date(),period=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),groups=new Map();entries.forEach(x=>groups.set(x.group,(groups.get(x.group)||0)+x.amount));$('monthSummaryTitle').textContent=isIncome?'Доходы за месяц':'Расходы за месяц';$('monthSummaryPeriod').textContent=period;$('monthSummaryTotalLabel').textContent=isIncome?'Всего доходов':'Всего расходов';$('monthSummaryTotal').textContent=fmt(total);$('monthSummaryGroupTitle').textContent=isIncome?'По источникам':'По категориям';$('monthSummaryOperationsTitle').textContent=isIncome?'Операции дохода':'Операции расходов';$('monthSummaryGroups').innerHTML=groups.size?[...groups.entries()].sort((a,b)=>b[1]-a[1]).map(([name,amount])=>'<div class="month-summary-row"><span>'+escapeHtml(name)+'</span><b>'+fmt(amount)+'</b></div>').join(''):'<div class="month-summary-empty">За этот месяц записей нет.</div>';const sorted=entries.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));$('monthSummaryOperations').innerHTML=sorted.length?sorted.map(x=>{const date=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?new Date(Number(x.date.slice(0,4)),Number(x.date.slice(5,7))-1,Number(x.date.slice(8,10))).toLocaleDateString('ru-RU'):'Дата не указана';return '<div class="month-summary-operation"><div><b>'+escapeHtml(date)+' · '+escapeHtml(x.group)+'</b>'+(x.detail?'<small>'+escapeHtml(x.detail)+'</small>':'<small>'+x.operation+'</small>')+'</div><strong>'+fmt(x.amount)+'</strong></div>'}).join(''):'<div class="month-summary-empty">Операций за этот месяц нет.</div>';const modal=$('monthSummaryModal');modal.hidden=false;modal.setAttribute('aria-hidden','false')}
 function closeMonthSummary(){const modal=$('monthSummaryModal');if(modal){modal.hidden=true;modal.setAttribute('aria-hidden','true')}}
 function renderDashboard(){
@@ -961,7 +961,8 @@ const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padSta
 const monthLabel=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});$('dashMonthIncomeLabel').textContent='Доход · '+monthLabel;$('dashMonthExpenseLabel').textContent='Расходы · '+monthLabel;
 const incomeFromRecords=(state.records||[]).filter(r=>String(r.date||'').slice(0,7)===month).reduce((sum,r)=>sum+(Number(r.income)||0),0);
 const incomeFromSimple=(state.incomes||[]).filter(r=>String(r.date||'').slice(0,7)===month).reduce((sum,r)=>sum+(Number(r.amount)||0),0);
-const monthExpenses=(state.expenses||[]).filter(e=>String(e.date||'').slice(0,7)===month).reduce((sum,e)=>sum+(Number(e.amount)||0),0);
+const monthExpenses=(state.expenses||[]).filter(e=>String(e.date||'').slice(0,7)===month).reduce((sum,e)=>sum+(Number(e.amount)||0),0)-(state.rentPayments||[]).filter(p=>p&&p.status==='cancelled'&&String(p.cancelledAt||'').slice(0,7)===month).reduce((sum,p)=>sum+(Number(p.amount)||0),0);
+
 $('dashMonthIncome').textContent=fmt(incomeFromRecords+incomeFromSimple);
 $('dashMonthExpense').textContent=fmt(monthExpenses);
 const env=[['Буфер','buffer'],['Аренда','rent'],['Крупные хотелки','wantsLarge'],['Мелкие хотелки','wantsSmall'],['Алименты','alimony'],['Долги людям','people'],['Долги банкам','banks'],['Подушка','cushion'],['Инвестиции','investments'],['Благотворительность','charity']];
@@ -1078,7 +1079,7 @@ function coverSourceOptions(deficit,targetKey,expense){return accountOptions().f
 function openCoverSourceModal(deficit,targetKey,expense){const options=coverSourceOptions(deficit,targetKey,expense);if(!options.length){$('expenseStatus').textContent='Не хватает '+fmt(deficit)+', и нет другого подходящего счёта с достаточной суммой. Расход не сохранён.';$('expenseStatus').classList.add('show');return false;}$('coverSourceAmount').textContent='Не хватает '+fmt(deficit)+'. Выбери счёт, с которого взять эту сумму.';$('coverSourceSelect').innerHTML=options.map(([name,key])=>`<option value="${escapeHtml(key)}">${escapeHtml(name)} — доступно ${fmt(virtualBalanceBeforeExpense(key,expense))}</option>`).join('');$('coverSourceModal').hidden=false;return true;}
 function closeCoverSourceModal(){ $('coverSourceModal').hidden=true;pendingCoverSourceKey=null; }
 function reverseLinkedCoverTransfer(expense){const cover=linkedCoverTransfer(expense);if(!cover)return;const amount=Number(cover.amount)||0;setAccountBalance(cover.toKey,accountBalance(cover.toKey)-amount);setAccountBalance(cover.fromKey,accountBalance(cover.fromKey)+amount);const delta=Number(cover.reserveDebtDelta)||0;if(delta>0){if(cover.debtAccountRecorded)adjustReserveDebtForAccount(cover.debtAccountKey||cover.fromKey,-delta);else state.balances.reserveDebt=Math.max(0,Math.round(((Number(state.balances.reserveDebt)||0)-delta))/1);}state.transfers=state.transfers.filter(t=>String(t.id)!==String(cover.id));}
-let expenseSaving=false;function saveExpense(){if(expenseSaving)return;expenseSaving=true;const amount=Number($('expenseAmount').value),key=$('expenseAccount').value,checked=$('expenseReserveCheck').checked,comment=$('expenseComment').value.trim(),date=$('expenseDate').value,category=(state.expenseCategories||[]).find(c=>c.id===$('expenseCategory').value),tags=[...$('expenseTagChoices').querySelectorAll('input:checked')].map(x=>x.value),existing=editingExpenseId?(state.expenses||[]).find(e=>String(e.id)===String(editingExpenseId)):null;const fail=msg=>{expenseSaving=false;$('expenseStatus').textContent=msg;$('expenseStatus').classList.add('show')};if(!Number.isFinite(amount)||amount<=0)return fail('Введи сумму расхода больше нуля.');if(!date)return fail('Выбери дату расхода.');if(!category)return fail('Создай или выбери категорию расхода.');
+let expenseSaving=false;function saveExpense(){if(expenseSaving)return;expenseSaving=true;const amount=Number($('expenseAmount').value),key=$('expenseAccount').value,checked=$('expenseReserveCheck').checked,comment=$('expenseComment').value.trim(),date=$('expenseDate').value,category=(state.expenseCategories||[]).find(c=>c.id===$('expenseCategory').value),tags=[...$('expenseTagChoices').querySelectorAll('input:checked')].map(x=>x.value),existing=editingExpenseId?(state.expenses||[]).find(e=>String(e.id)===String(editingExpenseId)):null;const fail=msg=>{expenseSaving=false;$('expenseStatus').textContent=msg;$('expenseStatus').classList.add('show')};if(existing&&(existing.kind==='rentPayment'||existing.rentPaymentId))return fail('Связанный расход аренды нельзя изменить обычной формой. Используйте отмену оплаты.');if(!Number.isFinite(amount)||amount<=0)return fail('Введи сумму расхода больше нуля.');if(!date)return fail('Выбери дату расхода.');if(!category)return fail('Создай или выбери категорию расхода.');
  if(existing&&Math.abs(amount-(Number(existing.amount)||0))<0.005&&key===existing.accountKey){const cv=linkedCoverTransfer(existing),def0=cv?Number(cv.amount)||0:0,inc0=checked&&key!=='buffer'?Math.max(0,Math.round(amount-def0)):0,d0=inc0-(Number(existing.debtIncrease)||0);if(Math.abs(d0)>0.0001)adjustReserveDebtForAccount(key,d0);
   Object.assign(existing,{date,comment,categoryId:category.id,categoryName:category.name,subId:(window.__subSel?window.__subSel(category.id).id:''),subName:(window.__subSel?window.__subSel(category.id).name:''),tags,restoreReserve:checked,debtIncrease:inc0,debtAccountKey:key,debtAccountRecorded:true,updatedAt:new Date().toISOString()});
   persist();renderDashboard();renderHistory();refreshOpeningForm();renderExpenseCategories();renderReserveDebtBreakdown();closeExpenseModal();editingExpenseId=null;expenseSaving=false;showPage('home');showToast('Расход обновлён');return}
@@ -1164,7 +1165,7 @@ function wireDragSort(rootId,itemSelector,stateKey,dataAttr){const root=$(rootId
 function deleteCancelledMovement(id){const x=(state.transfers||[]).find(t=>String(t.id)===String(id));if(!x||!x.reversedAt)return;if(!__ask('Удалить отменённую запись из истории? Балансы не изменятся.',deleteCancelledMovement,arguments))return;state.transfers=state.transfers.filter(t=>String(t.id)!==String(id));persist();renderHistory();renderDashboard();renderDebts();showToast('Отменённая запись удалена из истории');}
 function reverseDistributionFromSnapshot(rec){const before=rec.balanceBefore,after=rec.balanceAfter;if(!before||!after)return false;const reverseMap=(current,oldValue,newValue)=>{const result={...(current||{})},keys=new Set([...Object.keys(oldValue||{}),...Object.keys(newValue||{})]);for(const key of keys){const delta=(Number(newValue?.[key])||0)-(Number(oldValue?.[key])||0),next=Math.round(((Number(result[key])||0)-delta))/1;if(next<-.0001)return null;if(next>.0001)result[key]=next;else delete result[key]}return result};const oldBalances=before.balances||before,newBalances=after.balances||after,balances={...(state.balances||{})};for(const key of new Set([...Object.keys(oldBalances),...Object.keys(newBalances)])){const delta=(Number(newBalances[key])||0)-(Number(oldBalances[key])||0),next=Math.round(((Number(balances[key])||0)-delta))/1;if(next<-.0001)return false;balances[key]=Math.max(0,next)}const debtByAccount=reverseMap(state.reserveDebtByAccount,before.reserveDebtByAccount,after.reserveDebtByAccount),debtComposition=reverseMap(state.reserveDebtComposition,before.reserveDebtComposition,after.reserveDebtComposition),customBalances=reverseMap(Object.fromEntries((state.customAccounts||[]).map(account=>[String(account.id),Number(account.balance)||0])),before.customAccounts,after.customAccounts);if(!debtByAccount||!debtComposition||!customBalances)return false;state.balances=balances;state.reserveDebtByAccount=debtByAccount;state.reserveDebtComposition=debtComposition;for(const account of state.customAccounts||[])if(Object.prototype.hasOwnProperty.call(customBalances,String(account.id)))account.balance=customBalances[String(account.id)];return true}
 function distributionReverseWouldGoNegative(rec){const items=rec.items||[],findAmount=name=>{const x=items.find(i=>i.name===name);return x?Number(x.amount)||0:0;};const checks=[['buffer',Number(rec.bufferPart)||0],['rent',Number(rec.rent)||0],['cushion',findAmount('Подушка')],['investments',findAmount('Инвестиции')],['charity',Number(rec.charity)||0]];const wants=items.find(i=>i.name==='Хотелки');if(wants){checks.push(['wantsLarge',Number((wants.children||[]).find(c=>c[0]==='Крупные хотелки')?.[1]||0)],['wantsSmall',Number((wants.children||[]).find(c=>c[0]==='Мелкие хотелки')?.[1]||0)]);}const ob=items.find(i=>i.name==='Обязательства');if(ob){checks.push(['alimony',Number((ob.children||[]).find(c=>c[0]==='Алименты')?.[1]||0)],['people',Number((ob.children||[]).find(c=>c[0]==='Долги людям')?.[1]||0)],['banks',Number((ob.children||[]).find(c=>c[0]==='Долги банкам')?.[1]||0)]);}return checks.some(([key,amount])=>accountBalance(key)+0.0001<amount);}
-function deleteUnifiedOperation(type,id,simple){if(type==='expense')return deleteExpense(id);if(type==='transfer'){const x=(state.transfers||[]).find(t=>String(t.id)===String(id));if(!x){showToast('Перевод не найден в текущих данных');return;}if(x.autoCoverForExpenseId&&(state.expenses||[]).some(e=>String(e.id)===String(x.autoCoverForExpenseId))){showToast('Этот перевод связан с расходом. Удали расход — перевод покрытия отменится автоматически.');return;}if(!x.reversedAt){const amount=Number(x.amount)||0;if(accountBalance(x.toKey)+0.0001<amount){showToast('Удаление невозможно: на счёте назначения недостаточно денег для возврата');return;}}openOperationConfirm(x.reversedAt?'Удалить отменённый перевод из истории? Балансы не изменятся.':'Удалить перевод из истории? Деньги вернутся на исходный счёт, а долг резервам будет скорректирован.',()=>{const current=(state.transfers||[]).find(t=>String(t.id)===String(id));if(!current)return;if(!current.reversedAt){const amount=Number(current.amount)||0;if(accountBalance(current.toKey)+0.0001<amount){showToast('Удаление невозможно: на счёте назначения недостаточно денег для возврата');return;}setAccountBalance(current.toKey,accountBalance(current.toKey)-amount);setAccountBalance(current.fromKey,accountBalance(current.fromKey)+amount);if(Number(current.reserveDebtDelta)>0){if(current.debtAccountRecorded)adjustReserveDebtForAccount(current.debtAccountKey||current.fromKey,-Number(current.reserveDebtDelta));else state.balances.reserveDebt=Math.max(0,Math.round(((Number(state.balances.reserveDebt)||0)-Number(current.reserveDebtDelta)))/1);}if(Number(current.reserveDebtRepaid)>0)adjustReserveDebtForAccount(current.toKey,Number(current.reserveDebtRepaid));}state.transfers=state.transfers.filter(t=>String(t.id)!==String(id));persist();renderHistory();renderDashboard();renderDebts();refreshOpeningForm();renderReserveDebtBreakdown();closeTransferModal();editingTransferId=null;showToast('Перевод удалён из истории');});return;}if(!__ask('Удалить эту операцию? Балансы будут скорректированы.',deleteUnifiedOperation,arguments))return;if(type==='income'&&simple==='simple'){const x=(state.incomes||[]).find(i=>String(i.id)===String(id));if(!x)return;if(accountBalance(x.accountKey)+0.0001<Number(x.amount||0)){alert('Удаление невозможно: на счёте уже недостаточно денег, чтобы отменить это поступление без отрицательного остатка. Сначала восстанови баланс.');return;}setAccountBalance(x.accountKey,accountBalance(x.accountKey)-Number(x.amount||0));state.incomes=state.incomes.filter(i=>String(i.id)!==String(id));}else if(type==='income'){const r=(state.records||[]).find(x=>String(x.id)===String(id));if(!r)return;if(r.balanceBefore&&r.balanceAfter){if(!reverseDistributionFromSnapshot(r)){alert('Удаление невозможно без отрицательного остатка: после учёта всех текущих операций на одном или нескольких счетах не хватает средств. Балансы и история не изменены.');return;}}else{if(distributionReverseWouldGoNegative(r)){alert('Это старое распределение без снимка балансов. Удаление остановлено: безопасно пересчитать его последствия по сохранённой истории нельзя. Балансы и история не изменены.');return;}reverseDistribution(r);}state.records=state.records.filter(x=>String(x.id)!==String(id));}persist();renderHistory();renderDashboard();refreshOpeningForm();showToast('Операция удалена');}
+function deleteUnifiedOperation(type,id,simple){if(type==='expenseRefund'){showToast('Возврат аренды нельзя удалить отдельно: он связан с отменённой оплатой.');return;}if(type==='expense')return deleteExpense(id);if(type==='transfer'){const x=(state.transfers||[]).find(t=>String(t.id)===String(id));if(!x){showToast('Перевод не найден в текущих данных');return;}if(x.autoCoverForExpenseId&&(state.expenses||[]).some(e=>String(e.id)===String(x.autoCoverForExpenseId))){showToast('Этот перевод связан с расходом. Удали расход — перевод покрытия отменится автоматически.');return;}if(!x.reversedAt){const amount=Number(x.amount)||0;if(accountBalance(x.toKey)+0.0001<amount){showToast('Удаление невозможно: на счёте назначения недостаточно денег для возврата');return;}}openOperationConfirm(x.reversedAt?'Удалить отменённый перевод из истории? Балансы не изменятся.':'Удалить перевод из истории? Деньги вернутся на исходный счёт, а долг резервам будет скорректирован.',()=>{const current=(state.transfers||[]).find(t=>String(t.id)===String(id));if(!current)return;if(!current.reversedAt){const amount=Number(current.amount)||0;if(accountBalance(current.toKey)+0.0001<amount){showToast('Удаление невозможно: на счёте назначения недостаточно денег для возврата');return;}setAccountBalance(current.toKey,accountBalance(current.toKey)-amount);setAccountBalance(current.fromKey,accountBalance(current.fromKey)+amount);if(Number(current.reserveDebtDelta)>0){if(current.debtAccountRecorded)adjustReserveDebtForAccount(current.debtAccountKey||current.fromKey,-Number(current.reserveDebtDelta));else state.balances.reserveDebt=Math.max(0,Math.round(((Number(state.balances.reserveDebt)||0)-Number(current.reserveDebtDelta)))/1);}if(Number(current.reserveDebtRepaid)>0)adjustReserveDebtForAccount(current.toKey,Number(current.reserveDebtRepaid));}state.transfers=state.transfers.filter(t=>String(t.id)!==String(id));persist();renderHistory();renderDashboard();renderDebts();refreshOpeningForm();renderReserveDebtBreakdown();closeTransferModal();editingTransferId=null;showToast('Перевод удалён из истории');});return;}if(!__ask('Удалить эту операцию? Балансы будут скорректированы.',deleteUnifiedOperation,arguments))return;if(type==='income'&&simple==='simple'){const x=(state.incomes||[]).find(i=>String(i.id)===String(id));if(!x)return;if(accountBalance(x.accountKey)+0.0001<Number(x.amount||0)){alert('Удаление невозможно: на счёте уже недостаточно денег, чтобы отменить это поступление без отрицательного остатка. Сначала восстанови баланс.');return;}setAccountBalance(x.accountKey,accountBalance(x.accountKey)-Number(x.amount||0));state.incomes=state.incomes.filter(i=>String(i.id)!==String(id));}else if(type==='income'){const r=(state.records||[]).find(x=>String(x.id)===String(id));if(!r)return;if(r.balanceBefore&&r.balanceAfter){if(!reverseDistributionFromSnapshot(r)){alert('Удаление невозможно без отрицательного остатка: после учёта всех текущих операций на одном или нескольких счетах не хватает средств. Балансы и история не изменены.');return;}}else{if(distributionReverseWouldGoNegative(r)){alert('Это старое распределение без снимка балансов. Удаление остановлено: безопасно пересчитать его последствия по сохранённой истории нельзя. Балансы и история не изменены.');return;}reverseDistribution(r);}state.records=state.records.filter(x=>String(x.id)!==String(id));}persist();renderHistory();renderDashboard();refreshOpeningForm();showToast('Операция удалена');}
 function editDebtPayment(id){const p=(state.debtPayments||[]).find(x=>String(x.id)===String(id));if(!p)return;const amountRaw=prompt('Новая сумма платежа, ₽',String(p.amount));if(amountRaw===null)return;const amount=Number(amountRaw.replace(',','.'));if(!Number.isFinite(amount)||amount<=0)return alert('Сумма должна быть больше нуля.');const date=prompt('Дата (ГГГГ-ММ-ДД)',p.date||localToday());if(date===null||!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('Неверная дата.');const comment=prompt('Комментарий',p.comment||'');if(comment===null)return;const d=(state.debts||[]).find(x=>x.id===p.debtId);const key=p.accountKey;if(!key)return alert('Для старой записи нет привязанного счёта, её нельзя безопасно пересчитать.');const delta=amount-(Number(p.amount)||0);const balance=accountBalance(key);if(p.direction==='owed'&&key==='buffer'&&balance-delta<0)return alert('На буфере недостаточно средств для изменения платежа.');setAccountBalance(key,balance+(p.direction==='owed'?-delta:delta));if(d&&['owed','receivable'].includes(p.direction))d.remaining=Math.max(0,Math.min(Number(d.original)||0,(Number(d.remaining)||0)-delta));p.amount=amount;p.date=date;p.comment=comment;p.updatedAt=new Date().toISOString();const x=(state.transfers||[]).find(t=>t.paymentId===p.id);if(x){x.amount=amount;x.date=date;}persist();renderDebts();renderDashboard();renderHistory();showToast('Платёж обновлён');}
 function deleteDebtPayment(id){const p=(state.debtPayments||[]).find(x=>String(x.id)===String(id));if(!p)return;if(!__ask('Удалить платёж? Баланс счёта и остаток долга будут восстановлены.',deleteDebtPayment,arguments))return;const d=(state.debts||[]).find(x=>x.id===p.debtId),key=p.accountKey;if(key){setAccountBalance(key,accountBalance(key)+(p.direction==='owed'?Number(p.amount)||0:-(Number(p.amount)||0)));}if(d&&['owed','receivable'].includes(p.direction))d.remaining=Math.min(Number(d.original)||Infinity,(Number(d.remaining)||0)+(Number(p.amount)||0));const x=(state.transfers||[]).find(t=>t.paymentId===p.id);if(x)x.reversedAt=new Date().toISOString();state.debtPayments=state.debtPayments.filter(x=>x.id!==p.id);persist();renderDebts();renderDashboard();renderHistory();showToast('Платёж удалён');}
 function refreshIncomeSourceSelect(selected){const sel=$('incomeModalSource');if(!sel)return;const sources=state.incomeSources||[];sel.innerHTML=sources.map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('')+'<option value="__custom">Другое…</option>';if(selected&&sources.includes(selected))sel.value=selected;else if(selected&&!sources.includes(selected)){const opt=document.createElement('option');opt.value=selected;opt.textContent=selected;sel.insertBefore(opt,sel.firstChild);sel.value=selected;}else if(sources.length)sel.value=sources[0];}
@@ -1358,6 +1359,561 @@ document.getElementById('refreshApp')?.addEventListener('click',()=>window.locat
 })();
 
 ;
+/* Аренда: отдельный учёт оплат, возвратов и исторического покрытия. */
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const pad2 = n => String(n).padStart(2, '0');
+  const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+  function dateStr(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function today() {
+    return dateStr(new Date());
+  }
+
+  function validDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return false;
+    const p = String(s).split('-').map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2];
+  }
+
+  function monthAfter(date) {
+    const m = /^(\d{4})-(\d{2})/.exec(String(date || ''));
+    let y = m ? Number(m[1]) : 0;
+    let mo = m ? Number(m[2]) : 0;
+    if (!y || !mo || mo < 1 || mo > 12) {
+      const d = new Date();
+      y = d.getFullYear();
+      mo = d.getMonth() + 1;
+    }
+    mo += 1;
+    if (mo > 12) {
+      mo = 1;
+      y += 1;
+    }
+    return y + '-' + pad2(mo);
+  }
+
+  function monthLabel(month) {
+    const m = /^(\d{4})-(\d{2})/.exec(String(month || ''));
+    if (!m) return String(month || '');
+    return (MONTHS[Number(m[2]) - 1] || m[2]) + ' ' + m[1];
+  }
+
+  function maxExistingEventSeq(s) {
+    let max = 0;
+    const bump = v => {
+      const n = Math.round(Number(v));
+      if (Number.isFinite(n) && n > max) max = n;
+    };
+    bump(s && s.eventSeq);
+    ((s && s.records) || []).forEach(r => bump(r && r.eventSeq));
+    ((s && s.rentPayments) || []).forEach(p => {
+      if (!p) return;
+      bump(p.paidEventSeq);
+      bump(p.refundEventSeq);
+    });
+    return max;
+  }
+
+  function normalizeState(s) {
+    if (!s || typeof s !== 'object') return s;
+    if (!Array.isArray(s.rentPayments)) s.rentPayments = [];
+    s.rentPayments = s.rentPayments.filter(p => p && typeof p === 'object').map((p, index) => {
+      const out = Object.assign({}, p);
+      out.id = String(out.id || ('rentpay_legacy_' + index));
+      out.paidDate = String(out.paidDate || (out.createdAt ? String(out.createdAt).slice(0, 10) : today())).slice(0, 10);
+      if (!validDate(out.paidDate)) out.paidDate = today();
+      out.month = /^\d{4}-\d{2}$/.test(String(out.month || '')) ? String(out.month) : monthAfter(out.paidDate);
+      const rawAmount = Number(out.amount);
+      out.amount = Number.isFinite(rawAmount) ? Math.max(0, Math.round(rawAmount)) : 0;
+      out.paidEventSeq = Math.max(0, Math.round(Number(out.paidEventSeq) || 0));
+      out.comment = String(out.comment || '');
+      out.expenseId = out.expenseId ? String(out.expenseId) : '';
+      out.createdAt = out.createdAt || (out.paidDate + 'T12:00:00.000Z');
+      const cancelled = out.status === 'cancelled' || (!out.status && !!out.cancelledAt);
+      if (cancelled) {
+        out.status = 'cancelled';
+        out.cancelledAt = String(out.cancelledAt || out.paidDate || today()).slice(0, 10);
+        if (!validDate(out.cancelledAt)) out.cancelledAt = out.paidDate;
+        out.refundEventSeq = Math.max(0, Math.round(Number(out.refundEventSeq) || 0));
+        out.refundCreatedAt = out.refundCreatedAt || null;
+        out.cancelReason = String(out.cancelReason || '');
+      } else {
+        out.status = 'paid';
+        out.cancelledAt = null;
+        out.refundEventSeq = null;
+        out.refundCreatedAt = null;
+        out.cancelReason = '';
+        out.refundBalanceBefore = null;
+        out.refundBalanceAfter = null;
+      }
+      return out;
+    });
+    s.eventSeq = maxExistingEventSeq(s);
+    return s;
+  }
+
+  function nextEventSeq(s) {
+    let max = maxExistingEventSeq(s);
+    if (!Number.isFinite(Number(s.eventSeq))) s.eventSeq = 0;
+    s.eventSeq = Math.max(Math.round(Number(s.eventSeq)) || 0, max) + 1;
+    return s.eventSeq;
+  }
+
+  function paymentActiveAt(p, operationDate, asOfEventSeq) {
+    const d = String(operationDate || '');
+    const paidDate = String(p && p.paidDate || '');
+    if (!paidDate || paidDate > d) return false;
+    const asOf = asOfEventSeq != null && Number.isFinite(Number(asOfEventSeq)) ? Math.round(Number(asOfEventSeq)) : null;
+    if (asOf != null && paidDate === d && Number(p.paidEventSeq) > 0 && asOf < Number(p.paidEventSeq)) return false;
+    if (p.status === 'cancelled') {
+      const cancelledAt = String(p.cancelledAt || '');
+      if (!cancelledAt) return false;
+      if (d < cancelledAt) return true;
+      if (d > cancelledAt) return false;
+      if (asOf != null && Number(p.refundEventSeq) > 0) return asOf < Number(p.refundEventSeq);
+      return false;
+    }
+    return true;
+  }
+
+  function coverageAt(options) {
+    const o = options || {};
+    const month = String(o.month || '');
+    const operationDate = validDate(o.operationDate) ? String(o.operationDate) : today();
+    const asOf = o.asOfEventSeq != null && Number.isFinite(Number(o.asOfEventSeq)) ? Math.round(Number(o.asOfEventSeq)) : null;
+    let chosen = null;
+    ((state && state.rentPayments) || []).forEach(p => {
+      if (!p || String(p.month) !== month) return;
+      if (!paymentActiveAt(p, operationDate, asOf)) return;
+      if (!chosen) {
+        chosen = p;
+        return;
+      }
+      const pe = Number(p.paidEventSeq) || 0;
+      const ce = Number(chosen.paidEventSeq) || 0;
+      if (pe > ce || (pe === ce && String(p.paidDate || '').localeCompare(String(chosen.paidDate || '')) > 0)) chosen = p;
+    });
+    if (chosen) {
+      return {
+        covered: true,
+        source: 'payment',
+        paymentId: chosen.id,
+        eventSeq: Number(chosen.paidEventSeq) || null,
+        month,
+        operationDate
+      };
+    }
+    if (o.allowBalanceProof === true) {
+      const target = Math.max(0, Number(o.rentTarget) || 0);
+      const saved = Math.max(0, Number(o.rentSaved) || 0);
+      if (target > 0 && saved >= target) {
+        return { covered: true, source: 'balance', paymentId: null, eventSeq: asOf, month, operationDate };
+      }
+    }
+    return { covered: false, source: null, paymentId: null, eventSeq: asOf, month, operationDate };
+  }
+
+  function currentCoverage(rentTarget, rentSaved) {
+    const d = today();
+    return coverageAt({
+      month: monthAfter(d),
+      operationDate: d,
+      asOfEventSeq: state && state.eventSeq != null ? state.eventSeq : null,
+      rentSaved,
+      rentTarget,
+      allowBalanceProof: true
+    });
+  }
+
+  function persistState() {
+    if (typeof persist === 'function') persist();
+  }
+
+  function refreshApp() {
+    try { if (typeof calculate === 'function') calculate(); } catch (e) { console.error(e); }
+    try { if (typeof renderHistory === 'function') renderHistory(); } catch (e) { console.error(e); }
+    try { if (typeof renderDashboard === 'function') renderDashboard(); } catch (e) { console.error(e); }
+    try { if (typeof renderExpenseAnalytics === 'function') renderExpenseAnalytics(); } catch (e) { console.error(e); }
+    try { if (typeof refreshOpeningForm === 'function') refreshOpeningForm(); } catch (e) { console.error(e); }
+    try {
+      const analytics = $('analytics');
+      if (analytics && analytics.classList.contains('active') && typeof window.renderAnalytics === 'function') window.renderAnalytics();
+    } catch (e) { console.error(e); }
+    try { renderPanel(); } catch (e) { console.error(e); }
+  }
+
+  function rentTarget() {
+    try {
+      const d = window.getHomeFinancialModeData && window.getHomeFinancialModeData();
+      if (d && d.mode && Number(d.mode.rent) > 0) return Math.max(0, Math.round(Number(d.mode.rent)));
+    } catch (e) {}
+    try {
+      const p = typeof currentVersion === 'function' && currentVersion() && currentVersion().params;
+      if (p && Number(p.rentTarget) > 0) return Math.max(0, Math.round(Number(p.rentTarget)));
+    } catch (e) {}
+    return 0;
+  }
+
+  function recordPayment(options) {
+    const opts = options || {};
+    normalizeState(state);
+    if (!state.balances) state.balances = {};
+    if (!Array.isArray(state.expenses)) state.expenses = [];
+    const paidDate = String(opts.paidDate || today()).slice(0, 10);
+    if (!validDate(paidDate)) throw new Error('Укажи корректную дату оплаты.');
+    const month = /^\d{4}-\d{2}$/.test(String(opts.month || '')) ? String(opts.month) : monthAfter(paidDate);
+    const rawAmount = opts.amount != null && opts.amount !== '' ? Number(opts.amount) : rentTarget();
+    if (!Number.isFinite(rawAmount) || rawAmount <= 0) throw new Error('Сумма оплаты аренды должна быть больше нуля.');
+    const amount = Math.round(rawAmount);
+    if (amount <= 0) throw new Error('Сумма оплаты аренды должна быть больше нуля.');
+    const duplicate = (state.rentPayments || []).find(p => p && String(p.month) === month && p.status !== 'cancelled');
+    if (duplicate) throw new Error('Оплата аренды за ' + monthLabel(month) + ' уже отмечена. Повторное списание запрещено.');
+    const balanceBefore = Math.round(Number(state.balances.rent) || 0);
+    if (balanceBefore < amount) {
+      throw new Error('На конверте «Аренда» недостаточно средств: доступно ' + (typeof fmt === 'function' ? fmt(balanceBefore) : balanceBefore + ' ₽') + ', нужно ' + (typeof fmt === 'function' ? fmt(amount) : amount + ' ₽') + '.');
+    }
+    const seq = nextEventSeq(state);
+    const nowIso = new Date().toISOString();
+    const suffix = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    const paymentId = 'rentpay_' + suffix;
+    const expenseId = 'rentexp_' + suffix;
+    const balanceAfter = balanceBefore - amount;
+    state.balances.rent = balanceAfter;
+    const expense = {
+      id: expenseId,
+      kind: 'rentPayment',
+      rentPaymentId: paymentId,
+      rentMonth: month,
+      date: paidDate,
+      createdAt: nowIso,
+      amount,
+      accountKey: 'rent',
+      accountName: 'Аренда',
+      comment: String(opts.comment || '').trim() || ('Оплата аренды за ' + monthLabel(month)),
+      categoryId: 'rent',
+      categoryName: 'Аренда',
+      subId: '',
+      subName: '',
+      tags: [],
+      restoreReserve: false,
+      debtIncrease: 0,
+      debtAccountKey: 'rent',
+      debtAccountRecorded: false,
+      balanceBefore,
+      balanceAfter
+    };
+    const payment = {
+      id: paymentId,
+      month,
+      amount,
+      paidDate,
+      paidEventSeq: seq,
+      status: 'paid',
+      expenseId,
+      createdAt: nowIso,
+      comment: String(opts.comment || '').trim(),
+      cancelledAt: null,
+      refundEventSeq: null,
+      refundCreatedAt: null,
+      cancelReason: '',
+      refundBalanceBefore: null,
+      refundBalanceAfter: null,
+      paidBalanceBefore: balanceBefore,
+      paidBalanceAfter: balanceAfter
+    };
+    state.expenses.push(expense);
+    state.rentPayments.push(payment);
+    persistState();
+    return payment;
+  }
+
+  function cancelPayment(id, options) {
+    const opts = options || {};
+    normalizeState(state);
+    const payment = (state.rentPayments || []).find(p => String(p.id) === String(id));
+    if (!payment) throw new Error('Оплата аренды не найдена.');
+    if (payment.status === 'cancelled') throw new Error('Оплата уже отменена. Повторный возврат денег запрещён.');
+    const cancelledAt = String(opts.cancelledAt || opts.refundDate || today()).slice(0, 10);
+    if (!validDate(cancelledAt)) throw new Error('Укажи корректную дату возврата.');
+    if (cancelledAt < payment.paidDate) throw new Error('Дата возврата не может быть раньше даты оплаты.');
+    if (!state.balances) state.balances = {};
+    const seq = nextEventSeq(state);
+    const before = Math.round(Number(state.balances.rent) || 0);
+    const amount = Math.round(Number(payment.amount) || 0);
+    const after = before + amount;
+    state.balances.rent = after;
+    payment.status = 'cancelled';
+    payment.cancelledAt = cancelledAt;
+    payment.refundEventSeq = seq;
+    payment.refundCreatedAt = new Date().toISOString();
+    payment.cancelReason = String(opts.reason || opts.cancelReason || '').trim();
+    payment.refundBalanceBefore = before;
+    payment.refundBalanceAfter = after;
+    persistState();
+    return payment;
+  }
+
+  function activePaymentForMonth(month) {
+    normalizeState(state);
+    return ((state && state.rentPayments) || []).find(p => p && String(p.month) === String(month) && p.status !== 'cancelled') || null;
+  }
+
+  function listPayments() {
+    normalizeState(state);
+    return ((state && state.rentPayments) || []).slice().sort((a, b) => {
+      const d = String(b.paidDate || '').localeCompare(String(a.paidDate || ''));
+      if (d) return d;
+      return (Number(b.paidEventSeq) || 0) - (Number(a.paidEventSeq) || 0);
+    });
+  }
+
+  /* ---------- UI ---------- */
+
+  let pendingCancelId = null;
+
+  function esc(v) {
+    if (typeof escapeHtml === 'function') return escapeHtml(v);
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function money(v) {
+    if (typeof fmt === 'function') return fmt(v);
+    return String(Math.round(Number(v) || 0)) + ' ₽';
+  }
+
+  function toast(text) {
+    if (typeof showToast === 'function') showToast(text);
+  }
+
+  function setModalStatus(id, text) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('show', !!text);
+  }
+
+  function renderPanel() {
+    const statusEl = $('rentPayStatus');
+    const listEl = $('rentPayHistory');
+    if (!statusEl && !listEl) return;
+    const target = rentTarget();
+    const balance = Math.max(0, Math.round(Number(state.balances && state.balances.rent) || 0));
+    const targetMonth = monthAfter(today());
+    const cov = currentCoverage(target, balance);
+    if (statusEl) {
+      if (cov.covered && cov.source === 'payment') {
+        const p = ((state.rentPayments || []).find(x => String(x.id) === String(cov.paymentId))) || {};
+        statusEl.textContent = 'Аренда за ' + monthLabel(targetMonth) + ' оплачена ' + (p.paidDate || '') + (p.amount ? ' · ' + money(p.amount) : '');
+      } else if (cov.covered) {
+        statusEl.textContent = 'Аренда за ' + monthLabel(targetMonth) + ' накоплена на конверте · ' + money(balance) + (target ? ' из ' + money(target) : '');
+      } else {
+        statusEl.textContent = 'Аренда за ' + monthLabel(targetMonth) + ' не оплачена · на конверте ' + money(balance) + (target ? ' из ' + money(target) : '');
+      }
+    }
+    if (listEl) {
+      const rows = listPayments();
+      listEl.innerHTML = rows.length ? rows.map(p => {
+        const cancelled = p.status === 'cancelled';
+        const badge = cancelled
+          ? '<em class="rent-pay-badge cancelled">Отменено</em>'
+          : '<em class="rent-pay-badge paid">Оплачено</em>';
+        const details = [
+          monthLabel(p.month),
+          'оплата ' + (p.paidDate || ''),
+          money(p.amount),
+          p.comment ? esc(p.comment) : ''
+        ].filter(Boolean).join(' · ');
+        const refund = cancelled
+          ? '<small>Возврат ' + esc(p.cancelledAt || '') + ' · ' + money(p.amount) + ' вернулось на конверт' + (p.cancelReason ? ' · ' + esc(p.cancelReason) : '') + '</small>'
+          : '<small>Исходный расход сохранён в истории · запись №' + esc(p.expenseId || '') + '</small>';
+        return '<div class="rent-pay-row' + (cancelled ? ' cancelled' : '') + '" data-rent-payment="' + esc(p.id) + '">' +
+          '<div class="rent-pay-main"><strong>' + esc(monthLabel(p.month)) + ' ' + badge + '</strong>' +
+          '<span>' + details + '</span>' + refund + '</div>' +
+          (cancelled ? '' : '<button type="button" class="secondary" data-rent-cancel="' + esc(p.id) + '">Отменить / вернуть</button>') +
+          '</div>';
+      }).join('') : '<div class="empty">Оплат аренды пока нет. Отметь оплату, когда передашь деньги за следующий месяц.</div>';
+    }
+  }
+
+  function openPaymentModal() {
+    const modal = $('rentPaymentModal');
+    if (!modal) return;
+    const d = today();
+    const monthInput = $('rentPayMonth');
+    if (monthInput) monthInput.value = monthAfter(d);
+    const amountInput = $('rentPayAmount');
+    if (amountInput) amountInput.value = String(rentTarget() || '');
+    const dateInput = $('rentPayDate');
+    if (dateInput) dateInput.value = d;
+    const commentInput = $('rentPayComment');
+    if (commentInput) commentInput.value = '';
+    setModalStatus('rentPayModalStatus', '');
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closePaymentModal() {
+    const modal = $('rentPaymentModal');
+    if (!modal) return;
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+    setModalStatus('rentPayModalStatus', '');
+  }
+
+  function submitPayment() {
+    try {
+      const month = $('rentPayMonth') ? $('rentPayMonth').value : '';
+      const amount = $('rentPayAmount') ? $('rentPayAmount').value : '';
+      const paidDate = $('rentPayDate') ? $('rentPayDate').value : today();
+      const comment = $('rentPayComment') ? $('rentPayComment').value : '';
+      recordPayment({ month, amount, paidDate, comment });
+      closePaymentModal();
+      refreshApp();
+      toast('Оплата аренды отмечена');
+    } catch (e) {
+      setModalStatus('rentPayModalStatus', e && e.message ? e.message : 'Не удалось отметить оплату.');
+    }
+  }
+
+  function openCancelModal(paymentId) {
+    const modal = $('rentCancelModal');
+    if (!modal) return;
+    const p = ((state.rentPayments || []).find(x => String(x.id) === String(paymentId)));
+    if (!p || p.status === 'cancelled') {
+      toast('Оплата не найдена или уже отменена');
+      renderPanel();
+      return;
+    }
+    pendingCancelId = p.id;
+    if ($('rentCancelSummary')) $('rentCancelSummary').textContent = monthLabel(p.month) + ' · ' + money(p.amount) + ' · оплата ' + (p.paidDate || '');
+    if ($('rentCancelDate')) $('rentCancelDate').value = today() < p.paidDate ? p.paidDate : today();
+    if ($('rentCancelReason')) $('rentCancelReason').value = '';
+    setModalStatus('rentCancelModalStatus', '');
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeCancelModal() {
+    const modal = $('rentCancelModal');
+    if (!modal) return;
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+    pendingCancelId = null;
+    setModalStatus('rentCancelModalStatus', '');
+  }
+
+  function submitCancel() {
+    if (!pendingCancelId) return;
+    try {
+      const cancelledAt = $('rentCancelDate') ? $('rentCancelDate').value : today();
+      const reason = $('rentCancelReason') ? $('rentCancelReason').value : '';
+      cancelPayment(pendingCancelId, { cancelledAt, reason });
+      closeCancelModal();
+      refreshApp();
+      toast('Оплата отменена, деньги возвращены на конверт «Аренда»');
+    } catch (e) {
+      setModalStatus('rentCancelModalStatus', e && e.message ? e.message : 'Не удалось отменить оплату.');
+    }
+  }
+
+  function installStyles() {
+    if ($('rentPaymentsStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'rentPaymentsStyles';
+    style.textContent = '.rent-payments-card{margin:12px 0 0;padding:12px;border:1px solid #2c4260;border-radius:14px;background:#101d30}' +
+      '.rent-pay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}' +
+      '.rent-pay-head h3{margin:0 0 3px;font-size:15px}.rent-pay-head small{display:block;color:#a9b8cc;font-size:11px;line-height:1.4}' +
+      '.rent-pay-history{display:grid;gap:8px}.rent-pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #29384f}' +
+      '.rent-pay-main{min-width:0;display:flex;flex-direction:column;gap:2px}.rent-pay-main strong{font-size:12px;color:#eef5ff}.rent-pay-main span{font-size:11px;color:#b7c5dc}.rent-pay-main small{font-size:10px;color:#8ea3c0;line-height:1.35}' +
+      '.rent-pay-row.cancelled .rent-pay-main strong{color:#ffb29d}.rent-pay-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:700;vertical-align:1px}' +
+      '.rent-pay-badge.paid{background:#123d2e;color:#6dffb1}.rent-pay-badge.cancelled{background:#4b2020;color:#ffa18b}' +
+      '.rent-pay-row button{flex:0 0 auto;padding:8px 10px!important;font-size:11px!important}';
+    document.head.appendChild(style);
+  }
+
+  function wireUI() {
+    installStyles();
+    const openBtn = $('rentPayOpen');
+    if (openBtn) {
+      openBtn.addEventListener('click', openPaymentModal);
+    }
+    const submitBtn = $('rentPaySubmit');
+    if (submitBtn) submitBtn.addEventListener('click', submitPayment);
+    const cancelBtn = $('rentPayCancel');
+    if (cancelBtn) cancelBtn.addEventListener('click', closePaymentModal);
+    const closeBtn = $('rentPayClose');
+    if (closeBtn) closeBtn.addEventListener('click', closePaymentModal);
+    const paymentModal = $('rentPaymentModal');
+    if (paymentModal) paymentModal.addEventListener('click', e => { if (e.target === paymentModal) closePaymentModal(); });
+    const history = $('rentPayHistory');
+    if (history) history.addEventListener('click', e => {
+      const btn = e.target.closest && e.target.closest('[data-rent-cancel]');
+      if (btn) openCancelModal(btn.dataset.rentCancel);
+    });
+    const cancelConfirm = $('rentCancelConfirm');
+    if (cancelConfirm) cancelConfirm.addEventListener('click', submitCancel);
+    const cancelDismiss = $('rentCancelDismiss');
+    if (cancelDismiss) cancelDismiss.addEventListener('click', closeCancelModal);
+    const cancelClose = $('rentCancelClose');
+    if (cancelClose) cancelClose.addEventListener('click', closeCancelModal);
+    const cancelModal = $('rentCancelModal');
+    if (cancelModal) cancelModal.addEventListener('click', e => { if (e.target === cancelModal) closeCancelModal(); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (paymentModal && !paymentModal.hidden) closePaymentModal();
+      if (cancelModal && !cancelModal.hidden) closeCancelModal();
+    });
+  }
+
+  normalizeState(state);
+  wireUI();
+  renderPanel();
+
+  const origRenderDashboard = window.renderDashboard;
+  if (typeof origRenderDashboard === 'function') {
+    window.renderDashboard = function () {
+      const result = origRenderDashboard.apply(this, arguments);
+      try { renderPanel(); } catch (e) { console.error(e); }
+      return result;
+    };
+  }
+  const origShowPage = window.showPage;
+  if (typeof origShowPage === 'function') {
+    window.showPage = function (id) {
+      const result = origShowPage.apply(this, arguments);
+      try { renderPanel(); } catch (e) { console.error(e); }
+      return result;
+    };
+  }
+
+  window.RentPayments = {
+    today,
+    monthAfter,
+    monthLabel,
+    dateStr,
+    normalizeState,
+    nextEventSeq,
+    maxExistingEventSeq,
+    paymentActiveAt,
+    coverageAt,
+    currentCoverage,
+    activePaymentForMonth,
+    listPayments,
+    recordPayment,
+    cancelPayment,
+    renderPanel,
+    refresh: refreshApp
+  };
+})();
+
+;
 // Режимы распределения: выбранный режим определяется остатком подушки на момент расчёта.
 (function(){
 const FM_DEFAULTS={
@@ -1415,7 +1971,7 @@ function fmRenderRange(i){const m=modes()[i],el=$('fmRange');if(!el)return;const
 function fmReadDraft(i){const m=JSON.parse(JSON.stringify(modes()[i]));document.querySelectorAll('[data-fm-target]').forEach(e=>m[e.dataset.fmTarget]=Math.max(0,Number(e.value)||0));document.querySelectorAll('[data-fm-stage]').forEach(e=>m.stages[e.dataset.fmStage][Number(e.dataset.index)]=Math.max(0,Number(e.value)||0));document.querySelectorAll('[data-fm-life]').forEach(e=>m.life[e.dataset.fmLife][Number(e.dataset.index)]=Math.max(0,Number(e.value)||0));document.querySelectorAll('[data-fm-sub]').forEach(e=>m.sub[Number(e.dataset.fmSub)]=Math.max(0,Number(e.value)||0));return m}
 function fmShowSums(i){const m=fmReadDraft(i);for(const stage of ['rent','debt','clear']){const keys=stage==='rent'?[0,1]:stage==='debt'?[0,2,3]:[0,3],el=document.querySelector(`[data-fm-sum="stage-${stage}"]`);if(el)el.textContent='Итого: '+keys.reduce((a,k)=>a+m.stages[stage][k],0)+'%'}const lifeSum=document.querySelector(`[data-fm-sum="life"]`);if(lifeSum)lifeSum.textContent='Итого: '+m.life.before.reduce((a,b)=>a+b,0)+'%';const sub=document.querySelector('[data-fm-sum="sub"]');if(sub)sub.textContent='Обязательства: '+m.sub.slice(0,3).reduce((a,b)=>a+b,0)+'% · Хотелки: '+m.sub.slice(3).reduce((a,b)=>a+b,0)+'%';const error=!fmTotalsValid(m);const warn=$('fmWarning');if(warn){warn.textContent=error?'Сохранить можно только если доли каждого этапа, «Жизни», обязательств и хотелок составляют 100%.':'';warn.classList.toggle('show',error)}}
 function fmSaveMode(i){const m=fmReadDraft(i),warning=$('fmWarning');if(!fmTotalsValid(m)){warning.textContent='Проверь суммы долей: каждый этап, состав «Жизни», обязательства и хотелки должны составлять 100%.';warning.classList.add('show');return}modes()[i]=m;persist();$('fmSaved').textContent='Настройки режима «'+m.name+'» сохранены и будут применяться к следующим расчётам.';$('fmSaved').classList.add('show');calculate()}
-window.calculate=function(){const income=num('amount'),i=fmCurrent(),m=modes()[i],buffer=Math.max(0,Math.round(Number(state.balances.buffer)||0)),debt=Math.max(0,Math.round(Number(state.balances.reserveDebt)||0)),rentSaved=Math.min(m.rent,Math.max(0,Math.round(Number(state.balances.rent)||0))),cushionStart=Math.max(0,Math.round(Number(state.balances.cushion)||0));rentAccumulated=rentSaved>=m.rent;
+window.calculate=function(){const income=num('amount'),i=fmCurrent(),m=modes()[i],buffer=Math.max(0,Math.round(Number(state.balances.buffer)||0)),debt=Math.max(0,Math.round(Number(state.balances.reserveDebt)||0)),rentSaved=Math.min(m.rent,Math.max(0,Math.round(Number(state.balances.rent)||0))),cushionStart=Math.max(0,Math.round(Number(state.balances.cushion)||0));const __rentDate=($('date')&&$('date').value)||localToday(),__rentTargetMonth=(window.RentPayments?RentPayments.monthAfter(__rentDate):''),__allowBalanceProof=__rentDate>=localToday(),__rentCov=window.RentPayments?RentPayments.coverageAt({month:__rentTargetMonth,operationDate:__rentDate,asOfEventSeq:null,rentSaved,rentTarget:m.rent,allowBalanceProof:__allowBalanceProof}):{covered:rentSaved>=m.rent,source:rentSaved>=m.rent?'balance':null,paymentId:null};rentAccumulated=__rentCov.covered;
  let items=[],rent=0,bufferPart=0,reservePay=0,lifeAmount=0,remaining=income;
  const fillBuffer=want=>{const amount=Math.min(Math.max(0,Math.round(want)),Math.max(0,m.buffer-buffer-bufferPart));bufferPart+=amount;return amount};
  const applyAfterRent=()=>{const stage=debt>0?m.stages.debt:m.stages.clear,base=remaining,bufferBudget=Math.round(base*stage[0]/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const debtBudget=Math.round(base*stage[2]/100)+overflow;reservePay=Math.min(debt,debtBudget,remaining);remaining-=reservePay;lifeAmount+=remaining;remaining=0};
@@ -1428,7 +1984,7 @@ window.calculate=function(){const income=num('amount'),i=fmCurrent(),m=modes()[i
  const allocated=bufferPart+rent+reservePay+lifeAmount,difference=Math.round(income-allocated),ok=income>0&&Math.abs(difference)<=0.01,p={...currentVersion().params,rentTarget:m.rent,bufferTarget:m.buffer};
  $('planMode').textContent=fmModeText(i);if($('financialModeResult'))$('financialModeResult').textContent=fmModeText(i);$('total').textContent=fmt(income);const amountOf=name=>items.find(x=>x.name===name)?.amount||0;$('bufferResult').textContent=fmt(bufferPart);$('reserveResult').textContent=fmt(reservePay);$('rentResult').textContent=fmt(rent);$('wantsResult').textContent=fmt(amountOf('Хотелки'));$('obligationsResult').textContent=fmt(amountOf('Обязательства'));$('investmentsResult').textContent=fmt(amountOf('Инвестиции'));$('cushionResult').textContent=fmt(amountOf('Подушка'));$('charityResult').textContent=fmt(amountOf('Благотворительность'));
  $('allocations').innerHTML=items.filter(x=>x.name==='Хотелки'||x.name==='Обязательства').map(x=>`<div class="alloc compact-alloc"><div class="alloc-name">${x.children?.length?`<b>${escapeHtml(x.name)} · ${fmt(x.amount)}</b>`+x.children.map(c=>`<div class="compact-alloc-row"><span>${escapeHtml(c[0])}</span><b>${fmt(c[1])}</b></div>`).join(''):`<div class="compact-alloc-row"><span>${escapeHtml(x.name)}</span><b>${fmt(x.amount)}</b></div>`}</div></div>`).join('');
- $('reconcile').classList.toggle('bad',!ok);$('reconcile').classList.toggle('ok',ok);$('reconcileTitle').textContent=ok?'Сумма сходится':'Есть расхождение';$('reconcileText').textContent=ok?'':'Поступление '+fmt(income)+', распределено '+fmt(allocated)+'. Разница: '+fmt(difference)+'.';$('warning').textContent='';$('warning').classList.remove('show');lastPlan={date:$('date').value,source:$('source').value,comment:$('comment').value.trim(),income,buffer,debt,rentAccumulated,rentSaved,items,bufferPart,reservePay,rent,charity:part.charity,remaining:0,allocated,difference,checkOk:ok,modeLabel:m.name,scenarioMode:i,scenarioParams:JSON.parse(JSON.stringify(m)),paramsVersionId:currentVersion().id,params:p};$('status').classList.remove('show');fmUpdateLabels()};
+ $('reconcile').classList.toggle('bad',!ok);$('reconcile').classList.toggle('ok',ok);$('reconcileTitle').textContent=ok?'Сумма сходится':'Есть расхождение';$('reconcileText').textContent=ok?'':'Поступление '+fmt(income)+', распределено '+fmt(allocated)+'. Разница: '+fmt(difference)+'.';$('warning').textContent='';$('warning').classList.remove('show');lastPlan={date:$('date').value,source:$('source').value,comment:$('comment').value.trim(),income,buffer,debt,rentAccumulated,rentCovered:rentAccumulated,rentCoverageSource:__rentCov.source||null,rentCoveredBy:__rentCov.source||null,rentCoveredByPaymentId:__rentCov.paymentId||null,rentTargetMonth:__rentTargetMonth,rentSaved,items,bufferPart,reservePay,rent,charity:part.charity,remaining:0,allocated,difference,checkOk:ok,modeLabel:m.name,scenarioMode:i,scenarioParams:JSON.parse(JSON.stringify(m)),paramsVersionId:currentVersion().id,params:p};$('status').classList.remove('show');fmUpdateLabels()};
 // Зафиксированные начисления залога попадают в снимки и корректно отменяются из истории.
 const fmCommitOriginal=window.commitPlan;window.commitPlan=function(plan){const beforeCount=(state.records||[]).length,beforeDeposit=Number(state.balances.deposit)||0;fmCommitOriginal(plan);if((state.records||[]).length>beforeCount){state.balances.deposit=beforeDeposit+(plan.items.find(x=>x.name==='Залог')?.amount||0);const rec=state.records[state.records.length-1];if(rec.balanceBefore?.balances)rec.balanceBefore.balances.deposit=beforeDeposit;if(rec.balanceAfter?.balances)rec.balanceAfter.balances.deposit=state.balances.deposit;persist()}fmUpdateLabels()};
 function fmInstallMarkup(){const heading=document.querySelector('#parameters>.card h2');if(heading)heading.textContent='Настройки финансовых режимов';const hint=document.querySelector('#parameters>.card .hint');if(hint)hint.textContent='Четыре режима с автоматическим выбором по остатку подушки. Каждый режим на отдельной странице.';const current=$('currentVersion');if(current)current.textContent='Активный режим определяется по размеру подушки.';const resultActions=document.getElementById("confirmBtn")?.parentElement;if(resultActions)resultActions.id="financialModeResultActions";const style=document.createElement('style');style.textContent=`#parameters>.card:nth-child(2){display:none}.fm-settings{padding-top:4px}.fm-expense-setting{padding:11px 12px;margin:8px 0 12px;border:1px solid #2c4260;border-radius:12px;background:#101d30}.fm-expense-setting>label{display:block;margin-bottom:7px;color:#dce8fa;font-size:12px;font-weight:700}.fm-expense-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.fm-expense-controls input{width:100%;min-width:0;min-height:40px;border:1px solid #34435d;border-radius:10px;background:#0b1423;color:#f5f8ff;padding:9px;font:inherit}.fm-expense-controls button{margin:0;padding:10px!important}.fm-expense-setting small{display:block;margin-top:7px;color:#a9b8cc;font-size:10px;line-height:1.4}.fm-intro,.fm-account-note{padding:12px;border:1px solid #2c4260;border-radius:12px;background:#101d30;color:#a9b8cc;font-size:12px;line-height:1.55;margin:8px 0 12px}.fm-mode-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.fm-mode-tabs button{padding:10px 4px;border:1px solid #2d4263;border-radius:10px;background:#101c2d;color:#a9b8cc;font-size:11px}.fm-mode-tabs button.active{background:linear-gradient(135deg,#31b7ff,#6bcbff);color:#061329;border-color:#4eb7f0}.fm-page h3{font-size:17px;margin:16px 0 8px}.fm-help{font-size:12px;line-height:1.5;color:#a9b8cc;margin:7px 0}.fm-group{border-top:1px solid #2b3b56;padding:12px 0}.fm-group h4{font-size:13px;margin:0 0 8px}.fm-subgroup{padding:8px 0}.fm-subgroup h5{font-size:12px;margin:0 0 8px;color:#dce8fa}.fm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fm-grid label{font-size:11px;color:#b7c5dc;display:block}.fm-grid input{display:block;width:100%;min-height:40px;margin-top:5px;border:1px solid #34435d;border-radius:10px;background:#0b1423;color:#f5f8ff;padding:9px;font:inherit}.fm-sum{font-size:11px;color:#9eacc6;margin-top:5px}.fm-settings .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fm-settings #fmSave{grid-column:1/-1;grid-row:1}.fm-settings button:disabled{opacity:.4}@media(max-width:620px){#planResultScreen .plan-result-card{overflow-y:auto!important;overscroll-behavior:contain}#financialModeResultActions{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:850;width:min(calc(100vw - 32px),440px);box-sizing:border-box;margin:0!important;padding:10px!important;display:grid;grid-template-columns:1fr 1fr;gap:8px!important;border:1px solid #2c4260;border-radius:16px;background:#0d192bf2;box-shadow:0 10px 30px #000b;backdrop-filter:blur(14px)}#financialModeResultActions button{min-height:44px;padding:10px!important;font-size:12px!important}#planResultScreen .plan-result-card{padding-bottom:78px!important}}@media(max-width:420px){.fm-mode-tabs button{font-size:10px}.fm-grid{gap:7px}}#parameters #currentVersion,#parameters>.card>.sectionhead .hint,.fm-intro{display:none!important}.fm-mode-tabs button{display:flex;flex-direction:row;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:6px 2px!important;font-size:9px!important;line-height:1.1;white-space:nowrap;letter-spacing:-.35px}.fm-tab-name{display:block;min-width:0;white-space:nowrap;letter-spacing:-.45px;font-size:clamp(7px,2.25vw,9px);text-align:center}.fm-label-currency{white-space:nowrap}.fm-page h3{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;line-height:1.25}.fm-mode-index{font-size:13px;color:#a9b8cc}.fm-mode-title{font-size:17px}.fm-account-note{display:flex;flex-direction:column;gap:0;padding:8px 12px}.fm-account-title{padding:2px 0 7px;color:#edf3ff;font-size:12px}.fm-account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}.fm-account-row+.fm-account-row{border-top:1px solid #29384f}.fm-account-row span{color:#a9b8cc}.fm-account-row b{color:#f2f6ff;font-weight:650;white-space:nowrap}`;document.head.appendChild(style)}
@@ -1556,7 +2112,7 @@ fmInstallMarkup();fmSettings();fmUpdateLabels();calculate();
 ;
 (function(){
  function openDebtOperationMenu(type,recordId){const o=getUnifiedOperations().find(x=>x.type===type&&String(x.recordId)===String(recordId)),pid=o&&debtOpPaymentId(o);if(!pid)return;$('opActionTitle').textContent=o.title;$('opActionDetail').textContent=[o.date,o.detail].filter(Boolean).join(' · ');$('opActionAmount').textContent=operationTypeLabel(o.type)+': '+fmt(o.amount);const close=()=>{$('operationActionModal').hidden=true};$('opActionEdit').onclick=()=>{close();window.editDebtPayment(pid)};$('opActionDelete').onclick=()=>{close();window.deleteDebtPayment(pid)};$('opActionClose').onclick=close;$('operationActionModal').hidden=false}
- function openHistoryOperation(row){const type=row.dataset.opType,id=row.dataset.opId;if(type==='income')return row.dataset.opSimple==='1'?editSimpleIncome(id):editOperation('income',id);if(type==='expense'||type==='transfer')return editOperation(type,id);openDebtOperationMenu(type,id)}
+ function openHistoryOperation(row){const type=row.dataset.opType,id=row.dataset.opId;if(type==='income')return row.dataset.opSimple==='1'?editSimpleIncome(id):editOperation('income',id);if(type==='expense'||type==='transfer'||type==='expenseRefund')return editOperation(type,id);openDebtOperationMenu(type,id)}
  const list=$('unifiedHistoryList');
  list.addEventListener('click',e=>{const row=e.target.closest('.operation-row[data-tap]');if(row)openHistoryOperation(row)});
  list.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const row=e.target.closest('.operation-row[data-tap]');if(row){e.preventDefault();openHistoryOperation(row)}});
@@ -1743,7 +2299,7 @@ fmInstallMarkup();fmSettings();fmUpdateLabels();calculate();
 (function(){
  const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
  const PERIOD={all:'Всё время',month:'Этот месяц',prev:'Прошлый месяц',quarter:'Последние 3 месяца',year:'Этот год'};
- const TYPE={income:'Доходы',expense:'Расходы',transfer:'Переводы',borrowing:'Получение займа',debtPayment:'Погашение долга',lending:'Выдача займа',debtReceived:'Получение возврата',allocation:'Распределения',adjustment:'Корректировки'};
+ const TYPE={income:'Доходы',expense:'Расходы',expenseRefund:'Возвраты расходов',transfer:'Переводы',borrowing:'Получение займа',debtPayment:'Погашение долга',lending:'Выдача займа',debtReceived:'Получение возврата',allocation:'Распределения',adjustment:'Корректировки'};
  const YML=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],ymLab=v=>{const a=String(v).slice(3).split('-');return (YML[Number(a[1])-1]||'')+' '+a[0]};
  function range(v){const n=new Date(),y=n.getFullYear(),m=n.getMonth();if(/^ym:/.test(v)){const a=v.slice(3).split('-').map(Number);return [ymd(new Date(a[0],a[1]-1,1)),ymd(new Date(a[0],a[1],0))]}if(v==='month')return [ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))];if(v==='prev')return [ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))];if(v==='quarter')return [ymd(new Date(y,m-2,1)),ymd(new Date(y,m+1,0))];if(v==='year')return [ymd(new Date(y,0,1)),ymd(new Date(y,11,31))];return null}
  window.__inHistoryPeriod=function(date){const sel=$('operationPeriodFilter'),r=range(sel?sel.value:'all');if(!r)return true;return !!date&&date>=r[0]&&date<=r[1]};
@@ -1895,17 +2451,17 @@ fmInstallMarkup();fmSettings();fmUpdateLabels();calculate();
  function paramTarget(key){try{return Math.max(0,Number(currentVersion().params[key])||0)}catch(e){return 0}}
  function accountTarget(key){try{const d=window.getHomeFinancialModeData&&window.getHomeFinancialModeData();if(d&&d.mode){if(key==='buffer')return Math.max(0,Number(d.mode.buffer)||0);if(key==='rent')return Math.max(0,Number(d.mode.rent)||0)}if(key==='cushion')return Math.max(0,Number((d&&d.expenses)||state.monthlyExpenses)||0)}catch(e){}
   return key==='cushion'?(Number(state.monthlyExpenses)||0):paramTarget(key==='buffer'?'bufferTarget':'rentTarget')}
- function progressBlock(a,target,kind){if(!(target>0))return '';
+ function progressBlock(a,target,kind,covered){if(!(target>0))return '';
   const ratio=Math.max(0,Math.min(1,a.balance/target)),pct=Math.round(ratio*100),full=ratio>=1;
   const color=full?'#3dff9a':'hsl('+Math.round(205-ratio*60)+' 82% 60%)';
   let segs='';for(let i=0;i<10;i++){const f=Math.max(0,Math.min(1,ratio*10-i));segs+='<i class="acc-seg"><b style="width:'+Math.round(f*100)+'%"></b></i>'}
   const splash=full&&kind==='rent'?'<span class="acc-splash" aria-hidden="true"><i style="--x:8%;--d:0s"></i><i style="--x:24%;--d:.35s"></i><i style="--x:43%;--d:.15s"></i><i style="--x:62%;--d:.5s"></i><i style="--x:81%;--d:.25s"></i><i style="--x:94%;--d:.6s"></i></span>':'';
-  const text=full?(kind==='rent'?'накоплена ✓':kind==='buffer'?'потолок достигнут ✓':'минимум есть ✓'):fmt(a.balance)+' из '+fmt(target);
+  const text=full?(kind==='rent'?(covered?'оплачена ✓':'накоплена ✓'):kind==='buffer'?'потолок достигнут ✓':'минимум есть ✓'):fmt(a.balance)+' из '+fmt(target);
   return '<span class="acc-progress'+(full?' is-full':'')+(full&&kind==='rent'?' is-rent':'')+'" style="--pc:'+color+'" role="progressbar" aria-label="Прогресс: '+escapeHtml(a.name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'">'+segs+splash+'</span><span class="acc-prog'+(full?' ok':'')+'">'+text+'</span>';
  }
  function details(a){let extra='';
   if(SUB[a.key])extra+='<span class="acc-sub">'+SUB[a.key]+'</span>';
-  if(a.key==='rent')extra+=progressBlock(a,accountTarget('rent'),'rent');
+  if(a.key==='rent'){const rt=accountTarget('rent');let cov=null;try{cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(rt,a.balance):null}catch(e){}const covered=!!(cov&&cov.covered);extra+=progressBlock(covered&&cov.source==='payment'?Object.assign({},a,{balance:Math.max(a.balance,rt)}):a,rt,'rent',covered);}
   if(a.key==='buffer')extra+=progressBlock(a,accountTarget('buffer'),'buffer');
   if(a.key==='cushion')extra+=progressBlock(a,accountTarget('cushion'),'cushion');
   if(a.excluded)extra+='<span class="acc-note">не в общем балансе</span>';
@@ -2274,7 +2830,7 @@ let t=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-t<300&&
   }
 
   function hasData() {
-    return ['records', 'expenses', 'incomes', 'debts', 'transfers'].some(function (key) {
+    return ['records', 'expenses', 'incomes', 'debts', 'transfers', 'rentPayments'].some(function (key) {
       return (state[key] || []).length > 0;
     });
   }
@@ -2390,13 +2946,15 @@ let t=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-t<300&&
       throw new Error('файл не похож на резервную копию «Мои финансы»');
     }
     if (!confirm('Восстановление заменит данные в этом браузере. Продолжить?')) return false;
-    var list = ['paramsVersions', 'records', 'expenses', 'expenseCategories', 'expenseTags', 'archivedExpenseTags', 'customAccounts', 'debts', 'debtPayments', 'transfers', 'balances'];
+    var list = ['paramsVersions', 'records', 'expenses', 'expenseCategories', 'expenseTags', 'archivedExpenseTags', 'customAccounts', 'debts', 'debtPayments', 'transfers', 'incomes', 'rentPayments', 'balances', 'accountVisibility', 'reserveDebtByAccount', 'accountOrder', 'debtOrder', 'incomeSources', 'incomeTags'];
     list.forEach(function (key) {
       if (incoming[key] !== undefined) return;
       if (key === 'paramsVersions') incoming[key] = [{ id: 1, createdAt: new Date().toISOString(), label: 'Импорт', params: Object.assign({}, DEFAULTS) }];
-      else if (key === 'balances') incoming[key] = {};
+      else if (key === 'balances' || key === 'accountVisibility' || key === 'reserveDebtByAccount') incoming[key] = {};
       else incoming[key] = [];
     });
+    if (incoming.eventSeq === undefined || !Number.isFinite(Number(incoming.eventSeq))) incoming.eventSeq = 0;
+    try { if (window.RentPayments && window.RentPayments.normalizeState) window.RentPayments.normalizeState(incoming); } catch (e) {}
     state = incoming;
     persist();
     location.reload();
@@ -2537,7 +3095,7 @@ let t=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-t<300&&
  window.__avg30=function(){
   const now=new Date(),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),days=[],idx={};
   for(let i=29;i>=0;i--){const d=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i));idx[d]=days.length;days.push({date:d,exp:0,inc:0})}
-  const WM=window.__incMap?window.__incMap():new Map();(getUnifiedOperations()||[]).forEach(o=>{if(o.cancelled)return;const a=Number(o.amount)||0;if(o.type==='expense'){const i=idx[String(o.date).slice(0,10)];if(i!=null)days[i].exp+=a}else if(o.type==='income'&&a>0){const ds=window.__workDates?window.__workDates(o,WM):[String(o.date).slice(0,10)];ds.forEach(dd=>{const j=idx[dd];if(j!=null)days[j].inc+=a/ds.length})}});
+  const WM=window.__incMap?window.__incMap():new Map();(getUnifiedOperations()||[]).forEach(o=>{if(o.cancelled)return;const a=Number(o.amount)||0;if(o.type==='expense'){const i=idx[String(o.date).slice(0,10)];if(i!=null)days[i].exp+=a}else if(o.type==='expenseRefund'){const i=idx[String(o.date).slice(0,10)];if(i!=null)days[i].exp-=a}else if(o.type==='income'&&a>0){const ds=window.__workDates?window.__workDates(o,WM):[String(o.date).slice(0,10)];ds.forEach(dd=>{const j=idx[dd];if(j!=null)days[j].inc+=a/ds.length})}});
   const te=days.reduce((a,d)=>a+d.exp,0),ti=days.reduce((a,d)=>a+d.inc,0),wd=days.filter(d=>d.inc>0).length;
   return {days,te,ti,wd,ed:days.filter(d=>d.exp>0).length,exp:te/30,inc:wd?ti/wd:0}};
  const MN=['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
@@ -2999,7 +3557,7 @@ let t=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-t<300&&
  const kfmt=n=>{n=Math.abs(n);return n>=1e6?(Math.round(n/1e5)/10+'').replace('.',',')+'м':n>=1000?(Math.round(n/100)/10+'').replace('.',',')+'к':String(Math.round(n))};
  const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
  function shift(s,k){const a=s.split('-').map(Number),t=new Date(a[0],a[1]-1+k,1);return ymd(new Date(t.getFullYear(),t.getMonth(),Math.min(a[2],lastDay(t.getFullYear(),t.getMonth()))))}
- const ops=()=>getUnifiedOperations().filter(o=>!o.cancelled&&o.date);
+ const ops=()=>getUnifiedOperations().filter(o=>!o.cancelled&&o.date).map(o=>o.type==='expenseRefund'?Object.assign({},o,{type:'expense',refund:true,originalType:'expenseRefund',amount:-Math.abs(Number(o.amount)||0)}):o);
  let ALL=[];
  function range(){const n=new Date(),T=ymd(n);
   if(period==='month'){const d=new Date(n.getFullYear(),n.getMonth()+mo,1),e=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));return {from:ymd(d),to:e>T?T:e,k:1,full:e<=T,vd:d}}
@@ -3030,15 +3588,15 @@ let t=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-t<300&&
    if(out.length>24)out.splice(0,out.length-24)}
   return out}
  function chart(bk,series){ /* series: [{cls,vals}] */
-  const mx=Math.max(1,...series.flatMap(s=>s.vals.map(Math.abs))),n=bk.length,single=series.length===1;
-  const avg=single?series[0].vals.reduce((a,b)=>a+b,0)/Math.max(1,n):0;
+  const mx=Math.max(1,...series.flatMap(s=>s.vals.map(v=>Math.max(0,Number(v)||0)))),n=bk.length,single=series.length===1;
+  const avg=single?series[0].vals.reduce((a,b)=>a+(Number(b)||0),0)/Math.max(1,n):0;
   const showV=n<=12,every=n>16?5:1;
   let h='<div class="an3-chart"><div class="an3-plot"><div class="an3-area">';
   [1,.75,.5,.25].forEach(f=>{h+='<div class="an3-grid" style="bottom:'+(f*100)+'%"><s>'+(mx*f>=1000?(mx*f/1000).toFixed(1).replace('.',',').replace(',0','')+'к':Math.round(mx*f))+'</s></div>'});
   if(single&&avg>0)h+='<div class="an3-avg" style="bottom:'+(avg/mx*100).toFixed(1)+'%"><u>среднее '+kfmt(avg)+'</u></div>';
   bk.forEach((b,i)=>{const t=b.date?{date:b.date,period:'all'}:{period:b.period};
    h+='<button type="button" class="an3-col an3-tap"'+tap({type:series.type||'',period:t.period,date:t.date})+' aria-label="'+esc(b.label)+'">';
-   h+='<span class="bars">'+series.map(s=>{const v=Math.abs(s.vals[i]);return '<i class="'+s.cls+'" style="height:'+(v/mx*100).toFixed(1)+'%'+(v>0?';min-height:2px':'')+'">'+((showV&&single&&v>0)?'<em class="v">'+kfmt(v)+'</em>':'')+'</i>'}).join('')+'</span></button>'});
+   h+='<span class="bars">'+series.map(s=>{const v=Math.max(0,Number(s.vals[i])||0);return '<i class="'+s.cls+'" style="height:'+(v/mx*100).toFixed(1)+'%'+(v>0?';min-height:2px':'')+'">'+((showV&&single&&v>0)?'<em class="v">'+kfmt(v)+'</em>':'')+'</i>'}).join('')+'</span></button>'});
   h+='</div></div><div class="an3-axis">'+bk.map((b,i)=>'<span>'+((i%every===0)?b.label:'')+'</span>').join('')+'</div></div>';
   return h}
  /* shared pieces */
@@ -3048,9 +3606,9 @@ let t=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-t<300&&
   const gc=groupsOf(cur,o=>searchMode?o.title:o.categoryName),gp=groupsOf(prev,o=>searchMode?o.title:o.categoryName),tot=sum(cur);
   const names=[...gc.keys()].sort((a,b)=>gc.get(b)-gc.get(a));
   if(!names.length)return '<div class="an3-empty">Нет данных за выбранный период.</div>';
-  return '<div class="an3-tbl"><div class="th"><span>'+(searchMode?'Источник':'Категория')+'</span><span>Сумма</span><span>Δ ₽</span><span>Δ %</span></div>'+names.map(nm=>{const v=gc.get(nm),p=hasPrev?(gp.get(nm)||0):null,sh=tot>0?v/tot*100:0;
+  return '<div class="an3-tbl"><div class="th"><span>'+(searchMode?'Источник':'Категория')+'</span><span>Сумма</span><span>Δ ₽</span><span>Δ %</span></div>'+names.map(nm=>{const v=gc.get(nm),p=hasPrev?(gp.get(nm)||0):null,sh=tot>0&&v>0?Math.max(0,Math.min(100,v/tot*100)):0;
    let subH='';if(type==='expense'&&!searchMode){const cc=cur.filter(o=>o.categoryName===nm),sc=groupsOf(cc,o=>o.subName||''),sp=groupsOf(prev.filter(o=>o.categoryName===nm),o=>o.subName||'');
-    if([...sc.keys()].some(k=>k)){subH=[...sc.keys()].sort((a,b)=>(a===''?1:b===''?-1:0)||sc.get(b)-sc.get(a)).map(k=>{const sv=sc.get(k),spv=hasPrev?(sp.get(k)||0):null;return '<div class="tr sub an3-tap"'+tap({type,period:hp(),cat:nm,search:''})+'><span class="nm"><b>'+esc(k||'Без подкатегории')+'</b><small>'+Math.round(v>0?sv/v*100:0)+'% категории</small></span><span class="am">'+rub(sv)+'</span><span>'+dAbs(sv,spv,up)+'</span><span>'+dPct(sv,spv,up)+'</span></div>'}).join('')}}
+    if([...sc.keys()].some(k=>k)){subH=[...sc.keys()].sort((a,b)=>(a===''?1:b===''?-1:0)||sc.get(b)-sc.get(a)).map(k=>{const sv=sc.get(k),spv=hasPrev?(sp.get(k)||0):null;return '<div class="tr sub an3-tap"'+tap({type,period:hp(),cat:nm,search:''})+'><span class="nm"><b>'+esc(k||'Без подкатегории')+'</b><small>'+Math.round(v>0&&sv>0?Math.max(0,Math.min(100,sv/v*100)):0)+'% категории</small></span><span class="am">'+rub(sv)+'</span><span>'+dAbs(sv,spv,up)+'</span><span>'+dPct(sv,spv,up)+'</span></div>'}).join('')}}
    return '<div class="tr an3-tap"'+tap({type,period:hp(),cat:searchMode?'':nm,search:searchMode?nm:''})+'><span class="nm"><b>'+esc(nm)+'</b><i style="--w:'+sh.toFixed(1)+'%"></i><small>'+Math.round(sh)+'% от всего</small></span><span class="am">'+rub(v)+'</span><span>'+dAbs(v,p,up)+'</span><span>'+dPct(v,p,up)+'</span></div>'+subH}).join('')+'</div>'}
  /* ---------- score / streak ---------- */
  function streaks(){const set=new Set(ALL.filter(o=>o.type==='income'||o.type==='expense').map(o=>o.date)),T=ST();
@@ -3225,15 +3783,16 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
  const PAL=['#0297de','#FC734D','#5fc8f5','#ffa88f','#2a6fb8','#c4472a','#a9c4e6','#8a98ad'];
  function secExp(r,pr){
   const cur=pick(['expense'],r,true),prev=pr?pick(['expense'],pr,true):[],te=sum(cur),pe=pr?sum(prev):null,dn=days(r);
+  const purchases=cur.filter(o=>!o.refund&&o.amount>0),prevPurch=prev.filter(o=>!o.refund&&o.amount>0);
   const bk=buckets(r),vals=bk.map(b=>sum(cur.filter(o=>o.date>=b.from&&o.date<=b.to)));
-  let h='<div class="an3-kg">'+kpi('Всего',rub(te),dl(te,pe,false),{type:'expense',period:hp(),cat:cat==='all'?'':cat})+kpi('В день в среднем',rub(te/dn),dl(te/dn,pr?pe/Math.max(1,days(pr)):null,false))+kpi('Операций',String(cur.length),dl(cur.length,pr?prev.length:null,false,true))+kpi('Средний чек',rub(cur.length?te/cur.length:0),dl(cur.length?te/cur.length:0,pr?(prev.length?pe/prev.length:0):null,false))+'</div>';
-  h+='<div class="an3-card">'+secHead('Динамика',period==='month'?'по дням':'по месяцам')+(te>0?chart(bk,Object.assign([{cls:'exp',vals}],{type:'expense'})):'<div class="an3-empty">Нет расходов за период.</div>')+'</div>';
+  let h='<div class="an3-kg">'+kpi('Всего',rub(te),dl(te,pe,false),{type:'expense',period:hp(),cat:cat==='all'?'':cat})+kpi('В день в среднем',rub(te/dn),dl(te/dn,pr?pe/Math.max(1,days(pr)):null,false))+kpi('Операций',String(purchases.length),dl(purchases.length,pr?prevPurch.length:null,false,true))+kpi('Средний чек',rub(purchases.length?te/purchases.length:0),dl(purchases.length?te/purchases.length:0,pr&&prevPurch.length?pe/prevPurch.length:null,false))+'</div>';
+  h+='<div class="an3-card">'+secHead('Динамика',period==='month'?'по дням':'по месяцам')+(purchases.length||te>0?chart(bk,Object.assign([{cls:'exp',vals}],{type:'expense'})):'<div class="an3-empty">Нет расходов за период.</div>')+'</div>';
   h+=avg30Card('exp');
-  const gc=groupsOf(cur,o=>o.categoryName),names=[...gc.keys()].sort((a,b)=>gc.get(b)-gc.get(a));
+  const gc=groupsOf(cur,o=>o.categoryName),names=[...gc.keys()].filter(k=>gc.get(k)>0).sort((a,b)=>gc.get(b)-gc.get(a));
   if(names.length){const top=names.slice(0,5),rest=te-top.reduce((a,k)=>a+gc.get(k),0);
-   h+='<div class="an3-card">'+secHead('Структура расходов')+'<div class="an3-stack">'+top.map((k,i)=>'<i style="flex:'+gc.get(k)+';background:'+PAL[i]+'"></i>').join('')+(rest>0?'<i style="flex:'+rest+';background:'+PAL[7]+'"></i>':'')+'</div><div class="an3-lg">'+top.map((k,i)=>'<span><i style="background:'+PAL[i]+'"></i>'+esc(k)+' '+Math.round(gc.get(k)/te*100)+'%</span>').join('')+(rest>0?'<span><i style="background:'+PAL[7]+'"></i>Прочее '+Math.round(rest/te*100)+'%</span>':'')+'</div></div>'}
+   h+='<div class="an3-card">'+secHead('Структура расходов')+'<div class="an3-stack">'+top.map((k,i)=>'<i style="flex:'+gc.get(k)+';background:'+PAL[i]+'"></i>').join('')+(rest>0?'<i style="flex:'+rest+';background:'+PAL[7]+'"></i>':'')+'</div><div class="an3-lg">'+top.map((k,i)=>'<span><i style="background:'+PAL[i]+'"></i>'+esc(k)+' '+Math.round(te>0?gc.get(k)/te*100:0)+'%</span>').join('')+(rest>0?'<span><i style="background:'+PAL[7]+'"></i>Прочее '+Math.round(te>0?rest/te*100:0)+'%</span>':'')+'</div></div>'}
   h+='<div class="an3-card">'+secHead('Категории','нажмите — операции')+catTable(cur,prev,!!pr,'expense',false,false)+'</div>';
-  const big=cur.slice().sort((a,b)=>b.amount-a.amount).slice(0,3);
+  const big=purchases.slice().sort((a,b)=>b.amount-a.amount).slice(0,3);
   if(big.length)h+='<div class="an3-card">'+secHead('Крупные покупки')+big.map(o=>'<div class="an3-op an3-tap"'+tap({type:'expense',period:'all',cat:o.categoryName,date:o.date})+'><span><b>'+esc(o.categoryName)+'</b><small>'+o.date.split('-').reverse().join('.')+(o.detail?' · '+esc(String(o.detail).split(' · ').slice(1).join(' · ')||String(o.detail).split(' · ')[0]):'')+'</small></span><em class="neg">−'+fmt(o.amount)+'</em></div>').join('')+'</div>';
   return h}
  /* ---------- CASH FLOW ---------- */
@@ -3248,7 +3807,7 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
   let h='<div class="an3-kg">'+kpi('Поступления',rub(tin),dl(tin,pin,true))+kpi('Списания',rub(tout),dl(tout,pout,false))+kpi('Итог периода',(net<0?'−':'+')+fmt(Math.abs(net)),dl(net,pr?pin-pout:null,true))+kpi('Остаток на конец',useBal?'≈ '+rub(endBal):'—',useBal&&startBal!==null?'<em class="an3-d">на начало ≈ '+rub(startBal)+'</em>':'<em class="an3-d">выберите «Все счета»</em>')+'</div>';
   h+='<div class="an3-card">'+secHead('Поступления и списания',period==='month'?'по дням':'по месяцам')+((tin+tout)>0?chart(bk,Object.assign([{cls:'inc',vals:bk.map(b=>b.i)},{cls:'exp',vals:bk.map(b=>b.o)}],{type:''})):'<div class="an3-empty">Нет движений за период.</div>')+'<div class="an3-lg"><span><i style="background:#0297de"></i>Поступления</span><span><i style="background:#FC734D"></i>Списания</span></div></div>';
   const rows=bk.slice().reverse().filter(b=>b.i||b.o);
-  if(rows.length)h+='<div class="an3-card">'+secHead('По '+(period==='month'?'дням':'месяцам'),useBal?'остаток ≈ расчётный':'')+'<div class="an3-tbl cf"><div class="th"><span>'+(period==='month'?'День':'Месяц')+'</span><span>Пост.</span><span>Спис.</span><span>Итог</span>'+(useBal?'<span>Остаток</span>':'')+'</div>'+rows.map(b=>{const nn=b.i-b.o;return '<div class="tr an3-tap'+(useBal?' b5':'')+'"'+tap(b.date?{period:'all',date:b.date}:{period:b.period})+'><span class="nm"><b>'+(b.date?Number(b.date.slice(8))+' '+MG[Number(b.date.slice(5,7))-1]:MS[b.m]+(b.yy?' '+String(b.yy).slice(2):''))+'</b></span><span class="pos">'+kfmt(b.i)+'</span><span class="neg">'+kfmt(b.o)+'</span><span class="'+(nn<0?'neg':'pos')+'">'+(nn<0?'−':'+')+kfmt(nn)+'</span>'+(useBal?'<span>'+kfmt(balAt(b.to))+'</span>':'')+'</div>'}).join('')+'</div></div>';
+  if(rows.length)h+='<div class="an3-card">'+secHead('По '+(period==='month'?'дням':'месяцам'),useBal?'остаток ≈ расчётный':'')+'<div class="an3-tbl cf"><div class="th"><span>'+(period==='month'?'День':'Месяц')+'</span><span>Пост.</span><span>Спис.</span><span>Итог</span>'+(useBal?'<span>Остаток</span>':'')+'</div>'+rows.map(b=>{const nn=b.i-b.o;return '<div class="tr an3-tap'+(useBal?' b5':'')+'"'+tap(b.date?{period:'all',date:b.date}:{period:b.period})+'><span class="nm"><b>'+(b.date?Number(b.date.slice(8))+' '+MG[Number(b.date.slice(5,7))-1]:MS[b.m]+(b.yy?' '+String(b.yy).slice(2):''))+'</b></span><span class="pos">'+kfmt(b.i)+'</span><span class="'+(b.o<0?'pos':'neg')+'">'+(b.o<0?'+':'')+kfmt(b.o)+'</span><span class="'+(nn<0?'neg':'pos')+'">'+(nn<0?'−':'+')+kfmt(nn)+'</span>'+(useBal?'<span>'+kfmt(balAt(b.to))+'</span>':'')+'</div>'}).join('')+'</div></div>';
   return h}
 
  /* ---------- BUDGET ---------- */
@@ -3292,14 +3851,14 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
   if(!list.length)return '<div class="an3-empty">Нет данных.</div>';
   const mx=Math.max(1,...list.map(x=>Math.max(x.fact,x.lim)));
   return '<div class="an3-tbl bud"><div class="th"><span>Категория</span><span>Факт</span><span>Лимит</span><span>'+(withState?'Остаток':'')+'</span></div>'+list.slice().sort((a,b)=>(b.lim?b.fact/b.lim:-1)-(a.lim?a.fact/a.lim:-1)||b.fact-a.fact).map(x=>{
-   const st=withState?rowState(x,el||1,tot||0):'none',u=x.lim>0?Math.min(100,x.fact/x.lim*100):Math.min(100,x.fact/mx*100),rest=x.lim-x.fact;
+   const st=withState?rowState(x,el||1,tot||0):'none',u=Math.max(0,Math.min(100,x.lim>0?x.fact/x.lim*100:x.fact/mx*100)),rest=x.lim-x.fact;
    const sm=(x.lim>0?Math.round(x.fact/x.lim*100)+'% лимита':'без лимита')+(x.prev!==null?' · было '+kfmt(x.prev):'');
    return '<div class="tr an3-tap" '+tap({type:'expense',period:hp(),cat:x.name}).trim()+'><span class="nm"><b>'+esc(x.name)+'</b><i class="bd '+st+'" style="--w:'+u.toFixed(1)+'%"></i><small>'+sm+'</small></span><span class="am">'+rub(x.fact)+'</span><span class="am">'+(x.id?'<button type="button" class="bd-lim" data-an3-lim="'+esc(x.id)+'" data-name="'+esc(x.name)+'">'+(x.lim>0?kfmt(x.lim):'＋')+'</button>':'—')+'</span><span class="'+(withState?(rest<0?'neg':'pos'):'')+'">'+(withState?(rest<0?'−':'')+kfmt(Math.abs(rest)):'')+'</span></div>'}).join('')+'</div>'}
  function budChart(r,limited,lim,fc,dim){
   if(period==='month'){
    const n=days(r),names=new Set(limited.map(x=>x.name)),ex=pick(['expense'],r,false).filter(o=>names.has(o.categoryName));
    let cum=0;const pts=[0];for(let d=1;d<=n;d++){const ds=r.from.slice(0,8)+pad(d);cum+=sum(ex.filter(o=>o.date===ds));pts.push(cum)}
-   const mx=Math.max(lim,cum,fc||0)*1.08||1,X=d=>(d/dim*300).toFixed(1),Y=v=>(112-v/mx*104).toFixed(1);
+   const mx=Math.max(1,lim,cum,fc||0)*1.08,X=d=>(d/dim*300).toFixed(1),Y=v=>(112-v/mx*104).toFixed(1);
    const path=pts.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' '),over=cum>lim;
    return '<div class="an3-bdc"><svg viewBox="0 0 300 120" preserveAspectRatio="none"><defs><linearGradient id="bdA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(over?'#FC734D':'#0297DE')+'" stop-opacity=".35"/><stop offset="1" stop-color="'+(over?'#FC734D':'#0297DE')+'" stop-opacity="0"/></linearGradient></defs>'
     +'<line x1="0" y1="'+Y(lim)+'" x2="300" y2="'+Y(lim)+'" stroke="#FC734D" stroke-width="1.2" stroke-dasharray="4 3"/>'
@@ -3308,8 +3867,8 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
     +'<path d="'+path+' L'+X(n)+' 112 L0 112 Z" fill="url(#bdA)"/><path d="'+path+'" stroke="'+(over?'#FC734D':'#37b6f5')+'" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg></div>'
     +'<div class="an3-lg"><span><i style="background:#37b6f5"></i>Факт</span><span><i style="background:#8ea0bd"></i>Равномерный темп</span><span><i style="background:#FC734D"></i>Лимит '+kfmt(lim)+'</span></div>'}
   const lm=lim/Math.max(1,monthsIn(r)),names=new Set(limited.map(x=>x.name)),ex=pick(['expense'],r,false).filter(o=>names.has(o.categoryName));
-  const bk=buckets(r),vals=bk.map(b=>sum(ex.filter(o=>o.date>=b.from&&o.date<=b.to))),mx=Math.max(lm,...vals)*1.1||1,every=bk.length>16?5:1;
-  return '<div class="an3-chart"><div class="an3-plot"><div class="an3-area"><div class="an3-avg bdl" style="bottom:'+(lm/mx*100).toFixed(1)+'%"><u>лимит '+kfmt(lm)+'</u></div>'+bk.map((b,i)=>'<button type="button" class="an3-col an3-tap"'+tap({type:'expense',period:b.period})+' aria-label="'+esc(b.label)+'"><span class="bars"><i class="'+(vals[i]>lm?'exp':'inc')+'" style="height:'+(vals[i]/mx*100).toFixed(1)+'%'+(vals[i]>0?';min-height:2px':'')+'">'+(bk.length<=12&&vals[i]>0?'<em class="v">'+kfmt(vals[i])+'</em>':'')+'</i></span></button>').join('')+'</div></div><div class="an3-axis">'+bk.map((b,i)=>'<span>'+((i%every===0)?b.label:'')+'</span>').join('')+'</div></div>'}
+  const bk=buckets(r),vals=bk.map(b=>sum(ex.filter(o=>o.date>=b.from&&o.date<=b.to))),mx=Math.max(1,lm,...vals.map(v=>Math.max(0,Number(v)||0)))*1.1,every=bk.length>16?5:1;
+  return '<div class="an3-chart"><div class="an3-plot"><div class="an3-area"><div class="an3-avg bdl" style="bottom:'+(lm/mx*100).toFixed(1)+'%"><u>лимит '+kfmt(lm)+'</u></div>'+bk.map((b,i)=>{const v=Math.max(0,Number(vals[i])||0);return '<button type="button" class="an3-col an3-tap"'+tap({type:'expense',period:b.period})+' aria-label="'+esc(b.label)+'"><span class="bars"><i class="'+(vals[i]>lm?'exp':'inc')+'" style="height:'+(v/mx*100).toFixed(1)+'%'+(v>0?';min-height:2px':'')+'">'+(bk.length<=12&&v>0?'<em class="v">'+kfmt(v)+'</em>':'')+'</i></span></button>'}).join('')+'</div></div><div class="an3-axis">'+bk.map((b,i)=>'<span>'+((i%every===0)?b.label:'')+'</span>').join('')+'</div></div>'}
  /* limit editing */
  function applyBudget(){state.monthlyBudget=state.monthlyBudget||{};
   const total=budItems().reduce((a,i)=>a+limOf(i.id),0);if(total>0)state.monthlyExpenses=Math.max(1,Math.round(total));
@@ -3845,17 +4404,31 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  /* ---- план / факт распределения по счетам ---- */
  const P_LIFE=['cushion','obligations','wants','investments','charity','Залог'];
  function pWeights(total,weights){total=Math.max(0,Math.round(Number(total)||0));const sum=(weights||[]).reduce((a,b)=>a+(Number(b)||0),0);if(!sum)return (weights||[]).map(()=>0);const exact=weights.map(w=>total*Math.max(0,Number(w)||0)/sum),out=exact.map(Math.floor);let left=total-out.reduce((a,b)=>a+b,0);exact.map((x,i)=>[i,x-out[i]]).sort((a,b)=>b[1]-a[1]).slice(0,left).forEach(([i])=>{out[i]++});return out}
- function planCtx(date){
+ function planCtx(date,asOfEventSeq){
   const cur=()=>{let mode=null;try{const h=window.getHomeFinancialModeData&&window.getHomeFinancialModeData();mode=h&&h.mode}catch(e){}
    if(!mode&&state.financialModes)mode=state.financialModes[1]||Object.values(state.financialModes)[0]||null;
    return {mode,buffer:Number(state.balances&&state.balances.buffer)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0,reserveDebtByAccount:state.reserveDebtByAccount||{},rentSaved:Number(state.balances&&state.balances.rent)||0}};
-  if(!date||date>=ST())return cur();
+  const opDate=(function(){const s=String(date||'DATE');const p=s.split('-').map(Number);if(p.length===3){const d=new Date(p[0],p[1]-1,p[2]);if(d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2])return s}return ST()})();
+  const targetMonth=window.RentPayments&&window.RentPayments.monthAfter?window.RentPayments.monthAfter(opDate):'';
+  const finish=(ctx,allowBalanceProof)=>{
+   let fallbackTarget=0;try{const p=currentVersion().params;fallbackTarget=Number(p.rentTarget)||0}catch(e){}
+   const rt=Math.max(0,Number(ctx.mode&&ctx.mode.rent)||fallbackTarget);
+   let cov=null;
+   try{cov=window.RentPayments&&window.RentPayments.coverageAt?window.RentPayments.coverageAt({month:targetMonth,operationDate:opDate,asOfEventSeq:asOfEventSeq!=null?asOfEventSeq:null,rentSaved:Number(ctx.rentSaved)||0,rentTarget:rt,allowBalanceProof:!!allowBalanceProof}):null}catch(e){}
+   ctx.rentTargetMonth=targetMonth;
+   ctx.rentCovered=!!(cov&&cov.covered);
+   ctx.rentCoverageSource=cov?cov.source:null;
+   ctx.rentCoveredByPaymentId=cov?cov.paymentId:null;
+   return ctx;
+  };
+  if(!date||opDate>=ST())return finish(cur(),true);
   let rec=null,recIdx=-1;
-  (state.records||[]).forEach((r,i)=>{if(!r||r.cancelled||r.status==='cancelled'||!r.date||r.date>date)return;const m=r.scenarioParams&&r.scenarioParams.stages?r.scenarioParams:null;if(!m)return;if(!rec||r.date>rec.date||(r.date===rec.date&&i>recIdx)){rec=r;recIdx=i}});
-  if(!rec)return cur();
+  (state.records||[]).forEach((r,i)=>{if(!r||r.cancelled||r.status==='cancelled'||!r.date||r.date>opDate)return;const m=r.scenarioParams&&r.scenarioParams.stages?r.scenarioParams:null;if(!m)return;if(!rec||r.date>rec.date||(r.date===rec.date&&i>recIdx)){rec=r;recIdx=i}});
+  if(!rec){const ctx=cur();ctx.rentSaved=0;return finish(ctx,false)}
   const after=rec.balanceAfter&&rec.balanceAfter.balances;
-  if(rec.date<date&&after)return {mode:rec.scenarioParams,buffer:Number(after.buffer)||0,reserveDebt:Number(after.reserveDebt)||0,reserveDebtByAccount:(rec.balanceAfter&&rec.balanceAfter.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(after.rent)||0};
-  return {mode:rec.scenarioParams,buffer:Number(rec.buffer)||0,reserveDebt:Number(rec.debt)||0,reserveDebtByAccount:(rec.balanceBefore&&rec.balanceBefore.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(rec.rentSaved)||0}}
+  if(rec.date<opDate&&after)return finish({mode:rec.scenarioParams,buffer:Number(after.buffer)||0,reserveDebt:Number(after.reserveDebt)||0,reserveDebtByAccount:(rec.balanceAfter&&rec.balanceAfter.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(after.rent)||0},false);
+  return finish({mode:rec.scenarioParams,buffer:Number(rec.buffer)||0,reserveDebt:Number(rec.debt)||0,reserveDebtByAccount:(rec.balanceBefore&&rec.balanceBefore.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(rec.rentSaved)||0},false)
+ }
  function reserveSplit(amount,map){
   const norm={};Object.keys(map||{}).forEach(k=>{if(!k||k==='buffer'||k==='reserveDebt'||(Number(map[k])||0)<=0)return;const key=k==='other'?'buffer':k;norm[key]=(norm[key]||0)+(Number(map[k])||0)});
   const keys=Object.keys(norm);
@@ -3863,10 +4436,10 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const parts=pWeights(amount,keys.map(k=>norm[k]));
   return keys.map((k,i)=>[k,parts[i]]).filter(([,v])=>v>0);
  }
- function planSplitLegacy(a){
+ function planSplitLegacy(a,ctx){
   const p=currentVersion().params,pc=k=>(Number(p[k])||0)/100,out=[],rd=Math.round;
   const split=(base,keys)=>{let used=0;return keys.map((k,i)=>{const v=i===keys.length-1?base-used:rd(base*pc(k));used+=v;return v})};
-  const rentDone=(Number(state.balances.rent)||0)>=(Number(p.rentTarget)||0);
+  const rentDone=!!(ctx&&ctx.rentCovered);
   if(!rentDone){const [rt,bf]=split(a,['rentShare','lifeShare']);out.push(['rent',rt],['buffer',bf]);return out}
   const buf=rd(a*pc('bufferAfterRent')),rest=a-buf;out.push(['buffer',buf]);
   const [w,o,iv,cu,ch]=split(rest,['wants','obligations','investments','cushion','charity']);
@@ -3874,7 +4447,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   out.push(['wantsLarge',lg],['wantsSmall',sm],['alimony',al],['people',pe],['banks',bk],['investments',iv],['cushion',cu],['charity',ch]);return out}
  function planSplit(a,ctx){
   const m=ctx&&ctx.mode;
-  if(!m||!m.stages||typeof m.stages!=='object')return planSplitLegacy(a);
+  if(!m||!m.stages||typeof m.stages!=='object')return planSplitLegacy(a,ctx);
   a=Math.max(0,Number(a)||0);if(a<=0)return [];
   const out=new Map(),add=(k,v)=>{if(v>0)out.set(k,(out.get(k)||0)+v)},rd=Math.round;
   const bufferStart=Math.max(0,Number(ctx.buffer)||0),bufferTarget=Math.max(0,Number(m.buffer)||0);
@@ -3883,7 +4456,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   let remaining=a,bufferPart=0,rent=0,reservePay=0,lifeAmount=0;
   const fillBuffer=want=>{const amount=Math.min(Math.max(0,rd(want)),Math.max(0,bufferTarget-bufferStart-bufferPart));bufferPart+=amount;return amount};
   const applyAfterRent=()=>{const stage=reserveDebt>0?m.stages.debt:m.stages.clear;if(!stage)return;const base=remaining,bufferBudget=rd(base*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const debtBudget=rd(base*(Number(stage[2])||0)/100)+overflow;reservePay=Math.min(reserveDebt,debtBudget,remaining);remaining-=reservePay;lifeAmount+=remaining;remaining=0};
-  if(rentTarget<=0||rentSaved>=rentTarget)applyAfterRent();
+  if(rentTarget<=0||(ctx&&ctx.rentCovered))applyAfterRent();
   else{const stage=m.stages.rent||[0,100,0,0],bufferBudget=rd(a*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const rentBudget=rd(a*(Number(stage[1])||0)/100)+overflow;rent=Math.min(Math.max(0,rentTarget-rentSaved),rentBudget,remaining);remaining-=rent;if(rentSaved+rent>=rentTarget&&remaining>0)applyAfterRent()}
   if(remaining>0){lifeAmount+=remaining;remaining=0}
   add('buffer',bufferPart);add('rent',rent);reserveSplit(reservePay,ctx.reserveDebtByAccount).forEach(([k,v])=>add(k,v));
@@ -3902,7 +4475,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const reserveRec=o=>{const m=/^allocation_([^_]+)_(\d+)_/.exec(String(o.id||''));if(!m)return null;const rec=(state.records||[]).find(r=>String(r.id)===String(m[1]));const it=rec&&Array.isArray(rec.items)?rec.items[Number(m[2])]:null;return it&&it.name==='Возврат в резервы'?rec:null};
   ALL.forEach(o=>{if(!inR(o,R))return;
    if(o.type==='allocation'){if(o.title==='Возврат в резервы'||o.accountKey==='Возврат в резервы'){const rec=reserveRec(o);reserveSplit(o.amount,rec&&rec.reserveAllocation).forEach(([k,v])=>{add(fact,k,v);add(plan,k,v)})}else{add(fact,o.accountKey,o.amount);add(plan,o.accountKey,o.amount)}}
-   else if(o.type==='income'){inc+=o.amount;if(o.simpleIncome){simple+=o.amount;add(fact,o.accountKey,o.amount);planSplit(o.amount,planCtx(o.date)).forEach(([k,v])=>add(plan,k,v))}}});
+   else if(o.type==='income'){inc+=o.amount;if(o.simpleIncome){simple+=o.amount;add(fact,o.accountKey,o.amount);planSplit(o.amount,planCtx(o.date,o.eventSeq!=null?o.eventSeq:null)).forEach(([k,v])=>add(plan,k,v))}}});
   const flows=new Map();
   (state.transfers||[]).forEach(x=>{if(x.type!=='transfer'||x.reversedAt||x.cancelledAt||!x.date||x.date<from||x.date>to)return;const a=Number(x.amount)||0;add(fact,x.fromKey,-a);add(fact,x.toKey,a);const k=x.fromKey+'>'+x.toKey;flows.set(k,(flows.get(k)||0)+a)});
   const keys=[...accountOptions().map(o=>o[1]),...Object.keys(plan),...Object.keys(fact)].filter((k,i,a)=>a.indexOf(k)===i).filter(k=>k!=='reserveDebt').filter(k=>Math.abs(plan[k]||0)>=1||Math.abs(fact[k]||0)>=1);
@@ -3932,7 +4505,9 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const bp=currentVersion().params,bm=(function(){try{return (window.getHomeFinancialModeData&&window.getHomeFinancialModeData().mode)||{}}catch(e){return {}}})(),bb=accountBalance('buffer'),bt=Number(bm.buffer)||Number(bp.bufferTarget)||0;
   if(bt>0&&bb>bt*1.5)push('tip','Буфер выше цели: '+rub(bb)+' при цели '+rub(bt),'Излишек можно направить на цели из режима: подушку, обязательства или хотелки.');
   const rentRow=rows.find(x=>x.k==='rent'),rt=Number(bm.rent)||Number(bp.rentTarget)||0;
-  if(rt>0&&(rentRow||accountBalance('rent')>0)){const rb=accountBalance('rent'),q=pc(Math.min(1,rb/rt));if(q<100)push(q<50?'warn':'tip','Аренда накоплена на '+q+'%','Сейчас '+rub(rb)+' из '+rub(rt)+'. Пока аренда не собрана, режим направляет в неё основную часть дохода.')}
+  if(rt>0){const rb=accountBalance('rent');let cov=null;try{cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(rt,rb):null}catch(e){}
+   if(cov&&cov.covered&&cov.source==='payment'){const p=window.RentPayments.activePaymentForMonth?window.RentPayments.activePaymentForMonth(cov.month):null;push('good','Аренда за '+window.RentPayments.monthLabel(cov.month)+' оплачена','Оплата от '+(p?String(p.paidDate).slice(8,10)+'.'+String(p.paidDate).slice(5,7)+'.'+String(p.paidDate).slice(0,4):'—')+'. Баланс конверта «Аренда»: '+rub(rb)+', дальнейшие периоды копят следующий месяц.')}
+   else if(rentRow||rb>0||(cov&&cov.covered)){const q=pc(Math.min(1,Math.max(0,cov&&cov.covered?1:rb/rt)));if(q<100)push(q<50?'warn':'tip','Аренда накоплена на '+q+'%','Сейчас '+rub(rb)+' из '+rub(rt)+'. Пока аренда не собрана, режим направляет в неё основную часть дохода.')}}
   const tr=[...D.flows].sort((a,b)=>b[1]-a[1]),trSum=tr.reduce((a,x)=>a+x[1],0);
   if(tr.length){const[f,t]=tr[0][0].split('>');push('tip','Крупнее всего перевод «'+(D.names[f]||f)+'» → «'+(D.names[t]||t)+'»: '+rub(tr[0][1]),'Всего за период переведено '+rub(trSum)+(tr.length>1?' по '+tr.length+' направлениям':'')+'. Именно переводы чаще всего уводят распределение от плана.')}
   if(inc>0&&D.simple/inc>=0.3)push('tip',pc(D.simple/inc)+'% дохода внесено без распределения','Для них план считается по процентам режима условно. Чтобы деньги сразу шли по счетам, вносите доход через «+» → «Доход → Рассчитать и распределить».');
@@ -4065,7 +4640,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const ix={};days.forEach((d,i)=>ix[d.date]=i);const cats=new Map();let big=null,ti=0,te=0,ni=0,ne=0;
   ALL.forEach(o=>{const i=ix[o.date];if(i==null)return;
    if(o.type==='income'){days[i].inc+=o.amount;ti+=o.amount;ni++}
-   else if(o.type==='expense'){days[i].exp+=o.amount;te+=o.amount;ne++;const k=o.categoryName||'Без категории';cats.set(k,(cats.get(k)||0)+o.amount);if(!big||o.amount>big.amount)big=o}});
+   else if(o.type==='expense'){days[i].exp+=o.amount;te+=o.amount;if(!o.refund&&o.amount>0){ne++;const k=o.categoryName||'Без категории';cats.set(k,(cats.get(k)||0)+o.amount);if(!big||o.amount>big.amount)big=o}}});
   const wd=window.__wdSet?window.__wdSet(ALL.filter(o=>o.type==='income'&&ix[o.date]!=null)).size:days.filter(d=>d.inc>0).length,SA=window.__shf;let sh={n:0,h:0,eff:null,per:null};
   try{const l=SA.inRange(R.from,R.to),c=l.map(x=>SA.calc(x)).filter(Boolean);sh.n=l.length;sh.h=c.reduce((a,x)=>a+(x.total||0),0)/60;const lk=c.filter(x=>x.linked&&x.eff!=null);if(lk.length){const p=lk.reduce((a,x)=>a+x.payout-x.exp,0),hh=lk.reduce((a,x)=>a+x.total/60,0);sh.eff=hh>0?p/hh:null;const wl=lk.reduce((a,x)=>a+x.work/60,0),pw=lk.reduce((a,x)=>a+x.payout,0);sh.per=wl>0?pw/wl:null}}catch(e){}
   return {days,ti,te,ni,ne,wd,avg:wd?ti/wd:0,cats,ppl:peopleAgg(R,false).filter(e=>e.n!=='Без тега').sort((a,b)=>b.s-a.s),big,sh,
@@ -4073,7 +4648,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function wkText(D,P,R){
   const L=[];L.push('Неделя '+D.lab);L.push('Доход: '+rub(D.ti)+' ('+D.wd+' раб. дн., '+rub(D.avg)+' за день)');L.push('Расходы: '+rub(D.te));L.push('Остаток: '+(D.ti-D.te>=0?'+':'−')+rub(Math.abs(D.ti-D.te)));
   if(D.sh.n)L.push('Смены: '+D.sh.n+', '+D.sh.h.toFixed(1).replace('.',',')+' ч'+(D.sh.per!=null?', рабочий час '+rub(D.sh.per):'')+(D.sh.eff!=null?', эффективный '+rub(D.sh.eff):''));
-  const top=[...D.cats.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);if(top.length)L.push('Больше всего потрачено: '+top.map(x=>x[0]+' '+rub(x[1])).join(', '));
+  const top=[...D.cats.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);if(top.length)L.push('Больше всего потрачено: '+top.map(x=>x[0]+' '+rub(x[1])).join(', '));
   if(D.ppl.length)L.push('С кем работал: '+D.ppl.map(x=>x.n+' '+rub(x.s)+' ('+x.c+')').join(', '));
   L.push('К прошлой неделе: доход '+(D.ti>=P.ti?'+':'−')+rub(Math.abs(D.ti-P.ti))+', расходы '+(D.te>=P.te?'+':'−')+rub(Math.abs(D.te-P.te)));return L.join('\n')}
  function secWk(){
@@ -4089,7 +4664,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   D.days.forEach((d,i)=>{const bx=L+i*bw,w=bw*.34;if(d.inc>0)g+='<rect x="'+(bx+bw*.12)+'" y="'+y(d.inc)+'" width="'+w+'" height="'+(T+ph-y(d.inc))+'" rx="2" fill="#0297DE"/>';if(d.exp>0)g+='<rect x="'+(bx+bw*.12+w+2)+'" y="'+y(d.exp)+'" width="'+w+'" height="'+(T+ph-y(d.exp))+'" rx="2" fill="#FC734D"/>';g+='<text x="'+(bx+bw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+WN[i]+'</text>'});
   h+='<div class="an3-card">'+secHead('По дням','доходы и расходы')+'<div style="display:flex;gap:14px;font-size:11px;color:#8fa6c4;margin:2px 0 8px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#0297DE;margin-right:5px"></i>доход</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#FC734D;margin-right:5px"></i>расход</span></div><div class="st-chart"><svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg></div></div>';
   /* categories */
-  const top=[...D.cats.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const top=[...D.cats.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+='<div class="an3-card">'+secHead('На что ушло','топ категорий')+top.map(([k,v])=>{const pv=P.cats.get(k)||0,df=v-pv;return '<div class="ppl-r"><div class="ppl-t"><b>'+esc(k)+'</b><em>'+rub(v)+'</em></div><i style="--w:'+(v/top[0][1]*100).toFixed(0)+'%"></i><small>'+Math.round(v/Math.max(1,D.te)*100)+'% расходов · '+(P.te?(df>=0?'▲ +':'▼ −')+rub(Math.abs(df))+' к прошлой':'прошлая неделя без расходов')+'</small></div>'}).join('')+'</div>';
   /* people */
   if(D.ppl.length)h+='<div class="an3-card">'+secHead('С кем работал','за неделю')+D.ppl.map(x=>'<div class="ppl-r"><div class="ppl-t"><b>#'+esc(x.n)+'</b><em>'+rub(x.s)+'</em></div><small>'+x.c+' '+smPl(x.c)+' · в среднем '+(x.c?rub(x.s/x.c):'—')+' за смену'+(x.x?' · <span title="Доход с этим тегом не привязан ни к одной смене: например, услуга или смена без отметки">'+x.x+' '+dPl(x.x)+' вне смен · '+rub(x.xs)+'</span>':'')+'</small></div>').join('')+'</div>';
@@ -4868,7 +5443,8 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function fmStage(){let m=null;try{m=window.getHomeFinancialModeData&&window.getHomeFinancialModeData()}catch(e){}
   const mode=m&&m.mode;let rentTarget=mode&&Number(mode.rent)>0?Number(mode.rent):0;
   if(!(rentTarget>0)){try{rentTarget=Number(currentVersion().params.rentTarget)||0}catch(e){}}
-  const rentSaved=Math.min(rentTarget,Math.max(0,Number(state.balances&&state.balances.rent)||0)),rentDone=rentTarget<=0||rentSaved>=rentTarget;
+  let rentSaved=Math.min(rentTarget,Math.max(0,Number(state.balances&&state.balances.rent)||0)),rentDone=rentTarget<=0||rentSaved>=rentTarget;
+  if(!rentDone&&rentTarget>0){try{const cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(rentTarget,rentSaved):null;if(cov&&cov.covered){rentDone=true;rentSaved=rentTarget}}catch(e){}}
   const reserveDebt=Math.max(0,Math.round(Number(state.balances&&state.balances.reserveDebt)||0));
   const stage=!rentDone?'rent':reserveDebt>0?'debt':'clear';
   const cfg=mode&&mode.stages&&mode.stages[stage],reserveShare=stage==='debt'&&cfg?Number(cfg[2])||0:0;
@@ -5087,8 +5663,10 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function paintTile(cfg){
   const tile=$(cfg.tileId),pctEl=$(cfg.pctId),meter=$(cfg.meterId);
   if(!tile||!pctEl||!meter)return;
-  const balance=Math.max(0,Number((state.balances||{})[cfg.key])||0);
+  let balance=Math.max(0,Number((state.balances||{})[cfg.key])||0);
   const target=cfg.target();
+  let covered=false;
+  if(cfg.key==='rent'&&target>0){try{const cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(target,balance):null;if(cov&&cov.covered){covered=true;if(cov.source==='payment')balance=Math.max(balance,target)}}catch(e){}}
   const ratio=target>0?Math.max(0,Math.min(1,balance/target)):0;
   const pct=Math.round(ratio*100);
   const full=target>0&&ratio>=1;
@@ -5107,7 +5685,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   meter.setAttribute('aria-valuenow',String(pct));
   tile.classList.toggle('has-fill',lit>0);
   tile.classList.toggle('is-full',full);
-  tile.setAttribute('aria-label',full?cfg.label+' накоплена. Открыть счета':cfg.label+': накоплено '+pct+'%. Открыть счета');
+  tile.setAttribute('aria-label',full?(cfg.key==='rent'&&covered?'Аренда оплачена. Открыть счета':cfg.label+' накоплена. Открыть счета'):cfg.label+': накоплено '+pct+'%. Открыть счета');
  }
  function render(){
   paintTile({tileId:'homeRentTile',pctId:'dashRentPct',meterId:'dashRentMeter',sprayId:'dashRentSpray',key:'rent',label:'Аренда',target:rentTarget});

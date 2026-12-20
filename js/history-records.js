@@ -1,7 +1,7 @@
 (function(){
  const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
  const PERIOD={all:'Всё время',month:'Этот месяц',prev:'Прошлый месяц',quarter:'Последние 3 месяца',year:'Этот год'};
- const TYPE={income:'Доходы',expense:'Расходы',transfer:'Переводы',borrowing:'Получение займа',debtPayment:'Погашение долга',lending:'Выдача займа',debtReceived:'Получение возврата',allocation:'Распределения',adjustment:'Корректировки'};
+ const TYPE={income:'Доходы',expense:'Расходы',expenseRefund:'Возвраты расходов',transfer:'Переводы',borrowing:'Получение займа',debtPayment:'Погашение долга',lending:'Выдача займа',debtReceived:'Получение возврата',allocation:'Распределения',adjustment:'Корректировки'};
  const YML=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],ymLab=v=>{const a=String(v).slice(3).split('-');return (YML[Number(a[1])-1]||'')+' '+a[0]};
  function range(v){const n=new Date(),y=n.getFullYear(),m=n.getMonth();if(/^ym:/.test(v)){const a=v.slice(3).split('-').map(Number);return [ymd(new Date(a[0],a[1]-1,1)),ymd(new Date(a[0],a[1],0))]}if(v==='month')return [ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))];if(v==='prev')return [ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))];if(v==='quarter')return [ymd(new Date(y,m-2,1)),ymd(new Date(y,m+1,0))];if(v==='year')return [ymd(new Date(y,0,1)),ymd(new Date(y,11,31))];return null}
  window.__inHistoryPeriod=function(date){const sel=$('operationPeriodFilter'),r=range(sel?sel.value:'all');if(!r)return true;return !!date&&date>=r[0]&&date<=r[1]};

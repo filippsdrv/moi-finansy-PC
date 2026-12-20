@@ -13,17 +13,17 @@
  function paramTarget(key){try{return Math.max(0,Number(currentVersion().params[key])||0)}catch(e){return 0}}
  function accountTarget(key){try{const d=window.getHomeFinancialModeData&&window.getHomeFinancialModeData();if(d&&d.mode){if(key==='buffer')return Math.max(0,Number(d.mode.buffer)||0);if(key==='rent')return Math.max(0,Number(d.mode.rent)||0)}if(key==='cushion')return Math.max(0,Number((d&&d.expenses)||state.monthlyExpenses)||0)}catch(e){}
   return key==='cushion'?(Number(state.monthlyExpenses)||0):paramTarget(key==='buffer'?'bufferTarget':'rentTarget')}
- function progressBlock(a,target,kind){if(!(target>0))return '';
+ function progressBlock(a,target,kind,covered){if(!(target>0))return '';
   const ratio=Math.max(0,Math.min(1,a.balance/target)),pct=Math.round(ratio*100),full=ratio>=1;
   const color=full?'#3dff9a':'hsl('+Math.round(205-ratio*60)+' 82% 60%)';
   let segs='';for(let i=0;i<10;i++){const f=Math.max(0,Math.min(1,ratio*10-i));segs+='<i class="acc-seg"><b style="width:'+Math.round(f*100)+'%"></b></i>'}
   const splash=full&&kind==='rent'?'<span class="acc-splash" aria-hidden="true"><i style="--x:8%;--d:0s"></i><i style="--x:24%;--d:.35s"></i><i style="--x:43%;--d:.15s"></i><i style="--x:62%;--d:.5s"></i><i style="--x:81%;--d:.25s"></i><i style="--x:94%;--d:.6s"></i></span>':'';
-  const text=full?(kind==='rent'?'накоплена ✓':kind==='buffer'?'потолок достигнут ✓':'минимум есть ✓'):fmt(a.balance)+' из '+fmt(target);
+  const text=full?(kind==='rent'?(covered?'оплачена ✓':'накоплена ✓'):kind==='buffer'?'потолок достигнут ✓':'минимум есть ✓'):fmt(a.balance)+' из '+fmt(target);
   return '<span class="acc-progress'+(full?' is-full':'')+(full&&kind==='rent'?' is-rent':'')+'" style="--pc:'+color+'" role="progressbar" aria-label="Прогресс: '+escapeHtml(a.name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'">'+segs+splash+'</span><span class="acc-prog'+(full?' ok':'')+'">'+text+'</span>';
  }
  function details(a){let extra='';
   if(SUB[a.key])extra+='<span class="acc-sub">'+SUB[a.key]+'</span>';
-  if(a.key==='rent')extra+=progressBlock(a,accountTarget('rent'),'rent');
+  if(a.key==='rent'){const rt=accountTarget('rent');let cov=null;try{cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(rt,a.balance):null}catch(e){}const covered=!!(cov&&cov.covered);extra+=progressBlock(covered&&cov.source==='payment'?Object.assign({},a,{balance:Math.max(a.balance,rt)}):a,rt,'rent',covered);}
   if(a.key==='buffer')extra+=progressBlock(a,accountTarget('buffer'),'buffer');
   if(a.key==='cushion')extra+=progressBlock(a,accountTarget('cushion'),'cushion');
   if(a.excluded)extra+='<span class="acc-note">не в общем балансе</span>';

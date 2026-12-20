@@ -2,7 +2,7 @@
  window.__avg30=function(){
   const now=new Date(),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),days=[],idx={};
   for(let i=29;i>=0;i--){const d=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i));idx[d]=days.length;days.push({date:d,exp:0,inc:0})}
-  const WM=window.__incMap?window.__incMap():new Map();(getUnifiedOperations()||[]).forEach(o=>{if(o.cancelled)return;const a=Number(o.amount)||0;if(o.type==='expense'){const i=idx[String(o.date).slice(0,10)];if(i!=null)days[i].exp+=a}else if(o.type==='income'&&a>0){const ds=window.__workDates?window.__workDates(o,WM):[String(o.date).slice(0,10)];ds.forEach(dd=>{const j=idx[dd];if(j!=null)days[j].inc+=a/ds.length})}});
+  const WM=window.__incMap?window.__incMap():new Map();(getUnifiedOperations()||[]).forEach(o=>{if(o.cancelled)return;const a=Number(o.amount)||0;if(o.type==='expense'){const i=idx[String(o.date).slice(0,10)];if(i!=null)days[i].exp+=a}else if(o.type==='expenseRefund'){const i=idx[String(o.date).slice(0,10)];if(i!=null)days[i].exp-=a}else if(o.type==='income'&&a>0){const ds=window.__workDates?window.__workDates(o,WM):[String(o.date).slice(0,10)];ds.forEach(dd=>{const j=idx[dd];if(j!=null)days[j].inc+=a/ds.length})}});
   const te=days.reduce((a,d)=>a+d.exp,0),ti=days.reduce((a,d)=>a+d.inc,0),wd=days.filter(d=>d.inc>0).length;
   return {days,te,ti,wd,ed:days.filter(d=>d.exp>0).length,exp:te/30,inc:wd?ti/wd:0}};
  const MN=['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
