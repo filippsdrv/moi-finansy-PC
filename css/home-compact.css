@@ -1,0 +1,39 @@
+/* Компактная главная: меньше высоты и отступов у блоков */
+#home .home-financial-mode{margin:2px 0 6px}
+#home .fm-card{padding:8px 11px;border-radius:14px}
+#home .fm-kicker{font-size:8.5px;letter-spacing:1px}
+#home .fm-head .fm-toggle{width:22px;height:22px;border-radius:7px;font-size:11px}
+#home .fm-card .fm-steps{margin-top:5px}
+#home .fm-step{height:3px}
+#home .fm-steps-lbl{margin-top:3px;font-size:8.5px}
+
+#home .hm-top{flex:0 0 auto!important;min-height:0!important;margin:8px 0 0!important;gap:8px!important}
+#home .hm-card{flex:0 0 auto!important;min-height:0!important;gap:6px!important;padding:12px 14px!important;border-radius:22px!important}
+#home .hm-wm{font-size:clamp(150px,42vw,196px)!important;letter-spacing:-6px}
+#home .hm-kick{font-size:9px;letter-spacing:1.6px}
+#home .hm-bufwrap{gap:4px}
+#home .hm-bufwrap b{font-size:clamp(38px,11vw,54px)!important;letter-spacing:-1.1px}
+#home .hm-bufwrap small{font-size:8.5px!important;letter-spacing:1.6px!important}
+#home .hm-card .hm-side{gap:6px!important;margin-top:6px!important}
+#home .hm-card .hm-side .hm-fl{height:42px!important}
+#home .hm-card .hm-side .hm-fl-face{gap:3px;padding:4px 4px;border-radius:12px}
+#home .hm-card .hm-side .hm-fl-front>span{font-size:7.5px}
+#home .hm-card .hm-side .hm-fl-front svg{width:16px;height:16px}
+#home .hm-fl-back b{font-size:clamp(13px,3.8vw,16px)}
+#home .hm-stats{gap:6px}
+#home .hm-stats>div{padding:6px 8px 5px;border-radius:11px}
+#home .hm-stats b{font-size:11.5px!important}
+#home .hm-stats span{font-size:7.5px!important;margin-top:1px}
+
+#home .hm-pair.hm-progress-pair{flex:0 0 auto!important;min-height:0!important;gap:8px!important}
+#home .hm-rent-progress{min-height:86px!important;padding:10px 12px!important;row-gap:3px!important;border-radius:18px!important}
+#home .hm-rent-progress .hm-rent-name{font-size:9px!important;letter-spacing:1.3px!important}
+#home .hm-rent-progress .hm-rent-chev{font-size:14px}
+#home .hm-rent-progress .hm-rent-pct{font-size:clamp(22px,7.2vw,28px)!important;letter-spacing:-.8px}
+#home .hm-rent-progress .hm-rent-seg{height:7px!important}
+
+#home .hm-debt-row{gap:8px}
+#home .hm-debt-row .hm-debt,#home .hm-debt-row .hm-all{min-height:44px!important;padding:10px 13px!important;border-radius:14px!important}
+#home .hm-debt-row .hm-debt span,#home .hm-debt-row .hm-all span{font-size:8.5px!important}
+#home .hm-debt-row .hm-debt b,#home .hm-debt-row .hm-all b{font-size:11.5px!important}
+#home .hm-debt-row .hm-debt i,#home .hm-debt-row .hm-all i{font-size:17px}
