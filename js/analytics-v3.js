@@ -860,14 +860,21 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function planCtx(date){
   const cur=()=>{let mode=null;try{const h=window.getHomeFinancialModeData&&window.getHomeFinancialModeData();mode=h&&h.mode}catch(e){}
    if(!mode&&state.financialModes)mode=state.financialModes[1]||Object.values(state.financialModes)[0]||null;
-   return {mode,buffer:Number(state.balances&&state.balances.buffer)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0,rentSaved:Number(state.balances&&state.balances.rent)||0}};
+   return {mode,buffer:Number(state.balances&&state.balances.buffer)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0,reserveDebtByAccount:state.reserveDebtByAccount||{},rentSaved:Number(state.balances&&state.balances.rent)||0}};
   if(!date||date>=ST())return cur();
   let rec=null,recIdx=-1;
   (state.records||[]).forEach((r,i)=>{if(!r||r.cancelled||r.status==='cancelled'||!r.date||r.date>date)return;const m=r.scenarioParams&&r.scenarioParams.stages?r.scenarioParams:null;if(!m)return;if(!rec||r.date>rec.date||(r.date===rec.date&&i>recIdx)){rec=r;recIdx=i}});
   if(!rec)return cur();
   const after=rec.balanceAfter&&rec.balanceAfter.balances;
-  if(rec.date<date&&after)return {mode:rec.scenarioParams,buffer:Number(after.buffer)||0,reserveDebt:Number(after.reserveDebt)||0,rentSaved:Number(after.rent)||0};
-  return {mode:rec.scenarioParams,buffer:Number(rec.buffer)||0,reserveDebt:Number(rec.debt)||0,rentSaved:Number(rec.rentSaved)||0}}
+  if(rec.date<date&&after)return {mode:rec.scenarioParams,buffer:Number(after.buffer)||0,reserveDebt:Number(after.reserveDebt)||0,reserveDebtByAccount:(rec.balanceAfter&&rec.balanceAfter.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(after.rent)||0};
+  return {mode:rec.scenarioParams,buffer:Number(rec.buffer)||0,reserveDebt:Number(rec.debt)||0,reserveDebtByAccount:(rec.balanceBefore&&rec.balanceBefore.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(rec.rentSaved)||0}}
+ function reserveSplit(amount,map){
+  const norm={};Object.keys(map||{}).forEach(k=>{if(!k||k==='buffer'||k==='reserveDebt'||(Number(map[k])||0)<=0)return;const key=k==='other'?'buffer':k;norm[key]=(norm[key]||0)+(Number(map[k])||0)});
+  const keys=Object.keys(norm);
+  if(!keys.length)return [['cushion',Math.round(Number(amount)||0)]].filter(([,v])=>v>0);
+  const parts=pWeights(amount,keys.map(k=>norm[k]));
+  return keys.map((k,i)=>[k,parts[i]]).filter(([,v])=>v>0);
+ }
  function planSplitLegacy(a){
   const p=currentVersion().params,pc=k=>(Number(p[k])||0)/100,out=[],rd=Math.round;
   const split=(base,keys)=>{let used=0;return keys.map((k,i)=>{const v=i===keys.length-1?base-used:rd(base*pc(k));used+=v;return v})};
@@ -891,7 +898,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   if(rentTarget<=0||rentSaved>=rentTarget)applyAfterRent();
   else{const stage=m.stages.rent||[0,100,0,0],bufferBudget=rd(a*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const rentBudget=rd(a*(Number(stage[1])||0)/100)+overflow;rent=Math.min(Math.max(0,rentTarget-rentSaved),rentBudget,remaining);remaining-=rent;if(rentSaved+rent>=rentTarget&&remaining>0)applyAfterRent()}
   if(remaining>0){lifeAmount+=remaining;remaining=0}
-  add('buffer',bufferPart);add('rent',rent);add('reserveDebt',reservePay);
+  add('buffer',bufferPart);add('rent',rent);reserveSplit(reservePay,ctx.reserveDebtByAccount).forEach(([k,v])=>add(k,v));
   if(lifeAmount>0){
    const lw=Array.isArray(m.life&&m.life.before)?m.life.before:[41,40,15,2,2,0],lp=pWeights(lifeAmount,lw),part=Object.fromEntries(P_LIFE.map((k,j)=>[k,lp[j]||0]));
    const sub=Array.isArray(m.sub)?m.sub:[60,40,0,70,30];
@@ -902,20 +909,20 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   return [...out.entries()]}
 
  function distCalc(from,to){
-  const R={from,to},names={};accountOptions().forEach(([n,k])=>names[k]=n);names.reserveDebt='Долг резервам';names['Залог']='Залог';
-  const fact={},plan={},add=(m,k,v)=>{if(!k)return;if(k==='Возврат в резервы')k='reserveDebt';m[k]=(m[k]||0)+v};let inc=0,simple=0;
-  const reserveRepay=o=>{if(o.title==='Возврат в резервы')return true;const m=/^allocation_([^_]+)_(\d+)_/.exec(String(o.id||''));if(!m)return false;const rec=(state.records||[]).find(r=>String(r.id)===String(m[1]));const it=rec&&Array.isArray(rec.items)?rec.items[Number(m[2])]:null;return !!(it&&it.name==='Возврат в резервы')};
+  const R={from,to},names={};accountOptions().forEach(([n,k])=>names[k]=n);names['Залог']='Залог';
+  const fact={},plan={},add=(m,k,v)=>{if(!k||k==='reserveDebt')return;if(k==='Возврат в резервы')k='cushion';m[k]=(m[k]||0)+v};let inc=0,simple=0;
+  const reserveRec=o=>{const m=/^allocation_([^_]+)_(\d+)_/.exec(String(o.id||''));if(!m)return null;const rec=(state.records||[]).find(r=>String(r.id)===String(m[1]));const it=rec&&Array.isArray(rec.items)?rec.items[Number(m[2])]:null;return it&&it.name==='Возврат в резервы'?rec:null};
   ALL.forEach(o=>{if(!inR(o,R))return;
-   if(o.type==='allocation'){const k=reserveRepay(o)?'reserveDebt':o.accountKey;add(fact,k,o.amount);add(plan,k,o.amount)}
+   if(o.type==='allocation'){if(o.title==='Возврат в резервы'||o.accountKey==='Возврат в резервы'){const rec=reserveRec(o);reserveSplit(o.amount,rec&&rec.reserveAllocation).forEach(([k,v])=>{add(fact,k,v);add(plan,k,v)})}else{add(fact,o.accountKey,o.amount);add(plan,o.accountKey,o.amount)}}
    else if(o.type==='income'){inc+=o.amount;if(o.simpleIncome){simple+=o.amount;add(fact,o.accountKey,o.amount);planSplit(o.amount,planCtx(o.date)).forEach(([k,v])=>add(plan,k,v))}}});
   const flows=new Map();
   (state.transfers||[]).forEach(x=>{if(x.type!=='transfer'||x.reversedAt||x.cancelledAt||!x.date||x.date<from||x.date>to)return;const a=Number(x.amount)||0;add(fact,x.fromKey,-a);add(fact,x.toKey,a);const k=x.fromKey+'>'+x.toKey;flows.set(k,(flows.get(k)||0)+a)});
-  const keys=[...accountOptions().map(o=>o[1]),...Object.keys(plan),...Object.keys(fact)].filter((k,i,a)=>a.indexOf(k)===i).filter(k=>Math.abs(plan[k]||0)>=1||Math.abs(fact[k]||0)>=1);
+  const keys=[...accountOptions().map(o=>o[1]),...Object.keys(plan),...Object.keys(fact)].filter((k,i,a)=>a.indexOf(k)===i).filter(k=>k!=='reserveDebt').filter(k=>Math.abs(plan[k]||0)>=1||Math.abs(fact[k]||0)>=1);
   const rows=keys.map(k=>({k,n:names[k]||k,p:Math.round(plan[k]||0),f:Math.round(fact[k]||0)}));
   const moved=rows.reduce((a,x)=>a+Math.abs(x.f-x.p),0)/2;
   return {rows,inc,simple,moved,flows,names,adh:inc>0?Math.max(0,1-moved/inc):null,has:rows.length>0&&(inc>0||Object.keys(fact).length>0)}}
- const DG={rent:'Аренда',buffer:'Буфер',reserveDebt:'Долг резервам','Возврат в резервы':'Долг резервам',wantsLarge:'Хотелки',wantsSmall:'Хотелки',alimony:'Обязательства',people:'Обязательства',banks:'Обязательства',cushion:'Подушка',investments:'Инвестиции',charity:'Благотворительность','Залог':'Залог'};
- const DGC={'Аренда':'#2a6fb8','Буфер':'#5fc8f5','Долг резервам':'#c4a0f0','Хотелки':'#FC734D','Обязательства':'#ffa88f','Подушка':'#0297DE','Инвестиции':'#a9c4e6','Благотворительность':'#c4472a','Залог':'#8a97ab','Прочее':'#8a98ad'};
+ const DG={rent:'Аренда',buffer:'Буфер',wantsLarge:'Хотелки',wantsSmall:'Хотелки',alimony:'Обязательства',people:'Обязательства',banks:'Обязательства',cushion:'Подушка',investments:'Инвестиции',charity:'Благотворительность','Залог':'Залог'};
+ const DGC={'Аренда':'#2a6fb8','Буфер':'#5fc8f5','Хотелки':'#FC734D','Обязательства':'#ffa88f','Подушка':'#0297DE','Инвестиции':'#a9c4e6','Благотворительность':'#c4472a','Залог':'#8a97ab','Прочее':'#8a98ad'};
  function secDist(r){
   const D=distCalc(r.from,r.to);
   if(!D.has)return '<div class="an3-card"><div class="an3-empty">Нет доходов за выбранный период.</div></div>';
