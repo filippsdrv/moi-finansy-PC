@@ -12,14 +12,14 @@
 #home .hm-wm{font-size:clamp(150px,42vw,196px)!important;letter-spacing:-6px}
 #home .hm-kick{font-size:9px;letter-spacing:1.6px}
 #home .hm-bufwrap{gap:4px}
-#home .hm-bufwrap b{font-size:clamp(38px,11vw,54px)!important;letter-spacing:-1.1px}
-#home .hm-bufwrap small{font-size:8.5px!important;letter-spacing:1.6px!important}
+#home .hm-bufwrap b{font-size:clamp(54px,18vw,92px)!important;letter-spacing:-2px;line-height:1.02}
+#home .hm-bufwrap small{font-size:10px!important;letter-spacing:2px!important}
 #home .hm-card .hm-side{gap:6px!important;margin-top:6px!important}
 #home .hm-card .hm-side .hm-fl{height:42px!important}
 #home .hm-card .hm-side .hm-fl-face{gap:3px;padding:4px 4px;border-radius:12px}
 #home .hm-card .hm-side .hm-fl-front>span{font-size:7.5px}
 #home .hm-card .hm-side .hm-fl-front svg{width:16px;height:16px}
-#home .hm-fl-back b{font-size:clamp(13px,3.8vw,16px)}
+#home .hm-fl-back b{font-size:clamp(15px,4.4vw,20px)}
 #home .hm-stats{gap:6px}
 #home .hm-stats>div{padding:6px 8px 5px;border-radius:11px}
 #home .hm-stats b{font-size:11.5px!important}
@@ -40,3 +40,10 @@
 
 /* Блоки плавно растягиваются на свободную высоту: на низких экранах остаются компактными, на высоких заполняют экран */
 #home .hm-debt-row{margin-top:auto!important}
+
+/* Очень низкие экраны: возвращаем компактный размер суммы, чтобы карточка не обрезалась */
+@media(max-height:640px){
+ #home .hm-bufwrap b{font-size:clamp(38px,11vw,54px)!important;letter-spacing:-1.1px}
+ #home .hm-bufwrap small{font-size:8.5px!important;letter-spacing:1.6px!important}
+ #home .hm-fl-back b{font-size:clamp(13px,3.8vw,16px)}
+}
