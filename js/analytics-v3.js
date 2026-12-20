@@ -1010,7 +1010,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-shfc]');if(!t)return;const x=(window.__shfChart.rows||[])[+t.dataset.shfc],el=document.getElementById('shfcRead');if(!x||!el)return;el.innerHTML='<b style="color:#fff">'+x.s.date.slice(8,10)+'.'+x.s.date.slice(5,7)+'</b> · рабочий час <b style="color:#7fd0ff">'+rub(x.c.perWork)+'/ч</b> · эффективный <b style="color:#ffb199">'+rub(x.c.eff)+'/ч</b> · выплата '+rub(x.c.payout)+' · '+window.__shf.dur(x.c.total)});
  function secShf(r,pr){
   const A=window.__shf,cur=shfAgg(A.inRange(r.from,r.to)),prv=pr?shfAgg(A.inRange(pr.from,pr.to)):null;
-  const per=v=>v==null||!isFinite(v)?'—':rub(v)+'/ч',pc=v=>Math.round(v*100);
+  const per=v=>v==null||!isFinite(v)?'—':rub(v)+'/ч',pc=v=>Math.round(v*100),ah=v=>v==null||!isFinite(v)?'—':(Math.round(v*10)/10).toString().replace('.',',')+' ч';
   if(!cur.n)return '<div class="an3-card"><div class="an3-empty">Смен за период нет. Отмечай выход, приезд, отъезд и возвращение — приложение посчитает, сколько стоит твой час.</div></div>';
   const hasPrev=prv&&prv.nl>0;
   let h='<div class="shf-hero"><small>ДОХОД ЗА РАБОЧИЙ ЧАС</small><b>'+per(cur.per)+'</b>'+(hasPrev&&cur.per!=null&&prv.per!=null?'<span>'+dl(cur.per,prv.per,true)+'</span>':'')+'</div>'
@@ -1036,8 +1036,10 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
    const ef=cur.lk.filter(x=>x.c.perWork!=null).sort((a,b)=>b.c.perWork-a.c.perWork);
    if(ef.length>=3){const b=ef[0],w=ef[ef.length-1];if(b.c.perWork>w.c.perWork*1.3)push('tip','Большой разброс между сменами','Лучшая — '+A.dlab(b.s.date)+' ('+per(b.c.perWork)+'), слабее всего — '+A.dlab(w.s.date)+' ('+per(w.c.perWork)+') за рабочий час. Сравни, что отличало их: объект, заказчик, время выезда.')}
   }
-  const grp=keyf=>{const g=new Map();cur.lk.forEach(x=>{keyf(x).forEach(k=>{const o=g.get(k)||{p:0,e:0,t:0,w:0,n:0};o.p+=x.c.payout;o.e+=x.c.exp;o.t+=x.c.total/60;o.w+=x.c.work/60;o.n++;g.set(k,o)})});return [...g].map(([k,o])=>({k,n:o.n,per:o.w>0?o.p/o.w:null,eff:o.t>0?(o.p-o.e)/o.t:null})).sort((a,b)=>(b.per||0)-(a.per||0))};
+  const grp=keyf=>{const g=new Map();cur.lk.forEach(x=>{keyf(x).forEach(k=>{const o=g.get(k)||{p:0,e:0,t:0,w:0,n:0};o.p+=x.c.payout;o.e+=x.c.exp;o.t+=x.c.total/60;o.w+=x.c.work/60;o.n++;g.set(k,o)})});return [...g].map(([k,o])=>({k,n:o.n,avgWk:o.n?o.w/o.n:null,per:o.w>0?o.p/o.w:null,eff:o.t>0?(o.p-o.e)/o.t:null})).sort((a,b)=>(b.per||0)-(a.per||0))};
   const gRows=grp(x=>[A.srcOf(x.s)||'Без источника']),pRows=grp(x=>{const t=A.tagsOf(x.s);return t.length?t:['Без тега']});
+  const trk=pRows.filter(x=>x.k!=='Без тега'&&x.avgWk!=null&&x.n>=2).sort((a,b)=>b.avgWk-a.avgWk);
+  if(trk.length>=2&&trk[0].avgWk>trk[trk.length-1].avgWk*1.15)push('tip','Смена с «'+trk[0].k+'» длиннее','На объекте в среднем '+A.dur(trk[0].avgWk*60)+' против '+A.dur(trk[trk.length-1].avgWk*60)+' с «'+trk[trk.length-1].k+'». Это чистое время работы, без дороги и ожидания.');
   if(gRows.length>1&&gRows[0].per>gRows[gRows.length-1].per*1.2)push('tip','«'+gRows[0].k+'» выгоднее по часу','Доход за рабочий час '+per(gRows[0].per)+' против '+per(gRows[gRows.length-1].per)+' у «'+gRows[gRows.length-1].k+'».');
   const order={warn:0,tip:1,good:2};ins.sort((a,b)=>order[a.t]-order[b.t]);
   if(ins.length)h+='<details class="an3-card an3-fold'+(ins.some(x=>x.t==='warn')?' has-warn':'')+'"><summary class="an3-fold-h"><b>Выводы и подсказки</b><span class="an3-fold-side"><em class="an3-fold-cnt">'+ins.length+'</em><i class="an3-fold-chev" aria-hidden="true"></i></span></summary><div class="an3-fold-b">'+ins.slice(0,7).map(x=>'<div class="shf-ins '+x.t+'"><b>'+esc(x.h)+'</b><p>'+esc(x.s)+'</p></div>').join('')+'</div></details>';
@@ -1058,12 +1060,12 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   /* график 3: рабочий час против часа занятости */
   if(cur.per>0&&cur.eff!=null)h+='<div class="an3-card">'+secHead('Цена часа','что остаётся после дороги и расходов')
    +[['Доход за рабочий час',cur.per],['Эффективный час занятости',cur.eff]].map(([t,v])=>'<div class="pf-row" style="padding:8px 0"><div class="pf-top"><b style="font-size:13px">'+t+'</b><em style="color:#fff">'+per(v)+'</em></div><div class="pf-bar"><i class="fa" style="width:'+Math.max(2,Math.max(0,v)/cur.per*100).toFixed(1)+'%"></i></div></div>').join('')+'</div>';
-  const tbl=(hd,hint,first,rows)=>'<div class="an3-card">'+secHead(hd,hint)+'<div class="shf-tb"><div class="th"><span>'+first+'</span><span>Смен</span><span>Рабочий</span><span>Эфф.</span></div>'+rows.map(o=>'<div class="tr"><span class="nm">'+esc(o.k)+'</span><span>'+o.n+'</span><b>'+per(o.per)+'</b><span>'+per(o.eff)+'</span></div>').join('')+'</div></div>';
-  h+=tbl('С кем работал','по тегам дохода · рабочий и эффективный час','Кто',pRows);
-  if(gRows.length>1)h+=tbl('По источникам','рабочий и эффективный час','Источник',gRows);
+  const tbl=(hd,hint,first,rows)=>'<div class="an3-card">'+secHead(hd,hint)+'<div class="shf-tb"><div class="th"><span>'+first+'</span><span>Смен</span><span>Работа</span><span>Рабочий</span><span>Эфф.</span></div>'+rows.map(o=>'<div class="tr"><span class="nm">'+esc(o.k)+'</span><span>'+o.n+'</span><span>'+ah(o.avgWk)+'</span><b>'+per(o.per)+'</b><span>'+per(o.eff)+'</span></div>').join('')+'</div></div>';
+  h+=tbl('С кем работал','по тегам дохода · средняя смена, рабочий и эффективный час','Кто',pRows);
+  if(gRows.length>1)h+=tbl('По источникам','средняя смена, рабочий и эффективный час','Источник',gRows);
   {const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],bm=new Map();A.inRange('0000-01-01','9999-12-31').forEach(sx=>{const k=sx.date.slice(0,7);(bm.get(k)||bm.set(k,[]).get(k)).push(sx)});
-   const mr=[...bm.keys()].sort().reverse().slice(0,6).map(k=>{const a=shfAgg(bm.get(k));return {k:MN[+k.slice(5,7)-1]+' '+k.slice(0,4),n:a.n,per:a.per,eff:a.eff}});
-   if(mr.length)h+=tbl('Итоги по месяцам','средний рабочий и эффективный час','Месяц',mr)}
+   const mr=[...bm.keys()].sort().reverse().slice(0,6).map(k=>{const a=shfAgg(bm.get(k));return {k:MN[+k.slice(5,7)-1]+' '+k.slice(0,4),n:a.n,avgWk:a.n?a.work/60/a.n:null,per:a.per,eff:a.eff}});
+   if(mr.length)h+=tbl('Итоги по месяцам','средняя смена, рабочий и эффективный час','Месяц',mr)}
   h+='<details class="an3-card an3-fold"><summary class="an3-fold-h"><b>Все смены</b><span class="an3-fold-side"><small>нажми — расходы и доход</small><i class="an3-fold-chev" aria-hidden="true"></i></span></summary><div class="an3-fold-b">'+cur.rows.map(x=>{const c=x.c;return '<button type="button" class="shf-row" data-shf="'+esc(x.s.id)+'"><div><b>'+esc(A.dlab(x.s.date))+'</b>'+(A.cmOf(x.s)?'<small class="shf-cm">'+esc(A.cmOf(x.s))+'</small>':'')+'<small>'+A.dur(c.total)+' · работа '+A.dur(c.work)+' · вне работы '+A.dur(c.road+c.unpaid)+'</small></div>'+(c.perWork!=null?'<em>'+per(c.perWork)+'</em>':'<em class="no">привязать доход</em>')+'</button>'}).join('')+'</div></details>';
   return h}
 
