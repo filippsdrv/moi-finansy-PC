@@ -2719,6 +2719,36 @@ html[data-theme="light"] .acc-rows.main .acc-item:active{background:rgba(9,49,14
   --hm-full-bg-1:#2c1711;
   --hm-full-bg-2:#0c0706;
 }
+#home #homeRentTile{
+  grid-template-areas:"top" "pct" "status" "bar";
+}
+#home .hm-rent-progress .hm-rent-status{
+  grid-area:status;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  justify-self:start;
+  max-width:100%;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.7px;
+  line-height:1.1;
+  text-transform:uppercase;
+  color:rgba(214,244,255,.55);
+  white-space:nowrap;
+}
+#home .hm-rent-progress .hm-rent-status::before{
+  content:"";
+  flex:none;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:currentColor;
+  box-shadow:0 0 7px currentColor;
+}
+#home .hm-rent-progress .hm-rent-status.is-paid{color:#3dff9a}
+#home .hm-rent-progress .hm-rent-status.is-accumulated{color:var(--hm-full)}
+#home .hm-rent-progress .hm-rent-status[hidden]{display:none}
 #home .hm-rent-progress:active{transform:scale(.985)}
 #home .hm-rent-progress.is-full{
   border-color:rgba(var(--hm-full-rgb),.42)!important;

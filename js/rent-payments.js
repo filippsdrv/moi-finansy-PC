@@ -377,48 +377,23 @@
           '<span>' + details + '</span>' + refund + '</div>' +
           (cancelled ? '' : '<button type="button" class="secondary" data-rent-cancel="' + esc(p.id) + '">Отменить / вернуть</button>') +
           '</div>';
-      }).join('') : '<div class="empty">Оплат аренды пока нет. Отметь оплату, когда передашь деньги за следующий месяц.</div>';
+      }).join('') : '<div class="empty">Оплат аренды пока нет. Оформите новый расход со счёта «Аренда» как оплату аренды.</div>';
     }
   }
 
-  function openPaymentModal() {
-    const modal = $('rentPaymentModal');
+  function openHistoryModal() {
+    const modal = $('rentHistoryModal');
     if (!modal) return;
-    const d = today();
-    const monthInput = $('rentPayMonth');
-    if (monthInput) monthInput.value = monthAfter(d);
-    const amountInput = $('rentPayAmount');
-    if (amountInput) amountInput.value = String(rentTarget() || '');
-    const dateInput = $('rentPayDate');
-    if (dateInput) dateInput.value = d;
-    const commentInput = $('rentPayComment');
-    if (commentInput) commentInput.value = '';
-    setModalStatus('rentPayModalStatus', '');
+    renderPanel();
     modal.hidden = false;
     modal.setAttribute('aria-hidden', 'false');
   }
 
-  function closePaymentModal() {
-    const modal = $('rentPaymentModal');
+  function closeHistoryModal() {
+    const modal = $('rentHistoryModal');
     if (!modal) return;
     modal.hidden = true;
     modal.setAttribute('aria-hidden', 'true');
-    setModalStatus('rentPayModalStatus', '');
-  }
-
-  function submitPayment() {
-    try {
-      const month = $('rentPayMonth') ? $('rentPayMonth').value : '';
-      const amount = $('rentPayAmount') ? $('rentPayAmount').value : '';
-      const paidDate = $('rentPayDate') ? $('rentPayDate').value : today();
-      const comment = $('rentPayComment') ? $('rentPayComment').value : '';
-      recordPayment({ month, amount, paidDate, comment });
-      closePaymentModal();
-      refreshApp();
-      toast('Оплата аренды отмечена');
-    } catch (e) {
-      setModalStatus('rentPayModalStatus', e && e.message ? e.message : 'Не удалось отметить оплату.');
-    }
   }
 
   function openCancelModal(paymentId) {
@@ -466,31 +441,34 @@
     if ($('rentPaymentsStyles')) return;
     const style = document.createElement('style');
     style.id = 'rentPaymentsStyles';
-    style.textContent = '.rent-payments-card{margin:12px 0 0;padding:12px;border:1px solid #2c4260;border-radius:14px;background:#101d30}' +
-      '.rent-pay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}' +
-      '.rent-pay-head h3{margin:0 0 3px;font-size:15px}.rent-pay-head small{display:block;color:#a9b8cc;font-size:11px;line-height:1.4}' +
-      '.rent-pay-history{display:grid;gap:8px}.rent-pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #29384f}' +
-      '.rent-pay-main{min-width:0;display:flex;flex-direction:column;gap:2px}.rent-pay-main strong{font-size:12px;color:#eef5ff}.rent-pay-main span{font-size:11px;color:#b7c5dc}.rent-pay-main small{font-size:10px;color:#8ea3c0;line-height:1.35}' +
-      '.rent-pay-row.cancelled .rent-pay-main strong{color:#ffb29d}.rent-pay-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:700;vertical-align:1px}' +
-      '.rent-pay-badge.paid{background:#123d2e;color:#6dffb1}.rent-pay-badge.cancelled{background:#4b2020;color:#ffa18b}' +
+    style.textContent = '#editAccountRentOpen{width:100%;min-height:42px;font:inherit}' +
+      '#editAccountRentField[hidden]{display:none!important}' +
+      '#editAccountRentField small{display:block;margin-top:5px;color:var(--muted);font-size:10px;line-height:1.4}' +
+      '.rent-pay-history{display:grid;gap:8px;max-height:52vh;overflow:auto}' +
+      '.rent-pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #29384f}' +
+      '.rent-pay-row:first-child{border-top:0}' +
+      '.rent-pay-main{min-width:0;display:flex;flex-direction:column;gap:2px}' +
+      '.rent-pay-main strong{font-size:12px;color:#eef5ff}' +
+      '.rent-pay-main span{font-size:11px;color:#b7c5dc}' +
+      '.rent-pay-main small{font-size:10px;color:#8ea3c0;line-height:1.35}' +
+      '.rent-pay-row.cancelled .rent-pay-main strong{color:#ffb29d}' +
+      '.rent-pay-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:700;vertical-align:1px}' +
+      '.rent-pay-badge.paid{background:#123d2e;color:#6dffb1}' +
+      '.rent-pay-badge.cancelled{background:#4b2020;color:#ffa18b}' +
       '.rent-pay-row button{flex:0 0 auto;padding:8px 10px!important;font-size:11px!important}';
     document.head.appendChild(style);
   }
 
   function wireUI() {
     installStyles();
-    const openBtn = $('rentPayOpen');
-    if (openBtn) {
-      openBtn.addEventListener('click', openPaymentModal);
-    }
-    const submitBtn = $('rentPaySubmit');
-    if (submitBtn) submitBtn.addEventListener('click', submitPayment);
-    const cancelBtn = $('rentPayCancel');
-    if (cancelBtn) cancelBtn.addEventListener('click', closePaymentModal);
-    const closeBtn = $('rentPayClose');
-    if (closeBtn) closeBtn.addEventListener('click', closePaymentModal);
-    const paymentModal = $('rentPaymentModal');
-    if (paymentModal) paymentModal.addEventListener('click', e => { if (e.target === paymentModal) closePaymentModal(); });
+    const rentOpen = $('editAccountRentOpen');
+    if (rentOpen) rentOpen.addEventListener('click', openHistoryModal);
+    const historyClose = $('rentHistoryClose');
+    if (historyClose) historyClose.addEventListener('click', closeHistoryModal);
+    const historyDone = $('rentHistoryDone');
+    if (historyDone) historyDone.addEventListener('click', closeHistoryModal);
+    const historyModal = $('rentHistoryModal');
+    if (historyModal) historyModal.addEventListener('click', e => { if (e.target === historyModal) closeHistoryModal(); });
     const history = $('rentPayHistory');
     if (history) history.addEventListener('click', e => {
       const btn = e.target.closest && e.target.closest('[data-rent-cancel]');
@@ -506,31 +484,14 @@
     if (cancelModal) cancelModal.addEventListener('click', e => { if (e.target === cancelModal) closeCancelModal(); });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
-      if (paymentModal && !paymentModal.hidden) closePaymentModal();
-      if (cancelModal && !cancelModal.hidden) closeCancelModal();
+      if (cancelModal && !cancelModal.hidden) { closeCancelModal(); return; }
+      if (historyModal && !historyModal.hidden) closeHistoryModal();
     });
   }
 
   normalizeState(state);
   wireUI();
   renderPanel();
-
-  const origRenderDashboard = window.renderDashboard;
-  if (typeof origRenderDashboard === 'function') {
-    window.renderDashboard = function () {
-      const result = origRenderDashboard.apply(this, arguments);
-      try { renderPanel(); } catch (e) { console.error(e); }
-      return result;
-    };
-  }
-  const origShowPage = window.showPage;
-  if (typeof origShowPage === 'function') {
-    window.showPage = function (id) {
-      const result = origShowPage.apply(this, arguments);
-      try { renderPanel(); } catch (e) { console.error(e); }
-      return result;
-    };
-  }
 
   window.RentPayments = {
     today,

@@ -34,16 +34,28 @@
   return segs;
  }
  function paintTile(cfg){
-  const tile=$(cfg.tileId),pctEl=$(cfg.pctId),meter=$(cfg.meterId);
+  const tile=$(cfg.tileId),pctEl=$(cfg.pctId),meter=$(cfg.meterId),statusEl=cfg.statusId?$(cfg.statusId):null;
   if(!tile||!pctEl||!meter)return;
   let balance=Math.max(0,Number((state.balances||{})[cfg.key])||0);
   const target=cfg.target();
-  let covered=false;
-  if(cfg.key==='rent'&&target>0){try{const cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(target,balance):null;if(cov&&cov.covered){covered=true;if(cov.source==='payment')balance=Math.max(balance,target)}}catch(e){}}
+  let covered=false,coverageSource=null;
+  if(cfg.key==='rent'&&target>0){try{const cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(target,balance):null;if(cov&&cov.covered){covered=true;coverageSource=cov.source||null;if(cov.source==='payment')balance=Math.max(balance,target)}}catch(e){}}
   const ratio=target>0?Math.max(0,Math.min(1,balance/target)):0;
   const pct=Math.round(ratio*100);
   const full=target>0&&ratio>=1;
   pctEl.textContent=pct+'%';
+  if(cfg.key==='rent'&&statusEl){
+   if(target>0){
+    statusEl.textContent=covered?(coverageSource==='payment'?'оплачена':'накоплена'):'не оплачена';
+    statusEl.hidden=false;
+    statusEl.classList.toggle('is-paid',covered&&coverageSource==='payment');
+    statusEl.classList.toggle('is-accumulated',covered&&coverageSource!=='payment');
+   }else{
+    statusEl.textContent='';
+    statusEl.hidden=true;
+    statusEl.classList.remove('is-paid','is-accumulated');
+   }
+  }
   const segs=ensureRentSegs(meter,cfg.sprayId);
   const blocks=[...segs.children].filter(el=>el.tagName==='I');
   const spray=segs.querySelector('.hm-rent-spray');
@@ -58,10 +70,15 @@
   meter.setAttribute('aria-valuenow',String(pct));
   tile.classList.toggle('has-fill',lit>0);
   tile.classList.toggle('is-full',full);
-  tile.setAttribute('aria-label',full?(cfg.key==='rent'&&covered?'Аренда оплачена. Открыть счета':cfg.label+' накоплена. Открыть счета'):cfg.label+': накоплено '+pct+'%. Открыть счета');
+  if(cfg.key==='rent'){
+   const aria=target>0?(covered?(coverageSource==='payment'?'Аренда оплачена. Открыть счета':'Аренда накоплена. Открыть счета'):'Аренда: накоплено '+pct+'%. Не оплачена. Открыть счета'):'Аренда: цель не задана. Открыть счета';
+   tile.setAttribute('aria-label',aria);
+  }else{
+   tile.setAttribute('aria-label',full?cfg.label+' накоплена. Открыть счета':cfg.label+': накоплено '+pct+'%. Открыть счета');
+  }
  }
  function render(){
-  paintTile({tileId:'homeRentTile',pctId:'dashRentPct',meterId:'dashRentMeter',sprayId:'dashRentSpray',key:'rent',label:'Аренда',target:rentTarget});
+  paintTile({tileId:'homeRentTile',pctId:'dashRentPct',statusId:'dashRentStatus',meterId:'dashRentMeter',sprayId:'dashRentSpray',key:'rent',label:'Аренда',target:rentTarget});
   paintTile({tileId:'homeCushionTile',pctId:'dashCushionPct',meterId:'dashCushionMeter',sprayId:'dashCushionSpray',key:'cushion',label:'Подушка',target:cushionTarget});
  }
  if(typeof window.renderDashboard==='function'){
