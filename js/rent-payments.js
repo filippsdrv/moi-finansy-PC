@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const pad2 = n => String(n).padStart(2, '0');
   const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+  const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 
   function dateStr(d) {
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
@@ -42,6 +43,12 @@
     const m = /^(\d{4})-(\d{2})/.exec(String(month || ''));
     if (!m) return String(month || '');
     return (MONTHS[Number(m[2]) - 1] || m[2]) + ' ' + m[1];
+  }
+
+  function monthShortLabel(month) {
+    const m = /^(\d{4})-(\d{2})/.exec(String(month || ''));
+    if (!m) return String(month || '');
+    return MONTHS_SHORT[Number(m[2]) - 1] || m[2];
   }
 
   function maxExistingEventSeq(s) {
@@ -497,6 +504,7 @@
     today,
     monthAfter,
     monthLabel,
+    monthShortLabel,
     dateStr,
     normalizeState,
     nextEventSeq,
