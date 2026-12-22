@@ -40,6 +40,26 @@
       root.dataset.bound='1';
       root.addEventListener('click',e=>{
         if(e.target.closest('[data-fm-toggle]')){expanded=!expanded;renderHomeFinancialModeStatus();return}
+        const stageChoice=e.target.closest('[data-fm-stage-choice]');
+        if(stageChoice){
+          const key=stageChoice.getAttribute('data-fm-stage-choice');
+          if(['rent','debt','clear'].includes(key)){
+            if(window.setPlanStageOverride)window.setPlanStageOverride(key);
+            else{state.planStageOverride=key;try{persist()}catch(err){}}
+            if(typeof window.calculate==='function')window.calculate();
+            renderHomeFinancialModeStatus();
+            if(typeof showToast==='function'){const short=window.FM_STAGE_SHORT||{};showToast('Этап: '+(short[key]||key)+' · вручную')}
+          }
+          return;
+        }
+        if(e.target.closest('[data-fm-stage-auto]')){
+          if(window.setPlanStageOverride)window.setPlanStageOverride('auto');
+          else{state.planStageOverride='auto';try{persist()}catch(err){}}
+          if(typeof window.calculate==='function')window.calculate();
+          renderHomeFinancialModeStatus();
+          if(typeof showToast==='function')showToast('Этап: авто (по конверту)');
+          return;
+        }
         if(e.target.closest('[data-fm-topup]')){openCushionTopUp();return}
         if(e.target.closest('[data-fm-compare]')&&window.openModeCompare)window.openModeCompare();
       });
@@ -76,11 +96,17 @@
     const stageShort=window.FM_STAGE_SHORT||{rent:'Копим аренду',debt:'Гасим долги',clear:'Долгов нет'};
     const stageIdx=Math.max(0,STAGE_KEYS.indexOf(stage.key));
     const stageSteps=STAGE_KEYS.map((k,i)=>'<i class="fm-stage-step s-'+k+(i<stageIdx?' done':i===stageIdx?' cur':'')+'"></i>').join('');
-    const stageLabels=STAGE_KEYS.map((k,i)=>'<span class="s-'+k+(i<stageIdx?' done':i===stageIdx?' cur':'')+'">'+escapeHtml(String(stageShort[k]||k))+'</span>').join('');
     const stageManual=!!stage.manual;
+    const stageChoices=STAGE_KEYS.map((k,i)=>{
+      const label=escapeHtml(String(stageShort[k]||k));
+      const selected=stageManual&&k===stage.key;
+      const cls='fm-stage-choice s-'+k+(i<stageIdx?' done':i===stageIdx?' cur':'')+(selected?' manual':'');
+      return '<button type="button" class="'+cls+'" data-fm-stage-choice="'+k+'" aria-pressed="'+(selected?'true':'false')+'" title="Выбрать этап «'+label+'» вручную">'+label+'</button>';
+    }).join('');
     const stageFull=String(stage.fullTitle||stage.title||'');
-    const stageTitle=stageManual?'Выбран вручную: '+stageFull:stageFull;
-    const stageBlock='<div class="fm-stage-block is-'+stage.key+'" data-fm-stage="'+stage.key+'" data-manual="'+(stageManual?'1':'0')+'" aria-label="Этап аренды: '+escapeHtml(stageTitle)+'" title="'+escapeHtml(stageTitle)+'"><div class="fm-stage-top"><span class="fm-stage-lbl">Этап</span>'+(stageManual?'<span class="fm-stage-manual">вручную</span>':'')+'</div><div class="fm-stage-steps">'+stageSteps+'</div><div class="fm-stage-lbls">'+stageLabels+'</div></div>';
+    const stageTitle=stageManual?'Выбран вручную: '+stageFull:stageFull+' · нажми этап, чтобы выбрать вручную';
+    const stageTopRight=stageManual?'<span class="fm-stage-manual">вручную</span><button type="button" class="fm-stage-auto" data-fm-stage-auto title="Вернуть автоматический выбор">Авто</button>':'<span class="fm-stage-auto-label">авто</span>';
+    const stageBlock='<div class="fm-stage-block is-'+stage.key+'" data-fm-stage="'+stage.key+'" data-manual="'+(stageManual?'1':'0')+'" aria-label="Этап аренды: '+escapeHtml(stageTitle)+'" title="'+escapeHtml(stageTitle)+'"><div class="fm-stage-top"><span class="fm-stage-lbl">Этап</span><span class="fm-stage-top-right">'+stageTopRight+'</span></div><div class="fm-stage-steps">'+stageSteps+'</div><div class="fm-stage-lbls">'+stageChoices+'</div></div>';
     const more=next?'<div class="fm-row"><span>Цель «'+nextName+'»</span><b>'+fmt(nextMonths*expenses)+'</b></div><div class="fm-row"><span>Не хватает</span><b>'+fmt(need)+'</b></div>':'';
     const pctShow=Math.round(progress);
     root.innerHTML='<div class="fm-wrap"><div class="fm-card fm-'+key+'">'
