@@ -35,7 +35,7 @@
   if(mode==='dist'&&!editing()){
    const amount=Number($('incomeModalAmount').value);
    if(!Number.isFinite(amount)||amount<=0||!$('incomeModalDate').value){$('incomeModalStatus').textContent='Укажи сумму больше нуля и дату.';$('incomeModalStatus').classList.add('show');return}
-   const tags=[...selected];distributeIncomeModal();selectedPlanTags=tags;renderPlanTags();previewPlan();
+   const tags=[...selected];selectedPlanTags=tags;distributeIncomeModal();renderPlanTags();
   }else saveIncomeModal();
  };
  /* plan page is reached only from the income form now */
