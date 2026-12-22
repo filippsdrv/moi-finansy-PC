@@ -85,7 +85,7 @@
   try{const m=met(rr),sc=stbScore(m);if(sc&&sc.t!=null)P.push({k:'stb',n:'Устойчивость',w:.20,v:clamp(sc.t,0,100),d:'Общий балл раздела «Устойчивость»: размер подушки в месяцах расходов, долговая нагрузка и запас на случай падения дохода.',t:'Балл устойчивости '+sc.t+', подушка '+(Math.round(m.resM*10)/10+'').replace('.',',')+' мес.'})}catch(e){}
   try{const owed=Number(debtNow('owed'))||0,debt=owed;
    const pay=ALL.filter(o=>o.type==='debtPayment'&&inR(o,rr)).reduce((t,o)=>t+(Number(o.amount)||0),0)
-   const plan=(state.records||[]).filter(x=>x.date>=rr.from&&x.date<=rr.to&&!x.cancelled&&x.status!=='cancelled').reduce((t,x)=>{if(x.rentAccumulated&&(Number(x.debt)||0)>0){const q=currentVersion().params||{};return t+Math.round((Number(x.income)||0)*(1-(Number(q.bufferAfterRent)||0)/100)*((Number(q.obligations)||0)/100))}const it=(x.items||[]).find(y=>y.name==='Обязательства');return t+(it?Number(it.amount)||0:0)},0);
+   const plan=(state.records||[]).filter(x=>x.date>=rr.from&&x.date<=rr.to&&!x.cancelled&&x.status!=='cancelled').reduce((t,x)=>{const isDebtPlan=x.planStage?x.planStage==='debt':x.rentAccumulated;if(isDebtPlan&&(Number(x.debt)||0)>0){const q=currentVersion().params||{};return t+Math.round((Number(x.income)||0)*(1-(Number(q.bufferAfterRent)||0)/100)*((Number(q.obligations)||0)/100))}const it=(x.items||[]).find(y=>y.name==='Обязательства');return t+(it?Number(it.amount)||0:0)},0);
    if(debt+pay>0)P.push({k:'debt',n:'Долги',w:.15,v:plan>0?clamp(pay/plan,0,1)*100:(pay>0?100:0),d:'Сколько ты погасил долгов перед другими людьми и организациями по сравнению с тем, сколько на «Обязательства» откладывает твой обычный режим. 100 баллов — когда платежи не меньше этой суммы. Долг резервам цель не занижает: пока ты возвращаешь долг себе, приложение всё равно считает цель по обычной доле обязательств (около 21% дохода в режиме «Безопасность»). В периоды накопления аренды берётся фактическое отчисление режима. Сам долг резервам сюда не входит: это долг себе, его возврат виден в показателе «План». Если внешних долгов нет вообще, показатель в оценку не входит.',t:'Погашено '+rub(pay)+(plan>0?' при плане '+rub(plan)+' на обязательства':' (за период нет отчислений на обязательства)')+', общий долг '+rub(debt)+'.'})}catch(e){}
   const W=P.reduce((t,x)=>t+x.w,0),total=Math.round(P.reduce((t,x)=>t+x.v*x.w,0)/(W||1));
   P.forEach(x=>{x.v=Math.round(x.v);x.share=Math.round(x.w/W*100)});
@@ -861,21 +861,25 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function planCtx(date,asOfEventSeq){
   const cur=()=>{let mode=null;try{const h=window.getHomeFinancialModeData&&window.getHomeFinancialModeData();mode=h&&h.mode}catch(e){}
    if(!mode&&state.financialModes)mode=state.financialModes[1]||Object.values(state.financialModes)[0]||null;
-   return {mode,buffer:Number(state.balances&&state.balances.buffer)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0,reserveDebtByAccount:state.reserveDebtByAccount||{},rentSaved:Number(state.balances&&state.balances.rent)||0}};
+   const override=window.getPlanStageOverride?window.getPlanStageOverride():'auto';
+   return {mode,buffer:Number(state.balances&&state.balances.buffer)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0,reserveDebtByAccount:state.reserveDebtByAccount||{},rentSaved:Number(state.balances&&state.balances.rent)||0,stageOverride:override}};
   const opDate=(function(){const s=String(date||'DATE');const p=s.split('-').map(Number);if(p.length===3){const d=new Date(p[0],p[1]-1,p[2]);if(d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2])return s}return ST()})();
+  const validStage=v=>v==='rent'||v==='debt'||v==='clear';
   const finish=ctx=>{
    let fallbackTarget=0;try{const p=currentVersion().params;fallbackTarget=Number(p.rentTarget)||0}catch(e){}
    const rt=Math.max(0,Number(ctx.mode&&ctx.mode.rent)||fallbackTarget);
    ctx.rentCovered=rt<=0||(Number(ctx.rentSaved)||0)>=rt;
+   const fallback=!ctx.rentCovered?'rent':((Number(ctx.reserveDebt)||0)>0?'debt':'clear');
+   ctx.planStage=validStage(ctx.planStage)?ctx.planStage:(validStage(ctx.stageOverride)&&ctx.stageOverride!=='auto'?ctx.stageOverride:fallback);
    return ctx;
   };
   if(!date||opDate>=ST())return finish(cur(),true);
   let rec=null,recIdx=-1;
   (state.records||[]).forEach((r,i)=>{if(!r||r.cancelled||r.status==='cancelled'||!r.date||r.date>opDate)return;const m=r.scenarioParams&&r.scenarioParams.stages?r.scenarioParams:null;if(!m)return;if(!rec||r.date>rec.date||(r.date===rec.date&&i>recIdx)){rec=r;recIdx=i}});
-  if(!rec){const ctx=cur();ctx.rentSaved=0;return finish(ctx,false)}
+  if(!rec){const ctx=cur();ctx.rentSaved=0;ctx.stageOverride='auto';return finish(ctx,false)}
   const after=rec.balanceAfter&&rec.balanceAfter.balances;
-  if(rec.date<opDate&&after)return finish({mode:rec.scenarioParams,buffer:Number(after.buffer)||0,reserveDebt:Number(after.reserveDebt)||0,reserveDebtByAccount:(rec.balanceAfter&&rec.balanceAfter.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(after.rent)||0},false);
-  return finish({mode:rec.scenarioParams,buffer:Number(rec.buffer)||0,reserveDebt:Number(rec.debt)||0,reserveDebtByAccount:(rec.balanceBefore&&rec.balanceBefore.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(rec.rentSaved)||0},false)
+  if(rec.date<opDate&&after)return finish({mode:rec.scenarioParams,buffer:Number(after.buffer)||0,reserveDebt:Number(after.reserveDebt)||0,reserveDebtByAccount:(rec.balanceAfter&&rec.balanceAfter.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(after.rent)||0,planStage:rec.planStage},false);
+  return finish({mode:rec.scenarioParams,buffer:Number(rec.buffer)||0,reserveDebt:Number(rec.debt)||0,reserveDebtByAccount:(rec.balanceBefore&&rec.balanceBefore.reserveDebtByAccount)||state.reserveDebtByAccount||{},rentSaved:Number(rec.rentSaved)||0,planStage:rec.planStage},false)
  }
  function reserveSplit(amount,map){
   const norm={};Object.keys(map||{}).forEach(k=>{if(!k||k==='buffer'||k==='reserveDebt'||(Number(map[k])||0)<=0)return;const key=k==='other'?'buffer':k;norm[key]=(norm[key]||0)+(Number(map[k])||0)});
@@ -903,9 +907,10 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const rentSaved=Math.min(rentTarget,Math.max(0,Number(ctx.rentSaved)||0));
   let remaining=a,bufferPart=0,rent=0,reservePay=0,lifeAmount=0;
   const fillBuffer=want=>{const amount=Math.min(Math.max(0,rd(want)),Math.max(0,bufferTarget-bufferStart-bufferPart));bufferPart+=amount;return amount};
-  const applyAfterRent=()=>{const stage=reserveDebt>0?m.stages.debt:m.stages.clear;if(!stage)return;const base=remaining,bufferBudget=rd(base*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const debtBudget=rd(base*(Number(stage[2])||0)/100)+overflow;reservePay=Math.min(reserveDebt,debtBudget,remaining);remaining-=reservePay;lifeAmount+=remaining;remaining=0};
-  if(rentTarget<=0||(ctx&&ctx.rentCovered))applyAfterRent();
-  else{const stage=m.stages.rent||[0,100,0,0],bufferBudget=rd(a*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const rentBudget=rd(a*(Number(stage[1])||0)/100)+overflow;rent=Math.min(Math.max(0,rentTarget-rentSaved),rentBudget,remaining);remaining-=rent;if(rentSaved+rent>=rentTarget&&remaining>0)applyAfterRent()}
+  const stageKey=ctx&&validStage(ctx.planStage)?ctx.planStage:(rentTarget<=0||(ctx&&ctx.rentCovered)?(reserveDebt>0?'debt':'clear'):'rent');
+  const applyAfterRent=afterKey=>{const stage=afterKey==='debt'?m.stages.debt:m.stages.clear;if(!stage)return;const base=remaining,bufferBudget=rd(base*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const debtBudget=afterKey==='debt'?rd(base*(Number(stage[2])||0)/100)+overflow:0;reservePay=Math.min(reserveDebt,debtBudget,remaining);remaining-=reservePay;lifeAmount+=remaining;remaining=0};
+  if(stageKey!=='rent')applyAfterRent(stageKey);
+  else{const stage=m.stages.rent||[0,100,0,0],bufferBudget=rd(a*(Number(stage[0])||0)/100),bufferAdded=fillBuffer(bufferBudget),overflow=Math.max(0,bufferBudget-bufferAdded);remaining-=bufferAdded;const rentBudget=rd(a*(Number(stage[1])||0)/100)+overflow;rent=Math.min(Math.max(0,rentTarget-rentSaved),rentBudget,remaining);remaining-=rent;if(rentSaved+rent>=rentTarget&&remaining>0)applyAfterRent(reserveDebt>0?'debt':'clear')}
   if(remaining>0){lifeAmount+=remaining;remaining=0}
   add('buffer',bufferPart);add('rent',rent);reserveSplit(reservePay,ctx.reserveDebtByAccount).forEach(([k,v])=>add(k,v));
   if(lifeAmount>0){

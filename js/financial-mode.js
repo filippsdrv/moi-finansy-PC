@@ -70,15 +70,17 @@
     }
     const steps=(data.modes||[]).map((m,idx)=>{const n=idx+1;return '<div class="fm-step'+(n<data.current?' done':n===data.current?' cur':'')+'"></div>'}).join('');
     const labels=(data.modes||[]).map((m,idx)=>{const n=idx+1;return '<span class="'+(n<data.current?'done':n===data.current?'cur':'')+'">'+escapeHtml(String(m.name))+'</span>'}).join('');
-    let stage={key:'rent',title:'Копим аренду',fullTitle:'Пока ближайшая аренда не накоплена'};
+    let stage={key:'rent',title:'Копим аренду',fullTitle:'Пока ближайшая аренда не накоплена',manual:false};
     try{if(typeof window.getRentStageInfo==='function')stage=window.getRentStageInfo({rentTarget:Number(data.mode&&data.mode.rent)||0,rentSaved:Number(state.balances&&state.balances.rent)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0})}catch(e){}
     const STAGE_KEYS=['rent','debt','clear'];
     const stageShort=window.FM_STAGE_SHORT||{rent:'Копим аренду',debt:'Гасим долги',clear:'Долгов нет'};
     const stageIdx=Math.max(0,STAGE_KEYS.indexOf(stage.key));
     const stageSteps=STAGE_KEYS.map((k,i)=>'<i class="fm-stage-step s-'+k+(i<stageIdx?' done':i===stageIdx?' cur':'')+'"></i>').join('');
     const stageLabels=STAGE_KEYS.map((k,i)=>'<span class="s-'+k+(i<stageIdx?' done':i===stageIdx?' cur':'')+'">'+escapeHtml(String(stageShort[k]||k))+'</span>').join('');
+    const stageManual=!!stage.manual;
     const stageFull=String(stage.fullTitle||stage.title||'');
-    const stageBlock='<div class="fm-stage-block is-'+stage.key+'" data-fm-stage="'+stage.key+'" aria-label="Этап аренды: '+escapeHtml(stageFull)+'" title="'+escapeHtml(stageFull)+'"><div class="fm-stage-steps">'+stageSteps+'</div><div class="fm-stage-lbls">'+stageLabels+'</div></div>';
+    const stageTitle=stageManual?'Выбран вручную: '+stageFull:stageFull;
+    const stageBlock='<div class="fm-stage-block is-'+stage.key+'" data-fm-stage="'+stage.key+'" data-manual="'+(stageManual?'1':'0')+'" aria-label="Этап аренды: '+escapeHtml(stageTitle)+'" title="'+escapeHtml(stageTitle)+'"><div class="fm-stage-top"><span class="fm-stage-lbl">Этап</span>'+(stageManual?'<span class="fm-stage-manual">вручную</span>':'')+'</div><div class="fm-stage-steps">'+stageSteps+'</div><div class="fm-stage-lbls">'+stageLabels+'</div></div>';
     const more=next?'<div class="fm-row"><span>Цель «'+nextName+'»</span><b>'+fmt(nextMonths*expenses)+'</b></div><div class="fm-row"><span>Не хватает</span><b>'+fmt(need)+'</b></div>':'';
     const pctShow=Math.round(progress);
     root.innerHTML='<div class="fm-wrap"><div class="fm-card fm-'+key+'">'

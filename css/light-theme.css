@@ -143,6 +143,7 @@ html[data-theme="light"] #reserveDebtAllocationModal input.debt-allocation-slide
 html[data-theme="light"] #reserveDebtAllocationModal input.debt-allocation-slider::-moz-range-thumb{background:#09318D;border:1.5px solid #09318D;box-shadow:0 0 0 1px rgba(9,49,141,0.112)}
 html[data-theme="light"] #distribution .field input::placeholder,html[data-theme="light"] #distribution .field textarea::placeholder{color:#5B6D9E}
 html[data-theme="light"] #distribution .plan-mode{border:1px solid #D3DCF0;background:#F3F6FC;color:#09318D}
+html[data-theme="light"] #distribution .plan-stage-note{color:#5B6D9E}
 html[data-theme="light"] #distribution .compact-alloc{border:1px solid #D3DCF0;background:linear-gradient(145deg,#F3F6FC,#F3F6FC)}
 html[data-theme="light"] #distribution .compact-alloc-row{border-top:1px solid #D3DCF0}
 html[data-theme="light"] #distribution .compact-alloc-row span{color:#09318D}

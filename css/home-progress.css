@@ -313,3 +313,7 @@ html[data-theme="light"] #rentBranchHint.is-debt{background:#fff8e6;border-left-
 html[data-theme="light"] #rentBranchHint.is-debt .rent-branch-title{color:#9a6508;text-shadow:none}
 html[data-theme="light"] #rentBranchHint.is-clear{background:#ecfbf3;border-left-color:#1e9e63}
 html[data-theme="light"] #rentBranchHint.is-clear .rent-branch-title{color:#15784a;text-shadow:none}
+
+#rentBranchHint .rent-branch-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#rentBranchHint .rent-branch-manual{display:inline-flex;align-items:center;padding:1px 6px;border:1px solid currentColor;border-radius:99px;color:var(--rb-accent,#ff9b8d);font-size:9px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;line-height:1.4;opacity:.85}
+html[data-theme="light"] #rentBranchHint .rent-branch-manual{color:#4a6aa8;border-color:rgba(9,49,141,.25)}
