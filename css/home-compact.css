@@ -48,6 +48,6 @@
  #home .hm-fl-back b{font-size:clamp(13px,3.8vw,16px)}
 }
 
-#home .fm-stage-row{margin-top:5px;padding:5px 7px;gap:5px;border-radius:8px}
-#home .fm-stage-lbl{font-size:8px;letter-spacing:.6px}
-#home .fm-stage-val{font-size:10px}
+#home .fm-stage-block{margin-top:6px;padding-top:6px}
+#home .fm-stage-step{height:3px}
+#home .fm-stage-lbls{margin-top:3px;font-size:8px}

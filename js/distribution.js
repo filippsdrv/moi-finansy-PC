@@ -9,7 +9,7 @@ const FM_DEFAULTS={
 const FM_LIFE_KEYS=['cushion','obligations','wants','investments','charity','deposit'];
 const FM_LIFE_NAMES=['Подушка','Обязательства','Хотелки','Инвестиции','Благотворительность','Залог'];
 const FM_SUB_NAMES=['Алименты','Долги людям','Долги банкам','Крупные хотелки','Мелкие хотелки'];
-const FM_STAGE_NAMES={rent:'Пока ближайшая аренда не накоплена',debt:'Аренда накоплена, долг резервам есть',clear:'Аренда накоплена, долга резервам нет'};window.FM_STAGE_NAMES=FM_STAGE_NAMES;
+const FM_STAGE_NAMES={rent:'Пока ближайшая аренда не накоплена',debt:'Аренда накоплена, долг резервам есть',clear:'Аренда накоплена, долга резервам нет'};window.FM_STAGE_NAMES=FM_STAGE_NAMES;const FM_STAGE_SHORT={rent:'Копим аренду',debt:'Гасим долги',clear:'Долгов нет'};window.FM_STAGE_SHORT=FM_STAGE_SHORT;
 state.balances=state.balances||{};if(state.balances.deposit==null)state.balances.deposit=0;
 state.monthlyExpenses=Math.max(1,Math.round(Number(state.monthlyExpenses)||30000));const saved=state.financialModes||{};
 state.financialModes=Object.fromEntries([1,2,3,4].map(i=>{const b=FM_DEFAULTS[i],s=saved[i]||{},savedLife=s.life||{},before=Array.isArray(savedLife.before)?savedLife.before:(Array.isArray(savedLife)?savedLife:b.life.before);return[i,{...JSON.parse(JSON.stringify(b)),...s,lowMonths:b.lowMonths,highMonths:b.highMonths,stages:{...b.stages,...(s.stages||{})},life:{before:[...before]}}]}));
