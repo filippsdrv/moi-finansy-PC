@@ -863,16 +863,10 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
    if(!mode&&state.financialModes)mode=state.financialModes[1]||Object.values(state.financialModes)[0]||null;
    return {mode,buffer:Number(state.balances&&state.balances.buffer)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0,reserveDebtByAccount:state.reserveDebtByAccount||{},rentSaved:Number(state.balances&&state.balances.rent)||0}};
   const opDate=(function(){const s=String(date||'DATE');const p=s.split('-').map(Number);if(p.length===3){const d=new Date(p[0],p[1]-1,p[2]);if(d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2])return s}return ST()})();
-  const targetMonth=window.RentPayments&&window.RentPayments.monthAfter?window.RentPayments.monthAfter(opDate):'';
-  const finish=(ctx,allowBalanceProof)=>{
+  const finish=ctx=>{
    let fallbackTarget=0;try{const p=currentVersion().params;fallbackTarget=Number(p.rentTarget)||0}catch(e){}
    const rt=Math.max(0,Number(ctx.mode&&ctx.mode.rent)||fallbackTarget);
-   let cov=null;
-   try{cov=window.RentPayments&&window.RentPayments.coverageAt?window.RentPayments.coverageAt({month:targetMonth,operationDate:opDate,asOfEventSeq:asOfEventSeq!=null?asOfEventSeq:null,rentSaved:Number(ctx.rentSaved)||0,rentTarget:rt,allowBalanceProof:!!allowBalanceProof}):null}catch(e){}
-   ctx.rentTargetMonth=targetMonth;
-   ctx.rentCovered=!!(cov&&cov.covered);
-   ctx.rentCoverageSource=cov?cov.source:null;
-   ctx.rentCoveredByPaymentId=cov?cov.paymentId:null;
+   ctx.rentCovered=rt<=0||(Number(ctx.rentSaved)||0)>=rt;
    return ctx;
   };
   if(!date||opDate>=ST())return finish(cur(),true);
@@ -959,9 +953,8 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const bp=currentVersion().params,bm=(function(){try{return (window.getHomeFinancialModeData&&window.getHomeFinancialModeData().mode)||{}}catch(e){return {}}})(),bb=accountBalance('buffer'),bt=Number(bm.buffer)||Number(bp.bufferTarget)||0;
   if(bt>0&&bb>bt*1.5)push('tip','Буфер выше цели: '+rub(bb)+' при цели '+rub(bt),'Излишек можно направить на цели из режима: подушку, обязательства или хотелки.');
   const rentRow=rows.find(x=>x.k==='rent'),rt=Number(bm.rent)||Number(bp.rentTarget)||0;
-  if(rt>0){const rb=accountBalance('rent');let cov=null;try{cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(rt,rb):null}catch(e){}
-   if(cov&&cov.covered&&cov.source==='payment'){const p=window.RentPayments.activePaymentForMonth?window.RentPayments.activePaymentForMonth(cov.month):null;push('good','Аренда за '+window.RentPayments.monthLabel(cov.month)+' оплачена','Оплата от '+(p?String(p.paidDate).slice(8,10)+'.'+String(p.paidDate).slice(5,7)+'.'+String(p.paidDate).slice(0,4):'—')+'. Баланс конверта «Аренда»: '+rub(rb)+', дальнейшие периоды копят следующий месяц.')}
-   else if(rentRow||rb>0||(cov&&cov.covered)){const q=pc(Math.min(1,Math.max(0,cov&&cov.covered?1:rb/rt)));if(q<100)push(q<50?'warn':'tip','Аренда накоплена на '+q+'%','Сейчас '+rub(rb)+' из '+rub(rt)+'. Пока аренда не собрана, режим направляет в неё основную часть дохода.')}}
+  if(rt>0){const rb=accountBalance('rent'),covered=rb>=rt;
+   if(rentRow||rb>0||covered){const q=pc(covered?1:Math.min(1,Math.max(0,rb/rt)));if(q<100)push(q<50?'warn':'tip','Аренда накоплена на '+q+'%','Сейчас '+rub(rb)+' из '+rub(rt)+'. Пока аренда не собрана, режим направляет в неё основную часть дохода.')}}
   const tr=[...D.flows].sort((a,b)=>b[1]-a[1]),trSum=tr.reduce((a,x)=>a+x[1],0);
   if(tr.length){const[f,t]=tr[0][0].split('>');push('tip','Крупнее всего перевод «'+(D.names[f]||f)+'» → «'+(D.names[t]||t)+'»: '+rub(tr[0][1]),'Всего за период переведено '+rub(trSum)+(tr.length>1?' по '+tr.length+' направлениям':'')+'. Именно переводы чаще всего уводят распределение от плана.')}
   if(inc>0&&D.simple/inc>=0.3)push('tip',pc(D.simple/inc)+'% дохода внесено без распределения','Для них план считается по процентам режима условно. Чтобы деньги сразу шли по счетам, вносите доход через «+» → «Доход → Рассчитать и распределить».');

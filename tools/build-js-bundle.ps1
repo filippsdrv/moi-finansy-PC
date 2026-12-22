@@ -16,7 +16,6 @@ $order = @(
   'debt-compatibility.js',
   'app.js',
   'debt-ui.js',
-  'rent-payments.js',
   'distribution.js',
   'financial-mode.js',
   'backup-reminder.js',

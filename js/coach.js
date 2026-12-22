@@ -19,7 +19,6 @@
   const mode=m&&m.mode;let rentTarget=mode&&Number(mode.rent)>0?Number(mode.rent):0;
   if(!(rentTarget>0)){try{rentTarget=Number(currentVersion().params.rentTarget)||0}catch(e){}}
   let rentSaved=Math.min(rentTarget,Math.max(0,Number(state.balances&&state.balances.rent)||0)),rentDone=rentTarget<=0||rentSaved>=rentTarget;
-  if(!rentDone&&rentTarget>0){try{const cov=window.RentPayments&&window.RentPayments.currentCoverage?window.RentPayments.currentCoverage(rentTarget,rentSaved):null;if(cov&&cov.covered){rentDone=true;rentSaved=rentTarget}}catch(e){}}
   const reserveDebt=Math.max(0,Math.round(Number(state.balances&&state.balances.reserveDebt)||0));
   const stage=!rentDone?'rent':reserveDebt>0?'debt':'clear';
   const cfg=mode&&mode.stages&&mode.stages[stage],reserveShare=stage==='debt'&&cfg?Number(cfg[2])||0:0;
