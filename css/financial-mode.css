@@ -45,3 +45,57 @@ html[data-theme="light"] .fm-step{background:rgba(9,49,141,.12)}
 html[data-theme="light"] .fm-step.done,html[data-theme="light"] .fm-step.cur{background:linear-gradient(90deg,#F59ACC,#09318D)}
 html[data-theme="light"] .fm-more{border-top-color:rgba(9,49,141,.12)}
 html[data-theme="light"] .fm-compare{border-color:rgba(9,49,141,.22);background:#eef3fc;color:#09318D}
+
+/* Этап распределения в карточке финансового режима на главной */
+.fm-stage-row{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  margin-top:7px;
+  padding:6px 9px;
+  border:1px solid rgba(255,255,255,.10);
+  border-left:3px solid var(--fm-stage-accent,#ff8574);
+  border-radius:9px;
+  background:linear-gradient(95deg,rgba(255,110,92,.16),rgba(255,255,255,.025));
+}
+.fm-stage-row::before{
+  content:"";
+  flex:none;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--fm-stage-accent,#ff8574);
+  box-shadow:0 0 9px var(--fm-stage-accent,#ff8574);
+}
+.fm-stage-lbl{
+  flex:none;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  color:#93accb;
+}
+.fm-stage-val{
+  min-width:0;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.2;
+  color:var(--fm-stage-accent,#ff8574);
+  overflow-wrap:anywhere;
+}
+.fm-stage-row.is-rent{--fm-stage-accent:#ff8574;border-left-color:#ff7a68;background:linear-gradient(95deg,rgba(255,110,92,.16),rgba(255,255,255,.025))}
+.fm-stage-row.is-debt{--fm-stage-accent:#ffd166;border-left-color:#f5bc45;background:linear-gradient(95deg,rgba(245,188,69,.15),rgba(255,255,255,.025))}
+.fm-stage-row.is-clear{--fm-stage-accent:#6fe8a9;border-left-color:#4cd98d;background:linear-gradient(95deg,rgba(76,217,141,.14),rgba(255,255,255,.025))}
+.fm-stage-row.is-rent .fm-stage-val{text-shadow:0 0 12px rgba(255,110,92,.34)}
+.fm-stage-row.is-debt .fm-stage-val{text-shadow:0 0 12px rgba(245,188,69,.30)}
+.fm-stage-row.is-clear .fm-stage-val{text-shadow:0 0 12px rgba(76,217,141,.30)}
+html[data-theme="light"] .fm-stage-lbl{color:#5b739b}
+html[data-theme="light"] .fm-stage-row{border-color:rgba(9,49,141,.12);background:#f5f8fd}
+html[data-theme="light"] .fm-stage-row.is-rent{background:#fff1ef;border-left-color:#d94b38}
+html[data-theme="light"] .fm-stage-row.is-rent .fm-stage-val{color:#c83c2b;text-shadow:none}
+html[data-theme="light"] .fm-stage-row.is-debt{background:#fff8e6;border-left-color:#c98a16}
+html[data-theme="light"] .fm-stage-row.is-debt .fm-stage-val{color:#9a6508;text-shadow:none}
+html[data-theme="light"] .fm-stage-row.is-clear{background:#ecfbf3;border-left-color:#1e9e63}
+html[data-theme="light"] .fm-stage-row.is-clear .fm-stage-val{color:#15784a;text-shadow:none}

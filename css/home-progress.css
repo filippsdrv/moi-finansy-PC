@@ -264,3 +264,52 @@
   #home .hm-rent-progress,
   #home .hm-rent-progress *{animation:none!important;transition:none!important}
 }
+
+/* Этап аренды в подсказке распределения */
+#rentBranchHint.rent-branch-hint{
+  display:grid;
+  gap:3px;
+  padding:11px 12px 11px 13px;
+  border:1px solid rgba(255,255,255,.10);
+  border-left:4px solid var(--rb-accent,#ff8b7b);
+  border-radius:12px;
+  background:linear-gradient(100deg,rgba(255,139,123,.14),rgba(17,21,27,.72));
+  color:#d5e0f1;
+  font-size:12px;
+  line-height:1.45;
+}
+#rentBranchHint.rent-branch-hint[hidden]{display:none}
+#rentBranchHint .rent-branch-title{
+  display:block;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.15px;
+  line-height:1.3;
+  color:var(--rb-accent,#ff9b8d);
+}
+#rentBranchHint .rent-branch-text{display:block}
+#rentBranchHint.is-rent{
+  --rb-accent:#ff9b8d;
+  border-left-color:#ff7a68;
+  background:linear-gradient(100deg,rgba(255,110,92,.17),rgba(17,21,27,.72));
+}
+#rentBranchHint.is-rent .rent-branch-title{text-shadow:0 0 14px rgba(255,110,92,.38)}
+#rentBranchHint.is-debt{
+  --rb-accent:#ffd77f;
+  border-left-color:#f5bc45;
+  background:linear-gradient(100deg,rgba(245,188,69,.15),rgba(17,21,27,.72));
+}
+#rentBranchHint.is-debt .rent-branch-title{text-shadow:0 0 14px rgba(245,188,69,.32)}
+#rentBranchHint.is-clear{
+  --rb-accent:#7ff0b6;
+  border-left-color:#4cd98d;
+  background:linear-gradient(100deg,rgba(76,217,141,.14),rgba(17,21,27,.72));
+}
+#rentBranchHint.is-clear .rent-branch-title{text-shadow:0 0 14px rgba(76,217,141,.32)}
+html[data-theme="light"] #rentBranchHint.rent-branch-hint{color:#33415c;border-color:rgba(9,49,141,.14);background:#f5f8fd}
+html[data-theme="light"] #rentBranchHint.is-rent{background:#fff1ef;border-left-color:#d94b38}
+html[data-theme="light"] #rentBranchHint.is-rent .rent-branch-title{color:#c83c2b;text-shadow:none}
+html[data-theme="light"] #rentBranchHint.is-debt{background:#fff8e6;border-left-color:#c98a16}
+html[data-theme="light"] #rentBranchHint.is-debt .rent-branch-title{color:#9a6508;text-shadow:none}
+html[data-theme="light"] #rentBranchHint.is-clear{background:#ecfbf3;border-left-color:#1e9e63}
+html[data-theme="light"] #rentBranchHint.is-clear .rent-branch-title{color:#15784a;text-shadow:none}
