@@ -50,9 +50,7 @@
 
 #home .fm-stage-block{margin-top:6px;padding-top:6px}
 #home .fm-stage-step{height:3px}
-#home .fm-stage-lbls{margin-top:3px;font-size:8px}
-#home .fm-stage-lbls button{padding:3px 1px}
-
-#home .fm-stage-top{margin-bottom:4px}
-#home .fm-stage-lbl{font-size:7.5px}
-#home .fm-stage-auto-label,#home .fm-stage-auto,#home .fm-stage-manual{font-size:7px;padding:1px 5px}
+#home .fm-stage-lbls{margin-top:3px;font-size:8.5px}
+#home .fm-stage-lbls .fm-stage-choice{padding:4px 0}
+#home .fm-stage-slot{gap:3px}
+#home .fm-stage-tag{font-size:6.5px;padding:1px 4px}

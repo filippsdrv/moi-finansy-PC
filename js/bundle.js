@@ -1553,13 +1553,14 @@ fmInstallMarkup();fmSettings();fmUpdateLabels();calculate();
     const stageChoices=STAGE_KEYS.map((k,i)=>{
       const label=escapeHtml(String(stageShort[k]||k));
       const selected=stageManual&&k===stage.key;
-      const cls='fm-stage-choice s-'+k+(i<stageIdx?' done':i===stageIdx?' cur':'')+(selected?' manual':'');
-      return '<button type="button" class="'+cls+'" data-fm-stage-choice="'+k+'" aria-pressed="'+(selected?'true':'false')+'" title="Выбрать этап «'+label+'» вручную">'+label+'</button>';
+      const isActive=i===stageIdx;
+      const cls='fm-stage-choice s-'+k+(i<stageIdx?' done':'')+(isActive?' cur':'')+(selected?' manual':'');
+      const tag=isActive?(stageManual?'<button type="button" class="fm-stage-tag is-manual" data-fm-stage-auto title="Вернуть автоматический выбор">ручное</button>':'<span class="fm-stage-tag is-auto" title="Этап выбирается автоматически по конверту">авто</span>'):'';
+      return '<span class="fm-stage-slot'+(isActive?' is-active':'')+'"><button type="button" class="'+cls+'" data-fm-stage-choice="'+k+'" aria-pressed="'+(selected?'true':'false')+'" title="Выбрать этап «'+label+'» вручную">'+label+'</button>'+tag+'</span>';
     }).join('');
     const stageFull=String(stage.fullTitle||stage.title||'');
     const stageTitle=stageManual?'Выбран вручную: '+stageFull:stageFull+' · нажми этап, чтобы выбрать вручную';
-    const stageTopRight=stageManual?'<span class="fm-stage-manual">вручную</span><button type="button" class="fm-stage-auto" data-fm-stage-auto title="Вернуть автоматический выбор">Авто</button>':'<span class="fm-stage-auto-label">авто</span>';
-    const stageBlock='<div class="fm-stage-block is-'+stage.key+'" data-fm-stage="'+stage.key+'" data-manual="'+(stageManual?'1':'0')+'" aria-label="Этап аренды: '+escapeHtml(stageTitle)+'" title="'+escapeHtml(stageTitle)+'"><div class="fm-stage-top"><span class="fm-stage-lbl">Этап</span><span class="fm-stage-top-right">'+stageTopRight+'</span></div><div class="fm-stage-steps">'+stageSteps+'</div><div class="fm-stage-lbls">'+stageChoices+'</div></div>';
+    const stageBlock='<div class="fm-stage-block is-'+stage.key+'" data-fm-stage="'+stage.key+'" data-manual="'+(stageManual?'1':'0')+'" aria-label="Этап аренды: '+escapeHtml(stageTitle)+'" title="'+escapeHtml(stageTitle)+'"><div class="fm-stage-steps">'+stageSteps+'</div><div class="fm-stage-lbls">'+stageChoices+'</div></div>';
     const more=next?'<div class="fm-row"><span>Цель «'+nextName+'»</span><b>'+fmt(nextMonths*expenses)+'</b></div><div class="fm-row"><span>Не хватает</span><b>'+fmt(need)+'</b></div>':'';
     const pctShow=Math.round(progress);
     root.innerHTML='<div class="fm-wrap"><div class="fm-card fm-'+key+'">'
