@@ -1179,7 +1179,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   document.querySelectorAll('[data-an3-s]').forEach(b=>b.classList.toggle('active',b.dataset.an3S===sec));
   (function(){const tb=$('an3Tabs'),ab=tb&&tb.querySelector('button.active');if(!tb||!ab)return;const tr=tb.getBoundingClientRect(),ar=ab.getBoundingClientRect();if(ar.left<tr.left||ar.right>tr.right)tb.scrollLeft+=(ar.left-tr.left)-(tr.width-ar.width)/2})();
   const lab=period==='month'?MF[r.vd.getMonth()]+' '+r.vd.getFullYear():period==='quarter'?'Последние 3 месяца':period==='year'?'Текущий год':'Всё время';
-  $('an3Label').textContent=lab;$('an3Pager').hidden=period!=='month';$('an3Month').textContent=period==='month'?MF[r.vd.getMonth()].slice(0,3)+' '+r.vd.getFullYear():lab;$('an3Prev').disabled=mo<=minMo();$('an3Next').disabled=mo>=0;
+  $('an3Label').textContent=lab;$('an3Pager').classList.toggle('is-paged',period==='month');$('an3Prev').disabled=mo<=minMo();$('an3Next').disabled=mo>=0;
   fillFilters();
   $('an3Wrap').classList.toggle('an3-wk',sec==='wk'||sec==='dr');
   const fmtD=s=>Number(s.slice(8))+' '+MS[Number(s.slice(5,7))-1];

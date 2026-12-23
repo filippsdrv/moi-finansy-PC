@@ -10,6 +10,7 @@
   if(val('operationTypeFilter')&&val('operationTypeFilter')!=='all')items.push(['operationTypeFilter',TYPE[val('operationTypeFilter')]||val('operationTypeFilter'),'all']);
   if(val('operationPeriodFilter')&&val('operationPeriodFilter')!=='all')items.push(['operationPeriodFilter',PERIOD[val('operationPeriodFilter')]||ymLab(val('operationPeriodFilter')),'all']);
   if(val('operationCategoryFilter')&&val('operationCategoryFilter')!=='all')items.push(['operationCategoryFilter',val('operationCategoryFilter'),'all']);
+  if(val('operationSubcategoryFilter')&&val('operationSubcategoryFilter')!=='all')items.push(['operationSubcategoryFilter',val('operationSubcategoryFilter'),'all']);
   const acc=$('operationAccountFilter');if(acc&&acc.value!=='all')items.push(['operationAccountFilter',acc.options[acc.selectedIndex]?acc.options[acc.selectedIndex].textContent:acc.value,'all']);
   if(val('operationDateFilter'))items.push(['operationDateFilter',new Date(val('operationDateFilter')+'T12:00:00').toLocaleDateString('ru-RU'),'']);
   box.hidden=!items.length;box.innerHTML=items.map((x,i)=>'<button type="button" class="hist-chip" data-i="'+i+'">'+escapeHtml(x[1])+'<i aria-hidden="true">×</i></button>').join('');
@@ -18,12 +19,13 @@
  window.renderUnifiedOperations=function(){const r=orig.apply(this,arguments);chips();return r};
  /* open the single history list with a ready filter */
  window.openHistoryWith=function(f){f=f||{};
-  ['operationTypeFilter','operationAccountFilter','operationCategoryFilter','operationPeriodFilter'].forEach(id=>{if($(id))$(id).value=id==='operationPeriodFilter'?'all':'all'});
+  ['operationTypeFilter','operationAccountFilter','operationCategoryFilter','operationSubcategoryFilter','operationPeriodFilter'].forEach(id=>{if($(id))$(id).value=id==='operationPeriodFilter'?'all':'all'});
   if($('operationDateFilter'))$('operationDateFilter').value='';if($('operationSearch'))$('operationSearch').value='';
   window.showPage('history');window.renderUnifiedOperations();   // fills option lists
   if(f.type&&$('operationTypeFilter'))$('operationTypeFilter').value=f.type;
   if(f.period&&$('operationPeriodFilter')){const sl=$('operationPeriodFilter');if(/^ym:/.test(f.period)&&![...sl.options].some(o=>o.value===f.period)){const o=document.createElement('option');o.value=f.period;o.textContent=ymLab(f.period);sl.appendChild(o)}sl.value=f.period}
   if(f.category&&$('operationCategoryFilter'))$('operationCategoryFilter').value=f.category;
+  if(f.subcategory&&$('operationSubcategoryFilter'))$('operationSubcategoryFilter').value=f.subcategory;
   if(f.search&&$('operationSearch'))$('operationSearch').value=f.search;
   window.renderUnifiedOperations();const m=document.querySelector('main');if(m)m.scrollTop=0};
  const sel=$('operationPeriodFilter');if(sel)sel.addEventListener('change',()=>window.renderUnifiedOperations());
