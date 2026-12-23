@@ -136,7 +136,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pc-orange)}
   box-shadow:0 0 0 2px var(--pc-charcoal),0 3px 8px rgba(0,0,0,.45)!important;
 }
 .pf-logo{
-  filter:brightness(0) saturate(100%) invert(48%) sepia(98%) saturate(2600%) hue-rotate(350deg) brightness(102%) contrast(103%) drop-shadow(0 3px 10px rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(255,121,31,0.158))!important;
+  aspect-ratio:471/377!important;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(255,121,31,0.158))!important;
 }
 .pf-brand-sep{background:linear-gradient(180deg,transparent,rgba(175,196,228,0.484) 18%,rgba(175,196,228,0.484) 82%,transparent)!important}
 .pf-brand-text strong{color:var(--pc-steel-bright)!important}
