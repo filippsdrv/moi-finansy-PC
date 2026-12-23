@@ -3917,6 +3917,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
  function minMo(){let mn='';ALL.forEach(o=>{if(!mn||o.date<mn)mn=o.date});if(!mn)return 0;const n=new Date();return Math.min(0,(Number(mn.slice(0,4))-n.getFullYear())*12+Number(mn.slice(5,7))-1-n.getMonth())}
  /* ---- план / факт распределения по счетам ---- */
  const P_LIFE=['cushion','obligations','wants','investments','charity','Залог'];
+ const validStage=v=>v==='rent'||v==='debt'||v==='clear';
  function pWeights(total,weights){total=Math.max(0,Math.round(Number(total)||0));const sum=(weights||[]).reduce((a,b)=>a+(Number(b)||0),0);if(!sum)return (weights||[]).map(()=>0);const exact=weights.map(w=>total*Math.max(0,Number(w)||0)/sum),out=exact.map(Math.floor);let left=total-out.reduce((a,b)=>a+b,0);exact.map((x,i)=>[i,x-out[i]]).sort((a,b)=>b[1]-a[1]).slice(0,left).forEach(([i])=>{out[i]++});return out}
  function planCtx(date,asOfEventSeq){
   const cur=()=>{let mode=null;try{const h=window.getHomeFinancialModeData&&window.getHomeFinancialModeData();mode=h&&h.mode}catch(e){}
@@ -3924,7 +3925,6 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
    const override=window.getPlanStageOverride?window.getPlanStageOverride():'auto';
    return {mode,buffer:Number(state.balances&&state.balances.buffer)||0,reserveDebt:Number(state.balances&&state.balances.reserveDebt)||0,reserveDebtByAccount:state.reserveDebtByAccount||{},rentSaved:Number(state.balances&&state.balances.rent)||0,stageOverride:override}};
   const opDate=(function(){const s=String(date||'DATE');const p=s.split('-').map(Number);if(p.length===3){const d=new Date(p[0],p[1]-1,p[2]);if(d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2])return s}return ST()})();
-  const validStage=v=>v==='rent'||v==='debt'||v==='clear';
   const finish=ctx=>{
    let fallbackTarget=0;try{const p=currentVersion().params;fallbackTarget=Number(p.rentTarget)||0}catch(e){}
    const rt=Math.max(0,Number(ctx.mode&&ctx.mode.rent)||fallbackTarget);
