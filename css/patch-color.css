@@ -1078,6 +1078,10 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(76%) sepia(11%
 .im-app-note{border-color:var(--pc-orange-line)!important;background:var(--pc-orange-wash)!important;color:var(--pc-steel)!important}
 .im-app-note b{color:var(--pc-steel-bright)!important}
 .im-item-row{border-color:var(--pc-line)!important;background:rgba(175,196,228,0.035)!important}
+.im-item-s-main b,.im-item-s-amt{color:var(--pc-steel-bright)!important}
+.im-item-s-main small,.im-item-collapse{color:var(--pc-steel-dim)!important}
+.im-item-s-edit{color:var(--pc-orange-light)!important}
+.im-item-summary:active{background:rgba(175,196,228,0.06)!important}
 .im-item-field>span{color:var(--pc-steel-dim)!important}
 .im-item-amt span{color:var(--pc-steel-dim)!important}
 .im-item-del{border-color:var(--pc-orange-line)!important;background:rgba(255,121,31,0.058)!important;color:var(--pc-orange-light)!important}
