@@ -2,9 +2,12 @@
  'use strict';
 
  const MS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+ const FULLMONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
  let editingId=null;
  let modalBuilt=false;
  let expanded=false;
+ let pendingRef=null;
+ let pickEntries={};
 
  const pad=n=>String(n).padStart(2,'0');
  const esc=v=>{
@@ -40,6 +43,7 @@
  const addDays=(s,k)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+k);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
  const isoLocal=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
  const hm=s=>s&&s.length>=16?s.slice(11,16):'';
+ const truncate=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
  const dateLabel=s=>{
   if(!s)return '';
   const d=new Date(String(s).slice(0,10)+'T12:00:00');
@@ -56,6 +60,154 @@
   if(m<0)m+=24*60;
   return m;
  };
+
+ /* ---------- доходы, связанные со сменами ---------- */
+ function newIncomeItemId(){
+  return 'imi_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+ }
+ function ensureManualIncomeIds(){
+  const s=appState();
+  const map=s&&s.incomeMonthly&&typeof s.incomeMonthly==='object'&&!Array.isArray(s.incomeMonthly)?s.incomeMonthly:null;
+  if(!map)return false;
+  let changed=false;
+  Object.keys(map).forEach(ym=>{
+   const entry=map[ym];
+   const items=entry&&Array.isArray(entry.items)?entry.items:[];
+   items.forEach(it=>{
+    if(it&&!String(it.id||'').trim()){it.id=newIncomeItemId();changed=true}
+   });
+  });
+  if(changed&&typeof persist==='function')persist();
+  return changed;
+ }
+ function manualIncomeCandidates(){
+  const s=appState();
+  const map=s&&s.incomeMonthly&&typeof s.incomeMonthly==='object'&&!Array.isArray(s.incomeMonthly)?s.incomeMonthly:{};
+  const out=[];
+  Object.keys(map).forEach(ym=>{
+   const entry=map[ym];
+   const items=entry&&Array.isArray(entry.items)?entry.items:[];
+   items.forEach(it=>{
+    if(!it||!String(it.id||'').trim())return;
+    const amount=Number(it.amount)||0;
+    if(!(amount>0))return;
+    out.push({
+     ref:{type:'manual',ym:String(ym),itemId:String(it.id)},
+     kind:'manual',
+     date:String(it.date||'').slice(0,10),
+     month:String(ym),
+     source:String(it.title||it.source||'').trim()||'Доход',
+     person:String(it.tag||'').trim(),
+     comment:String(it.comment||'').trim(),
+     amount
+    });
+   });
+  });
+  return out;
+ }
+ function appIncomeCandidates(){
+  const s=appState()||{};
+  const out=[];
+  const push=(refKey,raw,amountField)=>{
+   if(!raw||raw.id==null)return;
+   const amount=amountField==='income'?Number(raw.income!=null?raw.income:raw.amount)||0:Number(raw.amount)||0;
+   if(!(amount>0))return;
+   const tags=Array.isArray(raw.tags)?raw.tags.map(x=>String(x).trim()).filter(Boolean):[];
+   out.push({
+    ref:{type:'app',key:refKey+raw.id},
+    kind:'app',
+    date:String(raw.date||'').slice(0,10),
+    source:String(raw.source||'').trim()||'Доход',
+    person:tags.join(', '),
+    comment:String(raw.comment||'').trim(),
+    amount
+   });
+  };
+  (s.incomes||[]).forEach(r=>push('inc:',r,'amount'));
+  (s.records||[]).forEach(r=>push('rec:',r,'income'));
+  return out;
+ }
+ function resolveIncomeRef(ref){
+  if(!ref||typeof ref!=='object')return null;
+  if(ref.type==='manual'){
+   const s=appState();
+   const map=s&&s.incomeMonthly;
+   const entry=map&&map[ref.ym];
+   const items=entry&&Array.isArray(entry.items)?entry.items:[];
+   const it=items.find(x=>x&&String(x.id)===String(ref.itemId));
+   if(!it)return null;
+   return {
+    ref:{type:'manual',ym:String(ref.ym),itemId:String(ref.itemId)},
+    kind:'manual',
+    date:String(it.date||'').slice(0,10),
+    month:String(ref.ym),
+    source:String(it.title||it.source||'').trim()||'Доход',
+    person:String(it.tag||'').trim(),
+    comment:String(it.comment||'').trim(),
+    amount:Number(it.amount)||0
+   };
+  }
+  if(ref.type==='app'){
+   const key=String(ref.key||'');
+   const m=/^(inc|rec):(.+)$/.exec(key);
+   if(!m)return null;
+   const s=appState()||{};
+   const id=m[2];
+   const raw=m[1]==='inc'
+    ? (s.incomes||[]).find(x=>x&&String(x.id)===id)
+    : (s.records||[]).find(x=>x&&String(x.id)===id);
+   if(!raw)return null;
+   const tags=Array.isArray(raw.tags)?raw.tags.map(x=>String(x).trim()).filter(Boolean):[];
+   return {
+    ref:{type:'app',key},
+    kind:'app',
+    date:String(raw.date||'').slice(0,10),
+    source:String(raw.source||'').trim()||'Доход',
+    person:tags.join(', '),
+    comment:String(raw.comment||'').trim(),
+    amount:m[1]==='inc'?Number(raw.amount)||0:Number(raw.income!=null?raw.income:raw.amount)||0
+   };
+  }
+  return null;
+ }
+ function refToken(ref){
+  if(!ref)return '';
+  return ref.type==='manual'?'im|'+String(ref.ym||'')+'|'+String(ref.itemId||''):'app|'+String(ref.key||'');
+ }
+ function sameRef(a,b){
+  return !!a&&!!b&&refToken(a)===refToken(b);
+ }
+ function incomeLabel(e){
+  const d=e.date?dateLabel(e.date):(e.month?(FULLMONTHS[Number(e.month.slice(5,7))-1]||'')+' '+e.month.slice(0,4):'');
+  const parts=[d,e.source];
+  if(e.person)parts.push(e.person);
+  if(e.comment)parts.push(truncate(e.comment,32));
+  parts.push(money(e.amount));
+  return parts.filter(Boolean).join(' · ');
+ }
+ function syncLinkedShifts(opts){
+  const list=shifts();
+  let changed=false;
+  list.forEach(sh=>{
+   if(!sh||!sh.history||!sh.incomeRef)return;
+   const inc=resolveIncomeRef(sh.incomeRef);
+   if(!inc){
+    delete sh.incomeRef;
+    changed=true;
+    return;
+   }
+   const pay=round2(inc.amount);
+   if(Number(sh.pay)!==pay){sh.pay=pay;changed=true}
+   if(String(sh.person||'')!==inc.person){sh.person=inc.person;changed=true}
+   if(String(sh.source||'')!==inc.source){sh.source=inc.source;changed=true}
+   if(String(sh.comment||'')!==inc.comment){sh.comment=inc.comment;changed=true}
+  });
+  if(changed&&typeof persist==='function')persist();
+  if(opts&&opts.rerender){
+   try{syncBlock()}catch(e){}
+  }
+  return changed;
+ }
 
  /* ---------- расчёт прошлой смены ---------- */
  function histCalc(sh){
@@ -92,7 +244,13 @@
    return origCalc.apply(this,arguments);
   };
   A.cmOf=function(sh){
-   if(sh&&sh.history)return 'Прошлая смена'+(sh.place?' · '+sh.place:'');
+   if(sh&&sh.history){
+    const parts=['Прошлая смена'];
+    if(sh.source)parts.push(sh.source);
+    if(sh.place&&sh.place!==sh.source)parts.push(sh.place);
+    if(sh.comment)parts.push(sh.comment);
+    return parts.join(' · ');
+   }
    return origCm.apply(this,arguments);
   };
   A.tagsOf=function(sh){
@@ -114,6 +272,7 @@
   });
  }
  function blockHtml(){
+  syncLinkedShifts();
   const rows=historyList();
   const hours=rows.reduce((a,s)=>a+(Number(s.hours)||0),0);
   const pay=rows.reduce((a,s)=>a+(Number(s.pay)||0),0);
@@ -125,11 +284,17 @@
    ? '<div class="shh-list">'+rows.map(sh=>{
       const parts=[];
       if(sh.person)parts.push(sh.person);
-      parts.push(sh.place||'Без места');
+      if(sh.source)parts.push(sh.source);
+      if(sh.place&&sh.place!==sh.source)parts.push(sh.place);
+      if(!sh.place&&!sh.source)parts.push('Без места');
       const tr=timeRange(sh);
       if(tr)parts.push(tr);
+      const inc=sh.incomeRef?resolveIncomeRef(sh.incomeRef):null;
+      const warn=inc&&inc.date&&sh.date&&inc.date!==sh.date
+       ? '<span class="shh-warn"> · дата дохода: '+esc(dateLabel(inc.date))+'</span>'
+       : '';
       return '<button type="button" class="shh-row" data-shh-edit="'+esc(sh.id)+'">'
-       +'<span class="shh-main"><b>'+esc(dateLabel(sh.date))+'</b><small>'+esc(parts.join(' · '))+'</small></span>'
+       +'<span class="shh-main"><b>'+esc(dateLabel(sh.date))+'</b><small>'+esc(parts.join(' · '))+warn+'</small></span>'
        +'<span class="shh-metrics"><span class="shh-pay">'+money(sh.pay)+'</span><span class="shh-rate">'+hoursText(Number(sh.hours)||0)+' · '+rateText(sh.pay,Number(sh.hours)||0)+'</span></span>'
        +'</button>';
      }).join('')+'</div>'
@@ -180,6 +345,8 @@
   return '<div class="expense-sheet exp-compact shh-sheet" role="dialog" aria-modal="true" aria-labelledby="shhModalTitle">'
    +'<div class="expense-head"><h2 id="shhModalTitle">Прошлая смена</h2><button type="button" class="expense-close" id="shhClose" aria-label="Закрыть">×</button></div>'
    +'<div class="expense-form shh-form">'
+   +'<div class="shh-pick-wrap" id="shhPickWrap"><label for="shhIncomePick">Взять из доходов</label><select id="shhIncomePick"></select></div>'
+   +'<div class="shh-link-box" id="shhLinkBox" hidden></div>'
    +'<div class="shh-f"><label for="shhDate">Дата</label><input id="shhDate" type="date"></div>'
    +'<div class="shh-f"><label for="shhPerson">С кем работал</label><input id="shhPerson" type="text" maxlength="60" placeholder="Например, Леонид" autocomplete="off"></div>'
    +'<div class="shh-f"><label for="shhPlace">Место</label><input id="shhPlace" type="text" maxlength="80" placeholder="Например, Тинькофф" autocomplete="off"></div>'
@@ -216,16 +383,22 @@
    const t=e.target;
    if(!t||!t.closest)return;
    if(t.closest('#shhClose')||t.closest('#shhCancel')){closeModal();return}
+   if(t.closest('#shhUnlink')){pendingRef=null;const sel=document.getElementById('shhIncomePick');if(sel)sel.value='';renderLinkBox();return}
+   if(t.closest('#shhUseIncDate')){useIncomeDate();return}
    if(t.closest('#shhSave')){saveModal();return}
    if(t.closest('#shhDelete')){askDelete();return}
   });
   modal.addEventListener('input',e=>{
    if(!e.target||!e.target.id)return;
    if(e.target.id==='shhHours')e.target.dataset.auto='0';
+   if(e.target.id==='shhDate')renderLinkBox();
    if(e.target.id==='shhHours'||e.target.id==='shhPay'||e.target.id==='shhFrom'||e.target.id==='shhTo')updatePreview();
   });
   modal.addEventListener('change',e=>{
-   if(!e.target||(e.target.id!=='shhFrom'&&e.target.id!=='shhTo'))return;
+   if(!e.target||!e.target.id)return;
+   if(e.target.id==='shhIncomePick'){onIncomePick(e.target.value);return}
+   if(e.target.id==='shhDate'){renderLinkBox();return}
+   if(e.target.id!=='shhFrom'&&e.target.id!=='shhTo')return;
    const from=document.getElementById('shhFrom'),to=document.getElementById('shhTo'),hours=document.getElementById('shhHours');
    if(from&&to&&hours&&from.value&&to.value){
     const h=minutesBetween(from.value,to.value)/60;
@@ -237,6 +410,99 @@
    updatePreview();
   });
   modalBuilt=true;
+ }
+ function activeLinkedEntry(){
+  return pendingRef?resolveIncomeRef(pendingRef):null;
+ }
+ function setLinkedFieldsLock(on){
+  const person=document.getElementById('shhPerson'),pay=document.getElementById('shhPay');
+  [person,pay].forEach(el=>{
+   if(!el)return;
+   el.readOnly=!!on;
+   el.classList.toggle('shh-readonly',!!on);
+  });
+ }
+ function renderLinkBox(){
+  const box=document.getElementById('shhLinkBox');
+  const pickWrap=document.getElementById('shhPickWrap');
+  const inc=activeLinkedEntry();
+  const dateEl=document.getElementById('shhDate');
+  if(!inc){
+   if(box){box.hidden=true;box.innerHTML='';}
+   if(pickWrap)pickWrap.hidden=false;
+   setLinkedFieldsLock(false);
+   return;
+  }
+  if(pickWrap)pickWrap.hidden=true;
+  setLinkedFieldsLock(true);
+  const curDate=dateEl?String(dateEl.value||''):'';
+  const mismatch=!!(inc.date&&curDate&&inc.date!==curDate);
+  let html='<div class="shh-link-head"><span class="shh-link-title">Связано с доходом</span><button type="button" class="shh-unlink" id="shhUnlink">Отвязать</button></div>'
+   +'<div class="shh-link-row"><span>Источник:</span> <b>'+esc(inc.source)+'</b> · <b>'+money(inc.amount)+'</b></div>'
+   +(inc.person?'<div class="shh-link-row"><span>Тег:</span> <b>'+esc(inc.person)+'</b></div>':'')
+   +(inc.comment?'<div class="shh-link-row"><span>Комментарий:</span> <b>'+esc(inc.comment)+'</b></div>':'')
+   +(inc.date?'<div class="shh-link-row"><span>Дата дохода:</span> <b>'+esc(dateLabel(inc.date))+'</b></div>':'')
+   +(!inc.date?'<div class="shh-link-note">В доходе не указана дата — выберите дату смены в поле ниже.</div>':'');
+  if(mismatch){
+   html+='<div class="shh-date-offer"><span>В доходе дата <b>'+esc(dateLabel(inc.date))+'</b>, в смене <b>'+esc(dateLabel(curDate))+'</b>.</span><button type="button" id="shhUseIncDate">Обновить дату</button></div>';
+  }
+  if(box){box.hidden=false;box.innerHTML=html}
+ }
+ function fillIncomeIntoForm(inc){
+  if(!inc)return;
+  pendingRef={type:inc.ref.type,key:inc.ref.key,ym:inc.ref.ym,itemId:inc.ref.itemId};
+  const date=document.getElementById('shhDate'),person=document.getElementById('shhPerson'),pay=document.getElementById('shhPay');
+  if(date)date.value=inc.date||'';
+  if(person)person.value=inc.person||'';
+  if(pay)pay.value=inc.amount>0?String(round2(inc.amount)):'';
+  renderLinkBox();
+ }
+ function onIncomePick(token){
+  if(!token){pendingRef=null;renderLinkBox();return}
+  const entry=pickEntries[token]?resolveIncomeRef(pickEntries[token].ref):null;
+  if(!entry){pendingRef=null;renderLinkBox();setStatus('Доход не найден — возможно, он уже удалён.');return}
+  setStatus('');
+  fillIncomeIntoForm(entry);
+ }
+ function useIncomeDate(){
+  const inc=activeLinkedEntry();
+  const date=document.getElementById('shhDate');
+  if(!inc||!inc.date||!date)return;
+  date.value=inc.date;
+  renderLinkBox();
+  updatePreview();
+ }
+ function populateIncomePicker(){
+  ensureManualIncomeIds();
+  pickEntries={};
+  const sel=document.getElementById('shhIncomePick');
+  if(!sel)return;
+  const currentId=editingId;
+  const takenManual={},takenApp={};
+  shifts().forEach(sh=>{
+   if(!sh||String(sh.id)===String(currentId))return;
+   if(sh.incomeRef){
+    if(sh.incomeRef.type==='manual')takenManual[String(sh.incomeRef.ym)+'|'+String(sh.incomeRef.itemId)]=1;
+    else if(sh.incomeRef.type==='app')takenApp[String(sh.incomeRef.key||'')]=1;
+   }
+   (sh.incomes||[]).forEach(k=>{takenApp[String(k)]=1});
+  });
+  const manual=manualIncomeCandidates().sort((a,b)=>String(b.date||b.month||'').localeCompare(String(a.date||a.month||'')));
+  const app=appIncomeCandidates().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const renderGroup=(label,items)=>{
+   if(!items.length)return '';
+   return '<optgroup label="'+label+'">'+items.map(e=>{
+    const token=refToken(e.ref);
+    pickEntries[token]=e;
+    const taken=e.kind==='manual'
+     ? !!takenManual[String(e.ref.ym)+'|'+String(e.ref.itemId)]
+     : !!takenApp[String(e.ref.key)];
+    return '<option value="'+esc(token)+'"'+(taken?' disabled':'')+'>'+esc(incomeLabel(e)+(taken?' · уже в смене':''))+'</option>';
+   }).join('')+'</optgroup>';
+  };
+  const groups=renderGroup('Доходы по месяцам',manual)+renderGroup('Доходы приложения',app);
+  sel.innerHTML='<option value="">— Ввести вручную —</option>'+groups;
+  sel.value='';
  }
  function readHours(){
   const hours=document.getElementById('shhHours');
@@ -291,6 +557,9 @@
   if(to)to.value=sh&&sh.hasTimes?hm(sh.home):'';
   if(title)title.textContent=sh?'Прошлая смена':'Добавить прошлую смену';
   if(del)del.hidden=!sh;
+  pendingRef=sh&&sh.incomeRef?{type:sh.incomeRef.type,key:sh.incomeRef.key,ym:sh.incomeRef.ym,itemId:sh.incomeRef.itemId}:null;
+  populateIncomePicker();
+  renderLinkBox();
   setStatus('');
   updatePreview();
   modal.hidden=false;
@@ -303,6 +572,7 @@
   const modal=document.getElementById('shhModal');
   if(modal)modal.hidden=true;
   editingId=null;
+  pendingRef=null;
   setStatus('');
  }
  function buildTiming(date,hours,from,to){
@@ -337,14 +607,18 @@
   }
   if(!Number.isFinite(hours)||hours<=0){setStatus('Укажите количество часов больше нуля.');if(hoursEl)hoursEl.focus();return}
   if(hours>24){setStatus('Количество часов не может быть больше 24.');if(hoursEl)hoursEl.focus();return}
-  const pay=Number(String(payEl&&payEl.value||'').replace(',','.'));
+  const linked=activeLinkedEntry();
+  if(pendingRef&&!linked)pendingRef=null;
+  const pay=linked?Number(linked.amount)||0:Number(String(payEl&&payEl.value||'').replace(',','.'));
   if(!Number.isFinite(pay)||pay<=0){setStatus('Укажите оплату больше нуля.');if(payEl)payEl.focus();return}
   const timing=buildTiming(date,round2(hours),from,to);
   const patch={
    history:true,
    date:date,
-   person:personEl?String(personEl.value||'').trim():'',
+   person:linked?linked.person:(personEl?String(personEl.value||'').trim():''),
    place:placeEl?String(placeEl.value||'').trim():'',
+   source:linked?linked.source:'',
+   comment:linked?linked.comment:'',
    hours:round2(hours),
    pay:round2(pay),
    out:timing.out,
@@ -357,14 +631,18 @@
   const existing=editingId?findShift(editingId):null;
   if(existing){
    Object.assign(existing,patch);
+   if(pendingRef)existing.incomeRef={type:pendingRef.type,key:pendingRef.key,ym:pendingRef.ym,itemId:pendingRef.itemId};
+   else delete existing.incomeRef;
   }else{
    const list=ensureShifts();
-   list.push(Object.assign({
+   const rec=Object.assign({
     id:'shh_'+Date.now()+'_'+Math.floor(Math.random()*1000),
     incomes:[],
     exps:[],
     createdAt:new Date().toISOString()
-   },patch));
+   },patch);
+   if(pendingRef)rec.incomeRef={type:pendingRef.type,key:pendingRef.key,ym:pendingRef.ym,itemId:pendingRef.itemId};
+   list.push(rec);
   }
   if(typeof persist==='function')persist();
   closeModal();
@@ -448,6 +726,7 @@
   const orig=window.renderAnalytics;
   if(typeof orig==='function'&&!orig.__shhWrapped){
    const wrapped=function(){
+    try{syncLinkedShifts()}catch(err){}
     const result=orig.apply(this,arguments);
     try{syncBlock()}catch(err){if(window.console)console.error('shift-history:',err)}
     return result;
@@ -455,6 +734,14 @@
    wrapped.__shhWrapped=true;
    window.renderAnalytics=wrapped;
   }
+  window.syncIncomeLinkedShifts=function(opts){
+   const changed=syncLinkedShifts(opts);
+   if(changed&&opts&&opts.rerender){
+    try{syncBlock()}catch(err){}
+   }
+   return changed;
+  };
+  try{syncLinkedShifts()}catch(err){}
   try{syncBlock()}catch(err){if(window.console)console.error('shift-history:',err)}
  }
 

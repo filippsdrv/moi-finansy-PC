@@ -14,6 +14,17 @@
 
  const pad=n=>String(n).padStart(2,'0');
  const monthKey=(y,m)=>y+'-'+pad(m+1);
+ const newItemId=()=>'imi_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+ function monthDateBounds(ym){
+  const p=parseYm(ym);
+  const last=new Date(p.y,p.m+1,0).getDate();
+  return {min:ym+'-01',max:ym+'-'+pad(last)};
+ }
+ function syncLinkedShifts(){
+  if(typeof window.syncIncomeLinkedShifts==='function'){
+   try{window.syncIncomeLinkedShifts({rerender:true})}catch(e){}
+  }
+ }
 
  function appState(){
   try{return state}catch(e){return window.state}
@@ -234,6 +245,8 @@
    +'<button type="button" class="im-add-row" id="imAddRow">＋ Добавить строку</button>'
    +'<div class="im-items-total">Итого по строкам: <b id="imItemsTotal">0 ₽</b></div>'
    +'</div>'
+   +'<datalist id="imSourceList"></datalist>'
+   +'<datalist id="imTagList"></datalist>'
    +'<div class="status" id="imStatus"></div>'
    +'<div class="actions exp-actions im-actions">'
    +'<button type="button" class="secondary danger-btn" id="imDelete" hidden>Удалить</button>'
@@ -272,11 +285,21 @@
    const i=Number(row.dataset.imRow),it=modalItems[i];
    if(!it)return;
    if(e.target.classList.contains('im-item-title'))it.title=e.target.value;
+   else if(e.target.classList.contains('im-item-date'))it.date=e.target.value;
+   else if(e.target.classList.contains('im-item-tag'))it.tag=e.target.value;
+   else if(e.target.classList.contains('im-item-comment'))it.comment=e.target.value;
    else if(e.target.classList.contains('im-item-amount'))it.amount=e.target.value;
    updateItemsTotal();
   });
   modal.addEventListener('change',e=>{
    if(e.target&&e.target.id==='imMonthSelect')loadMonth(e.target.value);
+   else if(e.target&&e.target.classList&&e.target.classList.contains('im-item-date')){
+    const row=e.target.closest('[data-im-row]');
+    if(row){
+     const i=Number(row.dataset.imRow),it=modalItems[i];
+     if(it)it.date=e.target.value;
+    }
+   }
   });
   modalBuilt=true;
  }
@@ -299,20 +322,55 @@
   const sum=modalItems.reduce((s,it)=>s+Math.max(0,Number(it.amount)||0),0);
   el.textContent=money(sum);
  }
+ function collectSuggestions(base,field){
+  const out=[],seen={};
+  const add=v=>{
+   const s=String(v==null?'':v).trim();
+   if(!s)return;
+   const k=s.toLocaleLowerCase();
+   if(seen[k])return;
+   seen[k]=1;
+   out.push(s);
+  };
+  (Array.isArray(base)?base:[]).forEach(add);
+  const map=allMonths();
+  Object.keys(map).forEach(ym=>{
+   const items=map[ym]&&Array.isArray(map[ym].items)?map[ym].items:[];
+   items.forEach(it=>{if(it)add(it[field])});
+  });
+  return out;
+ }
+ function refreshDatalists(){
+  const s=appState()||{};
+  const src=document.getElementById('imSourceList');
+  if(src)src.innerHTML=collectSuggestions(s.incomeSources,'title').map(v=>'<option value="'+esc(v)+'"></option>').join('');
+  const tag=document.getElementById('imTagList');
+  if(tag)tag.innerHTML=collectSuggestions(s.incomeTags,'tag').map(v=>'<option value="'+esc(v)+'"></option>').join('');
+ }
  function itemRowHtml(it,i){
   const amount=it.amount===''||it.amount==null?'':String(it.amount);
-  return '<div class="im-item-row" data-im-row="'+i+'">'
-   +'<input type="text" class="im-item-title" placeholder="Источник (например, Зарплата)" maxlength="60" value="'+esc(it.title||'')+'" aria-label="Источник">'
-   +'<div class="im-item-amt"><input type="number" class="im-item-amount" inputmode="numeric" min="0" step="1" placeholder="0" value="'+esc(amount)+'" aria-label="Сумма"><span>₽</span></div>'
+  const bounds=monthDateBounds(currentYm||monthKey(viewYear,new Date().getMonth()));
+  const dateValue=it.date||'';
+  return '<div class="im-item-row" data-im-row="'+i+'" data-im-id="'+esc(it.id||'')+'">'
+   +'<div class="im-item-main">'
+   +'<label class="im-item-field im-item-f-source"><span>Источник</span><input type="text" class="im-item-title" list="imSourceList" placeholder="Подработка, бонус…" maxlength="60" value="'+esc(it.title||'')+'" autocomplete="off"></label>'
+   +'<label class="im-item-field im-item-f-amt"><span>Сумма</span><div class="im-item-amt"><input type="number" class="im-item-amount" inputmode="numeric" min="0" step="1" placeholder="0" value="'+esc(amount)+'" aria-label="Сумма"><span>₽</span></div></label>'
    +'<button type="button" class="im-item-del" data-im-del="'+i+'" aria-label="Удалить строку">×</button>'
+   +'</div>'
+   +'<div class="im-item-sub">'
+   +'<label class="im-item-field im-item-f-date"><span>Дата</span><input type="date" class="im-item-date" min="'+bounds.min+'" max="'+bounds.max+'" value="'+esc(dateValue)+'"></label>'
+   +'<label class="im-item-field im-item-f-tag"><span>Тег</span><input type="text" class="im-item-tag" list="imTagList" placeholder="Леонид, Денис…" maxlength="60" value="'+esc(it.tag||'')+'" autocomplete="off"></label>'
+   +'<label class="im-item-field im-item-f-comment"><span>Комментарий</span><input type="text" class="im-item-comment" placeholder="Комментарий" maxlength="120" value="'+esc(it.comment||'')+'" autocomplete="off"></label>'
+   +'</div>'
    +'</div>';
  }
  function renderItems(){
   const wrap=document.getElementById('imItems');
   if(!wrap)return;
+  refreshDatalists();
   wrap.innerHTML=modalItems.length
    ? modalItems.map(itemRowHtml).join('')
-   : '<div class="im-items-empty">Строк пока нет — добавьте источник и сумму.</div>';
+   : '<div class="im-items-empty">Строк пока нет — добавьте источник, дату, тег, комментарий и сумму.</div>';
   updateItemsTotal();
  }
  function syncModeUi(){
@@ -328,7 +386,7 @@
   if(itemsPane)itemsPane.hidden=!isItems;
   const hint=document.getElementById('imHint');
   if(hint)hint.textContent=isItems
-   ? 'Итог месяца считается как сумма строк. Указывайте источник и сумму.'
+   ? 'Итог месяца считается как сумма строк. Укажите источник, дату, тег, комментарий и сумму.'
    : 'Одна сумма за весь месяц.';
  }
  function readItemsFromDom(){
@@ -337,8 +395,18 @@
   const out=[];
   rows.forEach((row,i)=>{
    const titleEl=row.querySelector('.im-item-title');
+   const dateEl=row.querySelector('.im-item-date');
+   const tagEl=row.querySelector('.im-item-tag');
+   const commentEl=row.querySelector('.im-item-comment');
    const amountEl=row.querySelector('.im-item-amount');
-   out.push({title:titleEl?titleEl.value:'',amount:amountEl?amountEl.value:''});
+   out.push({
+    id:row.dataset.imId||'',
+    title:titleEl?titleEl.value:'',
+    date:dateEl?dateEl.value:'',
+    tag:tagEl?tagEl.value:'',
+    comment:commentEl?commentEl.value:'',
+    amount:amountEl?amountEl.value:''
+   });
   });
   return out;
  }
@@ -353,7 +421,7 @@
    }
   }else if(mode==='items'&&modalItems.length===0){
    const tv=totalInput?Number(totalInput.value)||0:0;
-   modalItems=[{title:'',amount:tv>0?tv:''}];
+   modalItems=[{id:'',title:'',date:'',tag:'',comment:'',amount:tv>0?tv:''}];
   }
   modalMode=mode;
   syncModeUi();
@@ -366,7 +434,14 @@
   const real=realMonthData(p.y);
   const appTotal=real.totals[p.m]||0;
   const items=entry&&Array.isArray(entry.items)
-   ? entry.items.map(it=>({title:String(it.title||''),amount:Number(it.amount)||''}))
+   ? entry.items.map(it=>({
+      id:String(it.id||''),
+      title:String(it.title||it.source||''),
+      date:String(it.date||''),
+      tag:String(it.tag||''),
+      comment:String(it.comment||''),
+      amount:Number(it.amount)||''
+     }))
    : [];
   modalMode=items.length?'items':'total';
   modalItems=items;
@@ -445,7 +520,7 @@
  }
  function addItem(){
   modalItems=readItemsFromDom();
-  modalItems.push({title:'',amount:''});
+  modalItems.push({id:'',title:'',date:'',tag:'',comment:'',amount:''});
   renderItems();
   const rows=document.querySelectorAll('#imItems .im-item-row');
   const last=rows[rows.length-1];
@@ -474,11 +549,19 @@
    const cleaned=[];
    for(const it of modalItems){
     const title=String(it.title||'').trim();
+    const date=String(it.date||'').trim();
+    const tag=String(it.tag||'').trim().replace(/^#+/,'').trim();
+    const comment=String(it.comment||'').trim();
     const amount=Number(it.amount)||0;
-    if(!title&&amount<=0)continue;
+    if(!title&&!date&&!tag&&!comment&&amount<=0)continue;
     if(!title){setStatus('Укажи название источника в каждой заполненной строке.');return}
+    if(date&&date.slice(0,7)!==ym){setStatus('Дата строки «'+title+'» должна быть в выбранном месяце.');return}
     if(!(amount>0)){setStatus('Укажи сумму больше нуля в строке «'+title+'».');return}
-    cleaned.push({title,amount:Math.round(amount)});
+    const item={id:String(it.id||'').trim()||newItemId(),title,amount:Math.round(amount)};
+    if(date)item.date=date;
+    if(tag)item.tag=tag;
+    if(comment)item.comment=comment;
+    cleaned.push(item);
    }
    if(!cleaned.length){setStatus('Добавь хотя бы одну строку с названием и суммой.');return}
    entry={total:cleaned.reduce((s,it)=>s+it.amount,0),items:cleaned,updatedAt:new Date().toISOString()};
@@ -486,6 +569,7 @@
   ensureMonths()[ym]=entry;
   if(typeof persist==='function')persist();
   closeModal();
+  syncLinkedShifts();
   syncBlock();
   if(typeof showToast==='function')showToast(existed?'Доход за месяц обновлён':'Ручной итог сохранён');
  }
@@ -508,6 +592,7 @@
     if(typeof persist==='function')persist();
    }
    closeModal();
+   syncLinkedShifts();
    syncBlock();
    if(typeof showToast==='function')showToast(appTotal>0?'Ручной итог удалён — учитываются доходы приложения':'Доход за месяц удалён');
   };
