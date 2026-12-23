@@ -20,6 +20,17 @@
   const last=new Date(p.y,p.m+1,0).getDate();
   return {min:ym+'-01',max:ym+'-'+pad(last)};
  }
+ const WEEKDAYS=['вс','пн','вт','ср','чт','пт','сб'];
+ const MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+ function dayLabel(iso){
+  const s=String(iso||'').slice(0,10);
+  if(!s)return 'Без даты';
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if(!m)return s;
+  const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),12);
+  if(isNaN(d.getTime()))return s;
+  return WEEKDAYS[d.getDay()]+', '+d.getDate()+' '+MONTHS_GEN[d.getMonth()];
+ }
  function syncLinkedShifts(){
   if(typeof window.syncIncomeLinkedShifts==='function'){
    try{window.syncIncomeLinkedShifts({rerender:true})}catch(e){}
@@ -292,14 +303,19 @@
    else if(e.target.classList.contains('im-item-comment'))it.comment=e.target.value;
    else if(e.target.classList.contains('im-item-amount'))it.amount=e.target.value;
    updateItemsTotal();
+   updateDayTotals();
   });
   modal.addEventListener('change',e=>{
    if(e.target&&e.target.id==='imMonthSelect')loadMonth(e.target.value);
    else if(e.target&&e.target.classList&&e.target.classList.contains('im-item-date')){
     const row=e.target.closest('[data-im-row]');
     if(row){
+     modalItems=readItemsFromDom();
      const i=Number(row.dataset.imRow),it=modalItems[i];
-     if(it)it.date=e.target.value;
+     if(it){
+      it.date=e.target.value;
+      updateDayTotals();
+     }
     }
    }
   });
@@ -323,6 +339,19 @@
   if(!el)return;
   const sum=modalItems.reduce((s,it)=>s+Math.max(0,Number(it.amount)||0),0);
   el.textContent=money(sum);
+ }
+ function updateDayTotals(){
+  const groups=document.querySelectorAll('#imItems .im-day-group');
+  if(!groups.length)return;
+  groups.forEach(group=>{
+   let sum=0;
+   group.querySelectorAll('[data-im-row]').forEach(row=>{
+    const it=modalItems[Number(row.dataset.imRow)];
+    if(it)sum+=Math.max(0,Number(it.amount)||0);
+   });
+   const el=group.querySelector('.im-day-sum');
+   if(el)el.textContent=money(sum);
+  });
  }
  function collectSuggestions(base,field){
   const out=[],seen={};
@@ -355,16 +384,16 @@
   const bounds=monthDateBounds(currentYm||monthKey(viewYear,new Date().getMonth()));
   const dateValue=it.date||'';
   const collapsed=!!it.collapsed;
-  const dateText=dateValue?dateValue.split('-').reverse().join('.'):'';
-  const metaParts=[dateText||'Без даты'];
+  const metaParts=[];
   const tagText=String(it.tag||'').trim();
   const commentText=String(it.comment||'').trim();
   if(tagText)metaParts.push(tagText);
   if(commentText)metaParts.push(commentText);
+  const metaText=metaParts.join(' · ');
   const titleText=String(it.title||'').trim();
   return '<div class="im-item-row'+(collapsed?' is-collapsed':'')+'" data-im-row="'+i+'" data-im-id="'+esc(it.id||'')+'">'
    +'<button type="button" class="im-item-summary" data-im-toggle-row="'+i+'" aria-expanded="false" aria-label="Развернуть строку: '+esc(titleText||'Без источника')+'">'
-   +'<span class="im-item-s-main"><b>'+esc(titleText||'Без источника')+'</b><small>'+esc(metaParts.join(' · '))+'</small></span>'
+   +'<span class="im-item-s-main"><b>'+esc(titleText||'Без источника')+'</b>'+(metaText?'<small>'+esc(metaText)+'</small>':'')+'</span>'
    +'<span class="im-item-s-right"><span class="im-item-s-amt">'+(amountNum>0?money(amountNum):'—')+'</span><span class="im-item-s-edit" aria-hidden="true">✎</span></span>'
    +'</button>'
    +'<div class="im-item-fields"'+(collapsed?' hidden':'')+'>'
@@ -389,8 +418,7 @@
   it.collapsed=!it.collapsed;
   renderItems();
   if(!it.collapsed){
-   const rows=document.querySelectorAll('#imItems .im-item-row');
-   const row=rows[i];
+   const row=document.querySelector('#imItems [data-im-row="'+i+'"]');
    const input=row&&row.querySelector('.im-item-title');
    if(input)input.focus();
   }
@@ -399,9 +427,30 @@
   const wrap=document.getElementById('imItems');
   if(!wrap)return;
   refreshDatalists();
-  wrap.innerHTML=modalItems.length
-   ? modalItems.map(itemRowHtml).join('')
-   : '<div class="im-items-empty">Строк пока нет — добавьте источник, дату, тег, комментарий и сумму.</div>';
+  if(!modalItems.length){
+   wrap.innerHTML='<div class="im-items-empty">Строк пока нет — добавьте источник, дату, тег, комментарий и сумму.</div>';
+   updateItemsTotal();
+   return;
+  }
+  const groups={},order=[];
+  modalItems.forEach((it,i)=>{
+   const key=String(it&&it.date||'').slice(0,10);
+   if(!groups[key]){groups[key]=[];order.push(key);}
+   groups[key].push({it,i});
+  });
+  order.sort((a,b)=>{
+   if(!a)return 1;
+   if(!b)return -1;
+   return b.localeCompare(a);
+  });
+  wrap.innerHTML=order.map(key=>{
+   const list=groups[key];
+   const daySum=list.reduce((s,x)=>s+Math.max(0,Number(x.it&&x.it.amount)||0),0);
+   return '<div class="im-day-group" data-im-day="'+esc(key)+'">'
+    +'<div class="im-day-head"><b class="im-day-name">'+esc(dayLabel(key))+'</b><span class="im-day-sum">'+money(daySum)+'</span></div>'
+    +'<div class="im-day-rows">'+list.map(x=>itemRowHtml(x.it,x.i)).join('')+'</div>'
+    +'</div>';
+  }).join('');
   updateItemsTotal();
  }
  function syncModeUi(){
@@ -423,14 +472,16 @@
  function readItemsFromDom(){
   const rows=document.querySelectorAll('#imItems [data-im-row]');
   if(!rows.length)return modalItems;
-  const out=[];
-  rows.forEach((row,i)=>{
+  const out=new Array(modalItems.length);
+  rows.forEach(row=>{
+   const idx=Number(row.dataset.imRow);
+   if(!Number.isInteger(idx)||idx<0)return;
    const titleEl=row.querySelector('.im-item-title');
    const dateEl=row.querySelector('.im-item-date');
    const tagEl=row.querySelector('.im-item-tag');
    const commentEl=row.querySelector('.im-item-comment');
    const amountEl=row.querySelector('.im-item-amount');
-   out.push({
+   out[idx]={
     id:row.dataset.imId||'',
     title:titleEl?titleEl.value:'',
     date:dateEl?dateEl.value:'',
@@ -438,9 +489,10 @@
     comment:commentEl?commentEl.value:'',
     amount:amountEl?amountEl.value:'',
     collapsed:row.classList.contains('is-collapsed')
-   });
+   };
   });
-  return out;
+  const filled=out.filter(Boolean);
+  return filled.length?filled:modalItems;
  }
  function switchMode(mode){
   if(mode===modalMode)return;
@@ -554,12 +606,12 @@
  function addItem(){
   modalItems=readItemsFromDom();
   modalItems.forEach(it=>{it.collapsed=true});
+  const newIndex=modalItems.length;
   modalItems.push({id:'',title:'',date:'',tag:'',comment:'',amount:'',collapsed:false});
   renderItems();
-  const rows=document.querySelectorAll('#imItems .im-item-row');
-  const last=rows[rows.length-1];
-  if(last){
-   const input=last.querySelector('.im-item-title');
+  const row=document.querySelector('#imItems [data-im-row="'+newIndex+'"]');
+  if(row){
+   const input=row.querySelector('.im-item-title');
    if(input)input.focus();
   }
  }

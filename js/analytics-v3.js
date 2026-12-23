@@ -11,7 +11,54 @@
  const kfmt=n=>{n=Math.abs(n);return n>=1e6?(Math.round(n/1e5)/10+'').replace('.',',')+'м':n>=1000?(Math.round(n/100)/10+'').replace('.',',')+'к':String(Math.round(n))};
  const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
  function shift(s,k){const a=s.split('-').map(Number),t=new Date(a[0],a[1]-1+k,1);return ymd(new Date(t.getFullYear(),t.getMonth(),Math.min(a[2],lastDay(t.getFullYear(),t.getMonth()))))}
- const ops=()=>getUnifiedOperations().filter(o=>!o.cancelled&&o.date).map(o=>o.type==='expenseRefund'?Object.assign({},o,{type:'expense',refund:true,originalType:'expenseRefund',amount:-Math.abs(Number(o.amount)||0)}):o);
+ function manualIncomeData(){
+  let map={};
+  try{const s=typeof state!=='undefined'&&state?state:(window.state||{});map=s&&s.incomeMonthly&&typeof s.incomeMonthly==='object'&&!Array.isArray(s.incomeMonthly)?s.incomeMonthly:{};}catch(e){map={}}
+  const ops=[],months=new Set();
+  Object.keys(map).forEach(ym=>{
+   const entry=map[ym];
+   if(!entry||typeof entry!=='object')return;
+   months.add(String(ym));
+   const items=Array.isArray(entry.items)?entry.items:[];
+   items.forEach((it,i)=>{
+    if(!it||typeof it!=='object')return;
+    const date=String(it.date||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+    const d=new Date(date+'T12:00:00');
+    if(isNaN(d.getTime())||ymd(d)!==date)return;
+    const amount=Number(it.amount)||0;
+    if(!(amount>0))return;
+    const itemId=String(it.id||'').trim()||String(i);
+    const rawTag=String(it.tag||'').trim().replace(/^#+/,'');
+    const tags=rawTag?rawTag.split(/\s*[,;]\s*/).map(t=>t.trim().replace(/^#+/,'')).filter(Boolean):[];
+    ops.push({
+     id:'manualincome_'+ym+'_'+itemId,
+     type:'income',
+     date,
+     createdAt:'',
+     amount,
+     title:String(it.title||it.source||'').trim()||'Доход',
+     detail:String(it.comment||'').trim(),
+     recordId:itemId,
+     manualIncome:true,
+     manualKey:'manual:'+ym+':'+itemId,
+     manualMonth:String(ym),
+     tags,
+     accountKey:'',
+     accountName:'',
+     categoryName:''
+    });
+   });
+  });
+  return {ops,months};
+ }
+ window.__manualIncomeAnalytics=manualIncomeData;
+ const ops=()=>{
+  const manual=manualIncomeData();
+  const base=getUnifiedOperations().filter(o=>!o.cancelled&&o.date).map(o=>o.type==='expenseRefund'?Object.assign({},o,{type:'expense',refund:true,originalType:'expenseRefund',amount:-Math.abs(Number(o.amount)||0)}):o);
+  const kept=manual.months.size?base.filter(o=>!(o.type==='income'&&manual.months.has(String(o.date||'').slice(0,7)))):base;
+  return kept.concat(manual.ops);
+ };
  let ALL=[];
  function range(){const n=new Date(),T=ymd(n);
   if(period==='month'){const d=new Date(n.getFullYear(),n.getMonth()+mo,1),e=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));return {from:ymd(d),to:e>T?T:e,k:1,full:e<=T,vd:d}}
@@ -148,26 +195,39 @@
   :kpi('Заработок за рабочий день',rub(A.inc),'<em class="an3-d">всего '+rub(A.ti)+' за 30 дней</em>')+kpi('Рабочих дней',A.wd+' из 30',''))+'</div></div>'}
 const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'смены':'смен';
  const dPl=n=>n%10===1&&n%100!==11?'доход':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'дохода':'доходов';
+ const incomeTagsOf=(o,inc,rec)=>{if(o&&o.manualIncome){const t=Array.isArray(o.tags)?o.tags.map(x=>String(x||'').trim()).filter(Boolean):[];return t.length?t:null}const t=(o.simpleIncome?inc:rec).get(String(o.recordId))||[];return t.length?t:null};
+ const incomeOpKey=o=>o&&o.manualIncome?String(o.manualKey||''):((o.simpleIncome?'inc:':'rec:')+String(o.recordId));
+ const shiftIncomeKeys=sh=>{
+  const keys=[];
+  const add=k=>{if(k&&keys.indexOf(String(k))<0)keys.push(String(k))};
+  ((sh&&sh.incomes)||[]).forEach(add);
+  const ref=sh&&sh.incomeRef;
+  if(ref){
+   if(ref.type==='manual')add('manual:'+String(ref.ym||'')+':'+String(ref.itemId||''));
+   else if(ref.type==='app'&&ref.key)add(String(ref.key));
+  }
+  return keys;
+ };
  function peopleAgg(r,filt){
    const inc=new Map((state.incomes||[]).map(x=>[String(x.id),x.tags||[]])),rec=new Map((state.records||[]).map(x=>[String(x.id),x.tags||[]]));
-   const tg=o=>{const t=(o.simpleIncome?inc:rec).get(String(o.recordId))||[];return t.length?t:null};
+   const tg=o=>incomeTagsOf(o,inc,rec);
    const base=ALL.filter(o=>o.type==='income'&&(!filt||(accOk(o)&&(cat==='all'||(o.title||'Доход')===cat))));
-   const byKey=new Map(base.map(o=>[(o.simpleIncome?'inc:':'rec:')+o.recordId,o]));
+   const byKey=new Map(base.map(o=>[incomeOpKey(o),o]));
    const SA=window.__shf,m=new Map(),linked=new Set();
    const get=n=>{let e=m.get(n);if(!e){e={n,s:0,c:0,x:0,xs:0,d:new Set()};m.set(n,e)}return e};
    if(SA){
-    SA.list().forEach(sh=>(sh.incomes||[]).forEach(k=>linked.add(k)));
+    SA.list().forEach(sh=>shiftIncomeKeys(sh).forEach(k=>linked.add(k)));
     SA.inRange(r.from,r.to).forEach(sh=>{
-     const ops=(sh.incomes||[]).map(k=>byKey.get(k)).filter(Boolean);if(!ops.length)return;
+     const ops=shiftIncomeKeys(sh).map(k=>byKey.get(k)).filter(Boolean);if(!ops.length)return;
      const pay=ops.reduce((a,o)=>a+o.amount,0),tags=[];
      ops.forEach(o=>(tg(o)||[]).forEach(t=>{if(tags.indexOf(t)<0)tags.push(t)}));
      (tags.length?tags:['Без тега']).forEach(n=>{const e=get(n);e.s+=pay;e.c++;e.d.add(sh.date)})})}
-   base.forEach(o=>{if(!inR(o,r)||linked.has((o.simpleIncome?'inc:':'rec:')+o.recordId))return;
+   base.forEach(o=>{if(!inR(o,r)||linked.has(incomeOpKey(o)))return;
     (tg(o)||['Без тега']).forEach(n=>{const e=get(n);e.s+=o.amount;e.x++;e.xs+=o.amount;e.d.add(o.date)})});
    return [...m.values()]}
  function peopleCard(r,pr){
   const inc=new Map((state.incomes||[]).map(x=>[String(x.id),x.tags||[]])),rec=new Map((state.records||[]).map(x=>[String(x.id),x.tags||[]]));
-  const tg=o=>{const t=(o.simpleIncome?inc:rec).get(String(o.recordId))||[];return t.length?t:null};
+  const tg=o=>incomeTagsOf(o,inc,rec);
   const base=ALL.filter(o=>o.type==='income'&&accOk(o)&&(cat==='all'||(o.title||'Доход')===cat));
   const agg=l=>{const m=new Map();l.forEach(o=>{const t=tg(o)||['Без тега'];t.forEach(n=>{const e=m.get(n)||{n,s:0,c:0,d:new Set()};e.s+=o.amount;e.c++;e.d.add(o.date);m.set(n,e)})});return m};
   const list=peopleAgg(r,true).sort((a,b)=>(a.n==='Без тега')-(b.n==='Без тега')||b.s-a.s);

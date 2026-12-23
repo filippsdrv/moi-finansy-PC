@@ -1078,6 +1078,13 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(76%) sepia(11%
 .im-app-note{border-color:var(--pc-orange-line)!important;background:var(--pc-orange-wash)!important;color:var(--pc-steel)!important}
 .im-app-note b{color:var(--pc-steel-bright)!important}
 .im-item-row{border-color:var(--pc-line)!important;background:rgba(175,196,228,0.035)!important}
+.im-day-group{border-color:var(--pc-line)!important;background:transparent!important}
+.im-day-head{border-bottom-color:var(--pc-line)!important;background:rgba(175,196,228,0.045)!important}
+.im-day-head:before{background:var(--pc-orange)!important}
+.im-day-name{color:var(--pc-steel-bright)!important}
+.im-day-sum{color:var(--pc-orange-light)!important}
+.im-day-rows .im-item-row{border-color:transparent!important;background:transparent!important}
+.im-day-rows .im-item-row+.im-item-row{border-top-color:var(--pc-line)!important}
 .im-item-s-main b,.im-item-s-amt{color:var(--pc-steel-bright)!important}
 .im-item-s-main small,.im-item-collapse{color:var(--pc-steel-dim)!important}
 .im-item-s-edit{color:var(--pc-orange-light)!important}

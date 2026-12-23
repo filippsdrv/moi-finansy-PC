@@ -71,6 +71,7 @@ $order = @(
 $separate = @(
   'income-stats.js',
   'lock-boot.js',
+  'patch-color.js',
   'shift-history.js',
   'theme-boot.js'
 )
