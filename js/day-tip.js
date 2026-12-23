@@ -22,7 +22,7 @@
  window.showDailyTip=show;
  function due(){const d=D();if(!d.on||d.last===today())return false;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');return hm>=d.time}
  function busy(){if(document.documentElement.classList.contains('locked'))return true;if(document.querySelector('.an3-modal:not([hidden]),.mSheet:not([hidden]),#addMenu:not([hidden]),#dayTip:not([hidden])'))return true;
-  const rp=document.getElementById('rpBanner'),bd=document.getElementById('bdBanner');return !!((rp&&rp.offsetParent!==null&&!rp.hidden)||(bd&&bd.offsetParent!==null&&!bd.hidden))}
+  const rp=document.getElementById('rpBanner'),bd=document.getElementById('bdBanner'),bk=document.querySelector('.backup-reminder');return !!((rp&&!rp.hidden&&rp.getClientRects().length)||(bd&&!bd.hidden&&bd.getClientRects().length)||(bk&&!bk.hidden&&bk.getClientRects().length))}
  let tries=0;function check(){try{if(!due())return;if(busy()){if(tries++<40)setTimeout(check,3000);return}tries=0;shown=[];show(false)}catch(e){}}
  setTimeout(check,4500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tries=0;setTimeout(check,1200)}});
 })();

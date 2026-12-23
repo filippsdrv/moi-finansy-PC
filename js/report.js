@@ -67,7 +67,7 @@
  window.openReportRange=function(){var c=window.__curRange();if(!c||!c.r)return;var days=Math.round((new Date(c.r.to+'T12:00:00')-new Date(c.r.from+'T12:00:00'))/864e5)+1,P={kind:'custom',from:c.r.from,to:c.r.to,lab:c.lab||(c.r.from+' – '+c.r.to),title:TT.custom,mult:(days>=28&&days<=31)?1:days/30.4};
   paint(P,c.pr?{from:c.pr.from,to:c.pr.to,mult:P.mult}:null,null)};
  function pending(){var r=st(),out=[];if(!r.intro){r.intro=1;r.seen.week='';}KINDS.forEach(function(k){var P=last(k[0],new Date());if(r.seen[k[0]]===undefined){r.seen[k[0]]=P.key}else if(r.seen[k[0]]!==P.key)out.push(P)});return out}
- function banner(){var pe=pending();try{persist()}catch(e){}if(!pe.length)return;pe.sort(function(a,b){return PRI.indexOf(a.kind)-PRI.indexOf(b.kind)});var P=pe[0],nm={week:'неделю',half:'полмесяца',month:'месяц'}[P.kind];
+ function banner(tries){var pe=pending();try{persist()}catch(e){}if(!pe.length)return;var bk=document.querySelector('.backup-reminder');if(bk&&!bk.hidden&&bk.getClientRects().length){(tries||0)<60?setTimeout(function(){banner((tries||0)+1)},2000):0;return}pe.sort(function(a,b){return PRI.indexOf(a.kind)-PRI.indexOf(b.kind)});var P=pe[0],nm={week:'неделю',half:'полмесяца',month:'месяц'}[P.kind];
   var b=$('rpBanner');if(!b){b=document.createElement('div');b.id='rpBanner';document.body.appendChild(b)}
   b.innerHTML='<div style="flex:1"><b>Готов отчёт за '+nm+'</b><small>'+P.lab+'</small></div><button type="button" id="rpOpenB">Открыть</button><button type="button" class="x" id="rpX" aria-label="Закрыть">×</button>';b.hidden=false;
   $('rpOpenB').onclick=function(){b.hidden=true;pe.forEach(function(q){st().seen[q.kind]=q.key});show(P.kind)};

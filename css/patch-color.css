@@ -1036,15 +1036,26 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(76%) sepia(11%
   box-shadow:0 14px 40px rgba(0,0,0,.5)!important;
 }
 #bdBanner,#rpBanner{
-  border-color:var(--pc-line-strong)!important;
-  background:linear-gradient(135deg,rgba(255,121,31,0.158),rgba(9,12,17,0.97) 72%)!important;
+  border:1px solid var(--pc-line-strong)!important;
+  background:
+    radial-gradient(120% 180% at 0 0,rgba(255,121,31,0.20),transparent 58%),
+    linear-gradient(135deg,#1B222D 0%,#10151D 55%,#090C11 100%)!important;
   color:var(--pc-steel-bright)!important;
-  box-shadow:0 12px 32px rgba(0,0,0,.42)!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.62)!important;
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
 }
 #bdBanner b,#rpBanner b{color:var(--pc-steel-bright)!important}
-#bdBanner small,#rpBanner small{color:var(--pc-steel)!important}
-#bdOpen,#rpOpenB{background:var(--pc-orange)!important;color:var(--pc-charcoal)!important;border-color:var(--pc-orange)!important}
+#bdBanner small,#rpBanner small{color:var(--pc-steel-soft)!important;opacity:1!important}
+#bdOpen,#rpOpenB{
+  background:linear-gradient(135deg,var(--pc-orange-light),var(--pc-orange))!important;
+  color:var(--pc-charcoal)!important;
+  border-color:var(--pc-orange)!important;
+  font-weight:700!important;
+  box-shadow:0 5px 14px rgba(255,121,31,.22)!important;
+}
 #bdX,#rpX{color:var(--pc-steel)!important}
+#bdX:hover,#rpX:hover{color:var(--pc-orange-light)!important}
 .tip,.day-tip{border-color:var(--pc-line)!important;background:linear-gradient(160deg,var(--pc-charcoal-3),#0F141C)!important;color:var(--pc-steel)!important}
 .birthday-reminder,.bday-card{border-color:var(--pc-line-strong)!important;background:linear-gradient(160deg,rgba(255,121,31,0.115),#0F141C)!important}
 #lockScr{
