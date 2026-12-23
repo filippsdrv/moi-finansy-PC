@@ -869,6 +869,15 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(76%) sepia(11%
 .coach .qstreak,.coach .qans,.coach .plan p,.coach .weekly p{color:var(--pc-steel-dim)!important}
 .coach .cb,.coach .lead{color:var(--pc-steel)!important}
 .coach-page .acc-top h2{color:var(--pc-steel-bright)!important}
+.coach .qday small,.coach .plan small,.coach .weekly small,
+#coachSurvey .sh small,.coach .ch b,.coach .cs{color:var(--pc-orange-light)!important}
+.coach .cs.hotk{color:var(--pc-orange)!important}
+.coach .ch span,.coach .cm,#coachBody .fh span,.coach-orb{color:var(--pc-steel)!important}
+.coach .qstreak,.coach .ch em{color:var(--pc-steel-dim)!important}
+.coach .pbar u,#coachBody .fb u{background:linear-gradient(90deg,var(--pc-orange),var(--pc-orange-light))!important}
+.coach .plan.alert .pbar u{background:linear-gradient(90deg,var(--pc-orange-light),var(--pc-orange))!important}
+.coach .ci{background:rgba(255,121,31,0.14)!important}
+.coach .ca.hot .ci{background:rgba(255,121,31,0.2)!important}
 
 /* ── Distribution / plan ───────────────────────────────── */
 #distribution .plan-back{align-self:flex-start;height:38px;padding:0 14px;flex:none}
