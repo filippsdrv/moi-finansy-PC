@@ -1004,6 +1004,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(76%) sepia(11%
   color:var(--pc-steel)!important;
 }
 .tag-chip.active,.tag-choice.active,.tag-plus:hover{border-color:var(--pc-orange-line)!important;background:var(--pc-orange-wash)!important;color:var(--pc-orange-light)!important}
+.inc-chip.on,.tag-row .inc-chip.on{border-color:var(--pc-orange)!important;background:linear-gradient(135deg,var(--pc-orange-light),var(--pc-orange))!important;color:var(--pc-charcoal)!important;box-shadow:0 0 0 2px rgba(255,121,31,0.18)!important}
 .dpk-opt{border-color:var(--pc-line)!important;background:var(--pc-charcoal-3)!important;color:var(--pc-steel)!important}
 .dpk-opt.all{border-color:var(--pc-orange-line)!important;background:var(--pc-orange-wash)!important}
 .dpk-full{border-color:var(--pc-orange-line)!important;background:var(--pc-orange-wash)!important;color:var(--pc-orange-light)!important}
