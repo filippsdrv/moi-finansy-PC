@@ -7,6 +7,7 @@
  let modalBuilt=false;
  let expanded=false;
  let pendingRef=null;
+ let pendingBonuses=[];
  let pickEntries={};
 
  const pad=n=>String(n).padStart(2,'0');
@@ -177,6 +178,23 @@
  function sameRef(a,b){
   return !!a&&!!b&&refToken(a)===refToken(b);
  }
+ const BONUS_RE=/^(бонус|бонусы)$/i;
+ const isBonusSource=s=>BONUS_RE.test(String(s==null?'':s).trim());
+ const isBonusEntry=e=>!!(e&&isBonusSource(e.source));
+ const cloneRef=ref=>!ref?null:(ref.type==='manual'?{type:'manual',ym:String(ref.ym||''),itemId:String(ref.itemId||'')}:{type:'app',key:String(ref.key||'')});
+ const bonusRefsOf=sh=>Array.isArray(sh&&sh.bonusRefs)?sh.bonusRefs.filter(Boolean):[];
+ function bonusEntries(refs){
+  const out=[];
+  (refs||[]).forEach(ref=>{
+   const e=resolveIncomeRef(ref);
+   if(e&&isBonusEntry(e))out.push(e);
+  });
+  return out;
+ }
+ function bonusSummaryRefs(refs){
+  const list=bonusEntries(refs);
+  return {list,sum:round2(list.reduce((a,e)=>a+(Number(e.amount)||0),0)),count:list.length};
+ }
  function incomeLabel(e){
   const d=e.date?dateLabel(e.date):(e.month?(FULLMONTHS[Number(e.month.slice(5,7))-1]||'')+' '+e.month.slice(0,4):'');
   const parts=[d,e.source];
@@ -185,22 +203,69 @@
   parts.push(money(e.amount));
   return parts.filter(Boolean).join(' · ');
  }
+ function normalizeHistoryShift(sh){
+  if(!sh||!sh.history)return false;
+  let changed=false;
+  const pushBonus=ref=>{
+   const r=cloneRef(ref);
+   if(!r)return;
+   const list=Array.isArray(sh.bonusRefs)?sh.bonusRefs:[];
+   if(!list.some(x=>sameRef(x,r))){list.push(r);changed=true}
+   if(!Array.isArray(sh.bonusRefs)||sh.bonusRefs.length!==list.length)sh.bonusRefs=list;
+  };
+  if(sh.incomeRef){
+   const inc=resolveIncomeRef(sh.incomeRef);
+   if(!inc){delete sh.incomeRef;changed=true}
+   else if(isBonusEntry(inc)){
+    const pay=round2(inc.amount);
+    if(Number(sh.pay)===pay){sh.pay=0;changed=true}
+    if(String(sh.source||'')===inc.source){sh.source='';changed=true}
+    if(String(sh.person||'')===inc.person){sh.person='';changed=true}
+    if(String(sh.comment||'')===inc.comment){sh.comment='';changed=true}
+    pushBonus(sh.incomeRef);
+    delete sh.incomeRef;changed=true;
+   }else{
+    const pay=round2(inc.amount);
+    if(Number(sh.pay)!==pay){sh.pay=pay;changed=true}
+    if(String(sh.person||'')!==inc.person){sh.person=inc.person;changed=true}
+    if(String(sh.source||'')!==inc.source){sh.source=inc.source;changed=true}
+    if(String(sh.comment||'')!==inc.comment){sh.comment=inc.comment;changed=true}
+   }
+  }
+  if(Array.isArray(sh.bonusRefs)){
+   const refs=sh.bonusRefs;
+   const kept=[],seen={};
+   refs.forEach(ref=>{
+    if(!ref)return;
+    const token=refToken(ref);
+    if(seen[token]){changed=true;return}
+    const inc=resolveIncomeRef(ref);
+    if(!inc){changed=true;return}
+    if(!isBonusEntry(inc)){
+     changed=true;
+     if(!sh.incomeRef&&!(Number(sh.pay)>0)){
+      sh.incomeRef=cloneRef(ref);
+      const pay=round2(inc.amount);
+      if(Number(sh.pay)!==pay){sh.pay=pay;changed=true}
+      if(String(sh.person||'')!==inc.person){sh.person=inc.person;changed=true}
+      if(String(sh.source||'')!==inc.source){sh.source=inc.source;changed=true}
+      if(String(sh.comment||'')!==inc.comment){sh.comment=inc.comment;changed=true}
+     }
+     return;
+    }
+    seen[token]=1;kept.push(cloneRef(ref));
+   });
+   if(kept.length!==refs.length){changed=true;sh.bonusRefs=kept}
+   if(Array.isArray(sh.bonusRefs)&&!sh.bonusRefs.length){delete sh.bonusRefs;changed=true}
+  }
+  return changed;
+ }
  function syncLinkedShifts(opts){
   const list=shifts();
   let changed=false;
   list.forEach(sh=>{
-   if(!sh||!sh.history||!sh.incomeRef)return;
-   const inc=resolveIncomeRef(sh.incomeRef);
-   if(!inc){
-    delete sh.incomeRef;
-    changed=true;
-    return;
-   }
-   const pay=round2(inc.amount);
-   if(Number(sh.pay)!==pay){sh.pay=pay;changed=true}
-   if(String(sh.person||'')!==inc.person){sh.person=inc.person;changed=true}
-   if(String(sh.source||'')!==inc.source){sh.source=inc.source;changed=true}
-   if(String(sh.comment||'')!==inc.comment){sh.comment=inc.comment;changed=true}
+   if(!sh||!sh.history)return;
+   if(normalizeHistoryShift(sh))changed=true;
   });
   if(changed&&typeof persist==='function')persist();
   if(opts&&opts.rerender){
@@ -213,11 +278,13 @@
  function histCalc(sh){
   const h=Number(sh&&sh.hours)||0;
   const minutes=Math.max(0,Math.round(h*60));
-  const pay=Math.max(0,Number(sh&&sh.pay)||0);
+  const base=Math.max(0,Number(sh&&sh.pay)||0);
+  const bs=bonusSummaryRefs(sh&&sh.bonusRefs);
+  const pay=round2(base+bs.sum);
   const exp=(sh&&Array.isArray(sh.exps)?sh.exps:[]).reduce((a,e)=>a+(Number(e.amount)||0),0);
   return {
    total:minutes,site:minutes,work:minutes,road:0,unpaid:0,wait:0,load:0,
-   payout:pay,exp,linked:true,history:true,
+   payout:pay,bonus:bs.sum,bonusCount:bs.count,exp,linked:true,history:true,
    perWork:minutes>0?pay/(minutes/60):null,
    net:minutes>0?(pay-exp)/(minutes/60):null,
    eff:minutes>0?(pay-exp)/(minutes/60):null,
@@ -258,7 +325,13 @@
    return origTags.apply(this,arguments);
   };
   A.srcOf=function(sh){
-   if(sh&&sh.history)return 'Прошлые смены';
+   if(sh&&sh.history){
+    const main=sh.incomeRef?resolveIncomeRef(sh.incomeRef):null;
+    const hasMain=!!(main&&!isBonusEntry(main));
+    const legacyBonus=!!(main&&isBonusEntry(main));
+    if(!hasMain&&(legacyBonus||bonusSummaryRefs(sh.bonusRefs).count>0))return '';
+    return 'Прошлые смены';
+   }
    return origSrc.apply(this,arguments);
   };
   A.__shhExtended=true;
@@ -275,7 +348,7 @@
   syncLinkedShifts();
   const rows=historyList();
   const hours=rows.reduce((a,s)=>a+(Number(s.hours)||0),0);
-  const pay=rows.reduce((a,s)=>a+(Number(s.pay)||0),0);
+  const pay=rows.reduce((a,s)=>{const c=histCalc(s);return a+(c?c.payout:Number(s.pay)||0)},0);
   const has=rows.length>0;
   const heroSub=has
    ? rows.length+' '+plural(rows.length,'смена','смены','смен')+' · '+hoursText(hours)
@@ -289,13 +362,14 @@
       if(!sh.place&&!sh.source)parts.push('Без места');
       const tr=timeRange(sh);
       if(tr)parts.push(tr);
+      const c=histCalc(sh),total=c?c.payout:Number(sh.pay)||0;
       const inc=sh.incomeRef?resolveIncomeRef(sh.incomeRef):null;
       const warn=inc&&inc.date&&sh.date&&inc.date!==sh.date
        ? '<span class="shh-warn"> · дата дохода: '+esc(dateLabel(inc.date))+'</span>'
        : '';
       return '<button type="button" class="shh-row" data-shh-edit="'+esc(sh.id)+'">'
        +'<span class="shh-main"><b>'+esc(dateLabel(sh.date))+'</b><small>'+esc(parts.join(' · '))+warn+'</small></span>'
-       +'<span class="shh-metrics"><span class="shh-pay">'+money(sh.pay)+'</span><span class="shh-rate">'+hoursText(Number(sh.hours)||0)+' · '+rateText(sh.pay,Number(sh.hours)||0)+'</span></span>'
+       +'<span class="shh-metrics"><span class="shh-pay">'+money(total)+'</span>'+(c&&c.bonus>0?'<span class="shh-bonus">в том числе бонус '+money(c.bonus)+(c.bonusCount>1?' · '+c.bonusCount+' шт.':'')+'</span>':'')+'<span class="shh-rate">'+hoursText(Number(sh.hours)||0)+' · '+rateText(total,Number(sh.hours)||0)+'</span></span>'
        +'</button>';
      }).join('')+'</div>'
    : '<div class="shh-empty">Пока пусто. Внесите старые смены вручную — они будут учитываться в аналитике и не затронут балансы и историю доходов.</div>';
@@ -347,6 +421,7 @@
    +'<div class="expense-form shh-form">'
    +'<div class="shh-pick-wrap" id="shhPickWrap"><label for="shhIncomePick">Взять из доходов</label><select id="shhIncomePick"></select></div>'
    +'<div class="shh-link-box" id="shhLinkBox" hidden></div>'
+   +'<div class="shh-bonus-box" id="shhBonusBox"></div>'
    +'<div class="shh-f"><label for="shhDate">Дата</label><input id="shhDate" type="date"></div>'
    +'<div class="shh-f"><label for="shhPerson">С кем работал</label><input id="shhPerson" type="text" maxlength="60" placeholder="Например, Леонид" autocomplete="off"></div>'
    +'<div class="shh-f"><label for="shhPlace">Место</label><input id="shhPlace" type="text" maxlength="80" placeholder="Например, Тинькофф" autocomplete="off"></div>'
@@ -359,6 +434,7 @@
    +'<div class="shh-f"><label for="shhTo">До скольки</label><input id="shhTo" type="time"></div>'
    +'</div>'
    +'<div class="shh-calc"><span>₽/час</span><b id="shhCalc">—</b></div>'
+   +'<div class="shh-bonus-break" id="shhBonusBreak"></div>'
    +'<div class="shh-hint">Время можно не указывать — достаточно часов. Если «до» меньше «со», смена перейдёт через полночь.</div>'
    +'<div class="status" id="shhStatus"></div>'
    +'<div class="actions exp-actions shh-actions">'
@@ -384,6 +460,9 @@
    if(!t||!t.closest)return;
    if(t.closest('#shhClose')||t.closest('#shhCancel')){closeModal();return}
    if(t.closest('#shhUnlink')){pendingRef=null;const sel=document.getElementById('shhIncomePick');if(sel)sel.value='';renderLinkBox();return}
+   if(t.closest('#shhBonusAdd')){openShiftBonusForHistory();return}
+   const rmBonus=t.closest('[data-shh-remove-bonus]');
+   if(rmBonus){removePendingBonus(rmBonus.dataset.shhRemoveBonus);return}
    if(t.closest('#shhUseIncDate')){useIncomeDate();return}
    if(t.closest('#shhSave')){saveModal();return}
    if(t.closest('#shhDelete')){askDelete();return}
@@ -412,7 +491,8 @@
   modalBuilt=true;
  }
  function activeLinkedEntry(){
-  return pendingRef?resolveIncomeRef(pendingRef):null;
+  const inc=pendingRef?resolveIncomeRef(pendingRef):null;
+  return inc&&!isBonusEntry(inc)?inc:null;
  }
  function setLinkedFieldsLock(on){
   const person=document.getElementById('shhPerson'),pay=document.getElementById('shhPay');
@@ -456,13 +536,73 @@
   if(person)person.value=inc.person||'';
   if(pay)pay.value=inc.amount>0?String(round2(inc.amount)):'';
   renderLinkBox();
+  updatePreview();
  }
  function onIncomePick(token){
   if(!token){pendingRef=null;renderLinkBox();return}
   const entry=pickEntries[token]?resolveIncomeRef(pickEntries[token].ref):null;
   if(!entry){pendingRef=null;renderLinkBox();setStatus('Доход не найден — возможно, он уже удалён.');return}
+  if(isBonusEntry(entry)){
+   if(!pendingBonuses.some(r=>sameRef(r,entry.ref)))pendingBonuses.push(cloneRef(entry.ref));
+   setStatus('');
+   const sel=document.getElementById('shhIncomePick');if(sel)sel.value='';
+   renderBonusBox();populateIncomePicker();updatePreview();
+   return;
+  }
   setStatus('');
   fillIncomeIntoForm(entry);
+ }
+ function removePendingBonus(token){
+  const idx=pendingBonuses.findIndex(r=>refToken(r)===String(token||''));
+  if(idx>=0)pendingBonuses.splice(idx,1);
+  renderBonusBox();populateIncomePicker();updatePreview();
+ }
+ function renderBonusBox(){
+  const box=document.getElementById('shhBonusBox');
+  if(!box)return;
+  const entries=bonusEntries(pendingBonuses);
+  let html='<div class="shh-bonus-head"><span class="shh-link-title">Бонусы к смене</span><button type="button" class="shh-bonus-add" id="shhBonusAdd">＋ Бонус</button></div>';
+  if(entries.length){
+   html+='<div class="shh-bonus-list">'+entries.map(e=>{
+    const token=refToken(e.ref);
+    const meta=[e.source,e.date?dateLabel(e.date):'',e.person,e.comment].filter(Boolean).join(' · ');
+    return '<div class="shh-bonus-row"><div class="shh-bonus-info"><b>+'+money(e.amount)+'</b><small>'+esc(meta)+'</small></div><button type="button" class="shh-bonus-remove" data-shh-remove-bonus="'+esc(token)+'">Убрать</button></div>';
+   }).join('')+'</div>';
+  }else{
+   html+='<div class="shh-bonus-empty">Бонусов пока нет. «＋ Бонус» создаст доход с источником «Бонус» и привяжет его к смене — дату выплаты можно изменить.</div>';
+  }
+  box.innerHTML=html;
+ }
+ function openShiftBonusForHistory(){
+  const modal=document.getElementById('shhModal');
+  const dateEl=document.getElementById('shhDate');
+  const date=(dateEl&&dateEl.value)||todayStr();
+  if(modal)modal.hidden=true;
+  if(typeof window.__openShiftBonusIncome!=='function'){if(modal)modal.hidden=false;return}
+  window.__openShiftBonusIncome(date,function(inc){
+   if(!isBonusSource(inc&&inc.source)){
+    if(modal)modal.hidden=false;
+    if(typeof showToast==='function')showToast('Источник не «Бонус» — доход не привязан к смене');
+    return;
+   }
+   const ref={type:'app',key:'inc:'+inc.id};
+   if(!pendingBonuses.some(r=>sameRef(r,ref)))pendingBonuses.push(ref);
+   if(editingId){
+    const sh=findShift(editingId);
+    if(sh&&sh.history){
+     const list=Array.isArray(sh.bonusRefs)?sh.bonusRefs:[];
+     if(!list.some(r=>sameRef(r,ref)))list.push(cloneRef(ref));
+     sh.bonusRefs=list;
+     if(typeof persist==='function')persist();
+    }
+   }
+   if(modal)modal.hidden=false;
+   renderBonusBox();populateIncomePicker();updatePreview();
+   if(typeof window.renderAnalytics==='function')window.renderAnalytics();
+  },function(){
+   if(modal)modal.hidden=false;
+   renderBonusBox();updatePreview();
+  });
  }
  function useIncomeDate(){
   const inc=activeLinkedEntry();
@@ -479,17 +619,23 @@
   if(!sel)return;
   const currentId=editingId;
   const takenManual={},takenApp={};
+  const markRef=ref=>{
+   if(!ref)return;
+   if(ref.type==='manual')takenManual[String(ref.ym)+'|'+String(ref.itemId)]=1;
+   else if(ref.type==='app')takenApp[String(ref.key||'')]=1;
+  };
   shifts().forEach(sh=>{
    if(!sh||String(sh.id)===String(currentId))return;
-   if(sh.incomeRef){
-    if(sh.incomeRef.type==='manual')takenManual[String(sh.incomeRef.ym)+'|'+String(sh.incomeRef.itemId)]=1;
-    else if(sh.incomeRef.type==='app')takenApp[String(sh.incomeRef.key||'')]=1;
-   }
+   if(sh.incomeRef)markRef(sh.incomeRef);
+   bonusRefsOf(sh).forEach(markRef);
    (sh.incomes||[]).forEach(k=>{takenApp[String(k)]=1});
   });
-  const manual=manualIncomeCandidates().sort((a,b)=>String(b.date||b.month||'').localeCompare(String(a.date||a.month||'')));
-  const app=appIncomeCandidates().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  const renderGroup=(label,items)=>{
+  const manualAll=manualIncomeCandidates().sort((a,b)=>String(b.date||b.month||'').localeCompare(String(a.date||a.month||'')));
+  const appAll=appIncomeCandidates().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const manual=manualAll.filter(e=>!isBonusEntry(e));
+  const app=appAll.filter(e=>!isBonusEntry(e));
+  const bonusAll=manualAll.concat(appAll).filter(e=>isBonusEntry(e)).sort((a,b)=>String(b.date||b.month||'').localeCompare(String(a.date||a.month||'')));
+  const renderGroup=(label,items,forBonus)=>{
    if(!items.length)return '';
    return '<optgroup label="'+label+'">'+items.map(e=>{
     const token=refToken(e.ref);
@@ -497,10 +643,11 @@
     const taken=e.kind==='manual'
      ? !!takenManual[String(e.ref.ym)+'|'+String(e.ref.itemId)]
      : !!takenApp[String(e.ref.key)];
-    return '<option value="'+esc(token)+'"'+(taken?' disabled':'')+'>'+esc(incomeLabel(e)+(taken?' · уже в смене':''))+'</option>';
+    const added=forBonus&&pendingBonuses.some(r=>sameRef(r,e.ref));
+    return '<option value="'+esc(token)+'"'+((taken||added)?' disabled':'')+'>'+esc(incomeLabel(e)+(taken?' · уже в смене':(added?' · уже добавлен':'')))+'</option>';
    }).join('')+'</optgroup>';
   };
-  const groups=renderGroup('Доходы по месяцам',manual)+renderGroup('Доходы приложения',app);
+  const groups=renderGroup('Доходы по месяцам',manual,false)+renderGroup('Доходы приложения',app,false)+renderGroup('Бонусы к смене',bonusAll,true);
   sel.innerHTML='<option value="">— Ввести вручную —</option>'+groups;
   sel.value='';
  }
@@ -519,9 +666,15 @@
   const el=document.getElementById('shhCalc');
   if(!el)return;
   const payEl=document.getElementById('shhPay');
-  const pay=Number(String(payEl&&payEl.value||'').replace(',','.'));
+  const linked=activeLinkedEntry();
+  const inputPay=Number(String(payEl&&payEl.value||'').replace(',','.'));
+  const base=linked?(Number(linked.amount)||0):(Number.isFinite(inputPay)?Math.max(0,inputPay):0);
+  const bs=bonusSummaryRefs(pendingBonuses);
+  const total=round2(base+bs.sum);
   const h=readHours();
-  el.textContent=h>0&&pay>0?money(pay/h)+'/ч':'—';
+  el.textContent=h>0&&total>0?money(total/h)+'/ч':'—';
+  const br=document.getElementById('shhBonusBreak');
+  if(br)br.innerHTML=bs.sum>0?'Выплата '+money(total)+' · в том числе бонус '+money(bs.sum)+(bs.count>1?' · '+bs.count+' шт.':''):'';
  }
  function setStatus(msg){
   const el=document.getElementById('shhStatus');
@@ -535,6 +688,7 @@
   if(!modal)return;
   const sh=id?findShift(id):null;
   if(id&&(!sh||!sh.history))return;
+  if(sh&&normalizeHistoryShift(sh)&&typeof persist==='function')persist();
   editingId=sh?sh.id:null;
   const date=document.getElementById('shhDate');
   const person=document.getElementById('shhPerson');
@@ -558,7 +712,9 @@
   if(title)title.textContent=sh?'Прошлая смена':'Добавить прошлую смену';
   if(del)del.hidden=!sh;
   pendingRef=sh&&sh.incomeRef?{type:sh.incomeRef.type,key:sh.incomeRef.key,ym:sh.incomeRef.ym,itemId:sh.incomeRef.itemId}:null;
+  pendingBonuses=sh?bonusRefsOf(sh).map(cloneRef).filter(Boolean):[];
   populateIncomePicker();
+  renderBonusBox();
   renderLinkBox();
   setStatus('');
   updatePreview();
@@ -573,6 +729,7 @@
   if(modal)modal.hidden=true;
   editingId=null;
   pendingRef=null;
+  pendingBonuses=[];
   setStatus('');
  }
  function buildTiming(date,hours,from,to){
@@ -609,8 +766,18 @@
   if(hours>24){setStatus('Количество часов не может быть больше 24.');if(hoursEl)hoursEl.focus();return}
   const linked=activeLinkedEntry();
   if(pendingRef&&!linked)pendingRef=null;
-  const pay=linked?Number(linked.amount)||0:Number(String(payEl&&payEl.value||'').replace(',','.'));
-  if(!Number.isFinite(pay)||pay<=0){setStatus('Укажите оплату больше нуля.');if(payEl)payEl.focus();return}
+  const cleanBonuses=[];
+  pendingBonuses.forEach(ref=>{
+   const e=resolveIncomeRef(ref);
+   if(e&&isBonusEntry(e)&&!cleanBonuses.some(x=>sameRef(x,ref)))cleanBonuses.push(cloneRef(ref));
+  });
+  pendingBonuses=cleanBonuses;
+  const baseInput=Number(String(payEl&&payEl.value||'').replace(',','.'));
+  const basePay=linked?(Number(linked.amount)||0):(Number.isFinite(baseInput)?Math.max(0,baseInput):0);
+  const bonusSum=bonusSummaryRefs(pendingBonuses).sum;
+  const existing=editingId?findShift(editingId):null;
+  const hadOnlyBonus=!!(existing&&Array.isArray(existing.bonusRefs)&&existing.bonusRefs.length&&!(Number(existing.pay)>0)&&!existing.incomeRef);
+  if(!linked&&!(basePay>0)&&!(bonusSum>0)&&!hadOnlyBonus){setStatus('Укажите оплату больше нуля.');if(payEl)payEl.focus();return}
   const timing=buildTiming(date,round2(hours),from,to);
   const patch={
    history:true,
@@ -620,7 +787,7 @@
    source:linked?linked.source:'',
    comment:linked?linked.comment:'',
    hours:round2(hours),
-   pay:round2(pay),
+   pay:round2(basePay),
    out:timing.out,
    home:timing.home,
    stops:timing.stops,
@@ -628,11 +795,12 @@
    loadMin:0,
    waitMin:0
   };
-  const existing=editingId?findShift(editingId):null;
   if(existing){
    Object.assign(existing,patch);
    if(pendingRef)existing.incomeRef={type:pendingRef.type,key:pendingRef.key,ym:pendingRef.ym,itemId:pendingRef.itemId};
    else delete existing.incomeRef;
+   if(cleanBonuses.length)existing.bonusRefs=cleanBonuses.map(cloneRef);
+   else delete existing.bonusRefs;
   }else{
    const list=ensureShifts();
    const rec=Object.assign({
@@ -642,6 +810,7 @@
     createdAt:new Date().toISOString()
    },patch);
    if(pendingRef)rec.incomeRef={type:pendingRef.type,key:pendingRef.key,ym:pendingRef.ym,itemId:pendingRef.itemId};
+   if(cleanBonuses.length)rec.bonusRefs=cleanBonuses.map(cloneRef);
    list.push(rec);
   }
   if(typeof persist==='function')persist();

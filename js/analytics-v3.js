@@ -201,11 +201,14 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
   const keys=[];
   const add=k=>{if(k&&keys.indexOf(String(k))<0)keys.push(String(k))};
   ((sh&&sh.incomes)||[]).forEach(add);
-  const ref=sh&&sh.incomeRef;
-  if(ref){
+  const addRef=ref=>{
+   if(!ref)return;
    if(ref.type==='manual')add('manual:'+String(ref.ym||'')+':'+String(ref.itemId||''));
    else if(ref.type==='app'&&ref.key)add(String(ref.key));
-  }
+  };
+  const ref=sh&&sh.incomeRef;
+  addRef(ref);
+  ((sh&&sh.bonusRefs)||[]).forEach(addRef);
   return keys;
  };
  function peopleAgg(r,filt){
@@ -1053,8 +1056,9 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   if(tr.length)h+='<div class="an3-card">'+secHead('Переводы между счетами',tr.length+' направл.')+tr.slice(0,6).map(([k,v])=>{const[f,t]=k.split('>');return '<div class="shf-row" style="cursor:default"><div><b>'+esc(D.names[f]||f)+' → '+esc(D.names[t]||t)+'</b></div><em>'+rub(v)+'</em></div>'}).join('')+'</div>';
   return h}
  function shfAgg(list){const A=window.__shf,rows=list.map(s=>({s,c:A.calc(s)})).filter(x=>x.c),lk=rows.filter(x=>x.c.linked);
-  const sm=(a,k)=>a.reduce((t,x)=>t+x.c[k],0),pay=sm(lk,'payout'),ex=sm(lk,'exp'),wL=sm(lk,'work')/60,tL=sm(lk,'total')/60,tot=sm(rows,'total');
+  const sm=(a,k)=>a.reduce((t,x)=>t+(Number(x.c[k])||0),0),pay=sm(lk,'payout'),ex=sm(lk,'exp'),wL=sm(lk,'work')/60,tL=sm(lk,'total')/60,tot=sm(rows,'total');
   return {rows,lk,n:rows.length,nl:lk.length,tot,work:sm(rows,'work'),out:sm(rows,'road')+sm(rows,'unpaid'),pay,ex,wL,tL,
+   bonus:sm(lk,'bonus'),bonusCount:sm(lk,'bonusCount'),
    eff:tL>0?(pay-ex)/tL:null,net:wL>0?(pay-ex)/wL:null,per:wL>0?pay/wL:null,share:tot>0?sm(rows,'work')/tot:0}}
  function shfBars(items,opt){ /* items:[{v,lab,top}] */
   const mx=Math.max(1,...items.map(x=>x.v||0)),n=items.length,avg=opt&&opt.avg;
@@ -1112,7 +1116,9 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
    if(ef.length>=3){const b=ef[0],w=ef[ef.length-1];if(b.c.perWork>w.c.perWork*1.3)push('tip','Большой разброс между сменами','Лучшая — '+A.dlab(b.s.date)+' ('+per(b.c.perWork)+'), слабее всего — '+A.dlab(w.s.date)+' ('+per(w.c.perWork)+') за рабочий час. Сравни, что отличало их: объект, заказчик, время выезда.')}
   }
   const grp=keyf=>{const g=new Map();cur.lk.forEach(x=>{keyf(x).forEach(k=>{const o=g.get(k)||{p:0,e:0,t:0,w:0,n:0};o.p+=x.c.payout;o.e+=x.c.exp;o.t+=x.c.total/60;o.w+=x.c.work/60;o.n++;g.set(k,o)})});return [...g].map(([k,o])=>({k,n:o.n,avgWk:o.n?o.w/o.n:null,per:o.w>0?o.p/o.w:null,eff:o.t>0?(o.p-o.e)/o.t:null})).sort((a,b)=>(b.per||0)-(a.per||0))};
-  const gRows=grp(x=>[A.srcOf(x.s)||'Без источника']),pRows=grp(x=>{const t=A.tagsOf(x.s);return t.length?t:['Без тега']});
+  const srcKey=x=>{const s=A.srcOf(x.s);return [s||((x.c&&x.c.bonusCount>0)?'Без основного источника':'Без источника')]};
+  const gRows=grp(srcKey),pRows=grp(x=>{const t=A.tagsOf(x.s);return t.length?t:['Без тега']});
+  const bonusTotal=cur.bonus||0;
   const trk=pRows.filter(x=>x.k!=='Без тега'&&x.avgWk!=null&&x.n>=2).sort((a,b)=>b.avgWk-a.avgWk);
   if(trk.length>=2&&trk[0].avgWk>trk[trk.length-1].avgWk*1.15)push('tip','Смена с «'+trk[0].k+'» длиннее','На объекте в среднем '+A.dur(trk[0].avgWk*60)+' против '+A.dur(trk[trk.length-1].avgWk*60)+' с «'+trk[trk.length-1].k+'». Это чистое время работы, без дороги и ожидания.');
   if(gRows.length>1&&gRows[0].per>gRows[gRows.length-1].per*1.2)push('tip','«'+gRows[0].k+'» выгоднее по часу','Доход за рабочий час '+per(gRows[0].per)+' против '+per(gRows[gRows.length-1].per)+' у «'+gRows[gRows.length-1].k+'».');
@@ -1135,13 +1141,15 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   /* график 3: рабочий час против часа занятости */
   if(cur.per>0&&cur.eff!=null)h+='<div class="an3-card">'+secHead('Цена часа','что остаётся после дороги и расходов')
    +[['Доход за рабочий час',cur.per],['Эффективный час занятости',cur.eff]].map(([t,v])=>'<div class="pf-row" style="padding:8px 0"><div class="pf-top"><b style="font-size:13px">'+t+'</b><em style="color:#fff">'+per(v)+'</em></div><div class="pf-bar"><i class="fa" style="width:'+Math.max(2,Math.max(0,v)/cur.per*100).toFixed(1)+'%"></i></div></div>').join('')+'</div>';
-  const tbl=(hd,hint,first,rows)=>'<div class="an3-card">'+secHead(hd,hint)+'<div class="shf-tb"><div class="th"><span>'+first+'</span><span>Смен</span><span>Работа</span><span>Рабочий</span><span>Эфф.</span></div>'+rows.map(o=>'<div class="tr"><span class="nm">'+esc(o.k)+'</span><span>'+o.n+'</span><span>'+ah(o.avgWk)+'</span><b>'+per(o.per)+'</b><span>'+per(o.eff)+'</span></div>').join('')+'</div></div>';
+  const tbl=(hd,hint,first,rows,note)=>'<div class="an3-card">'+secHead(hd,hint)+'<div class="shf-tb"><div class="th"><span>'+first+'</span><span>Смен</span><span>Работа</span><span>Рабочий</span><span>Эфф.</span></div>'+rows.map(o=>'<div class="tr"><span class="nm">'+esc(o.k)+'</span><span>'+o.n+'</span><span>'+ah(o.avgWk)+'</span><b>'+per(o.per)+'</b><span>'+per(o.eff)+'</span></div>').join('')+'</div>'+(note?'<div class="an3-note shf-bonus-note">'+note+'</div>':'')+'</div>';
   h+=tbl('С кем работал','по тегам дохода · средняя смена, рабочий и эффективный час','Кто',pRows);
-  if(gRows.length>1)h+=tbl('По источникам','средняя смена, рабочий и эффективный час','Источник',gRows);
-  {const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],bm=new Map();A.inRange('0000-01-01','9999-12-31').forEach(sx=>{const k=sx.date.slice(0,7);(bm.get(k)||bm.set(k,[]).get(k)).push(sx)});
+  if(gRows.length>1||bonusTotal>0)h+=tbl('По источникам','средняя смена, рабочий и эффективный час','Источник',gRows,'Бонусы не показываются отдельным источником: они входят в выплату и ставки основного источника своей смены. Если у смены только бонусы, она попадает в «Без основного источника».');
+  {const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],bm=new Map(),bmb=new Map(),allSh=A.inRange('0000-01-01','9999-12-31');allSh.forEach(sx=>{const k=sx.date.slice(0,7);(bm.get(k)||bm.set(k,[]).get(k)).push(sx);const c=A.calc(sx);if(c&&c.bonus>0){const o=bmb.get(k)||{month:k,count:0,total:0};o.count+=Number(c.bonusCount)||0;o.total+=Number(c.bonus)||0;bmb.set(k,o)}});
    const mr=[...bm.keys()].sort().reverse().slice(0,6).map(k=>{const a=shfAgg(bm.get(k));return {k:MN[+k.slice(5,7)-1]+' '+k.slice(0,4),n:a.n,avgWk:a.n?a.work/60/a.n:null,per:a.per,eff:a.eff}});
-   if(mr.length)h+=tbl('Итоги по месяцам','средняя смена, рабочий и эффективный час','Месяц',mr)}
-  h+='<details class="an3-card an3-fold"><summary class="an3-fold-h"><b>Все смены</b><span class="an3-fold-side"><small>нажми — расходы и доход</small><i class="an3-fold-chev" aria-hidden="true"></i></span></summary><div class="an3-fold-b">'+cur.rows.map(x=>{const c=x.c;return '<button type="button" class="shf-row" data-shf="'+esc(x.s.id)+'"><div><b>'+esc(A.dlab(x.s.date))+'</b>'+(A.cmOf(x.s)?'<small class="shf-cm">'+esc(A.cmOf(x.s))+'</small>':'')+'<small>'+A.dur(c.total)+' · работа '+A.dur(c.work)+' · вне работы '+A.dur(c.road+c.unpaid)+'</small></div>'+(c.perWork!=null?'<em>'+per(c.perWork)+'</em>':'<em class="no">привязать доход</em>')+'</button>'}).join('')+'</div></details>';
+   if(mr.length)h+=tbl('Итоги по месяцам','средняя смена, рабочий и эффективный час','Месяц',mr);
+   const bonusMonths=[...bmb.values()].sort((a,b)=>b.month.localeCompare(a.month));
+   if(bonusMonths.length)h+='<div class="an3-card shf-bonus-months">'+secHead('Бонусы к сменам','по месяцам: количество и сумма')+'<div class="shf-bm-list">'+bonusMonths.map(o=>'<div class="shf-bm-row"><b>'+esc(MN[+o.month.slice(5,7)-1]+' '+o.month.slice(0,4))+'</b><span>'+o.count+' шт. · '+rub(o.total)+'</span></div>').join('')+'</div><div class="an3-note shf-bonus-note">Учитываются только бонусы, привязанные к сменам. Свободный доход с источником «Бонус» остаётся в доходах и здесь не показывается.</div></div>'}
+  h+='<details class="an3-card an3-fold"><summary class="an3-fold-h"><b>Все смены</b><span class="an3-fold-side"><small>нажми — расходы и доход</small><i class="an3-fold-chev" aria-hidden="true"></i></span></summary><div class="an3-fold-b">'+cur.rows.map(x=>{const c=x.c;return '<button type="button" class="shf-row" data-shf="'+esc(x.s.id)+'"><div><b>'+esc(A.dlab(x.s.date))+'</b>'+(A.cmOf(x.s)?'<small class="shf-cm">'+esc(A.cmOf(x.s))+'</small>':'')+'<small>'+A.dur(c.total)+' · работа '+A.dur(c.work)+' · вне работы '+A.dur(c.road+c.unpaid)+'</small>'+(c.bonus>0?'<small class="shf-bonus-row-info">в том числе бонус '+rub(c.bonus)+(c.bonusCount>1?' · '+c.bonusCount+' шт.':'')+'</small>':'')+'</div>'+(c.perWork!=null?'<em>'+per(c.perWork)+'</em>':'<em class="no">привязать доход</em>')+'</button>'}).join('')+'</div></details>';
   return h}
 
  let wkOff=0;window.__weekHtml=function(){ALL=ops();return secWk()};
@@ -1215,7 +1223,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
     d.deb={owed:debtNow('owed'),rec:debtNow('receivable'),paid:s2('debtPayment'),took:s2('borrowing'),lent:s2('lending'),ret:s2('debtReceived'),reserve:Math.max(0,Number(state.balances&&state.balances.reserveDebt)||0)}}catch(e){}
    try{const A=window.__shf,l=A.inRange(r.from,r.to),c=l.map(x=>({x,c:A.calc(x)})).filter(y=>y.c);d.sh.n=l.length;d.sh.h=c.reduce((t,y)=>t+(y.c.total||0),0)/60;
     const lk=c.filter(y=>y.c.linked&&y.c.eff!=null);if(lk.length){const pp=lk.reduce((t,y)=>t+y.c.payout-y.c.exp,0),hh=lk.reduce((t,y)=>t+y.c.total/60,0);d.sh.eff=hh>0?pp/hh:null;const wl=lk.reduce((t,y)=>t+y.c.work/60,0),pw=lk.reduce((t,y)=>t+y.c.payout,0);d.sh.per=wl>0?pw/wl:null}
-    const g=new Map();c.forEach(y=>{const k=A.srcOf(y.x)||'Без источника';g.set(k,(g.get(k)||0)+1)});d.sh.src=[...g.entries()].sort((a,b)=>b[1]-a[1])}catch(e){}
+    const g=new Map();c.forEach(y=>{const s=A.srcOf(y.x),k=s||((y.c&&y.c.bonusCount>0)?'Без основного источника':'Без источника');g.set(k,(g.get(k)||0)+1)});d.sh.src=[...g.entries()].sort((a,b)=>b[1]-a[1])}catch(e){}
   }catch(e){console.error(e)}
   period=sv[0];mo=sv[1];acc=sv[2];cat=sv[3];ALL=sv[4];EV=sv[5];return d};
 
