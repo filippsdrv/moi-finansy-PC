@@ -2450,7 +2450,14 @@ main button.secondary,
 .shf-tb .th{color:var(--pc-steel-dim)!important}
 .shf-tb .tr{border-top-color:var(--pc-line)!important;color:var(--pc-steel-bright)!important}
 .shf-tb .tr b{color:var(--pc-orange-light)!important}
-.shf-tb .nm{color:var(--pc-steel-bright)!important}
+.shf-tb .nm{color:var(--pc-steel-bright)!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.2}
+@media(max-width:380px){
+  .shf-tb .th,.shf-tb .tr{grid-template-columns:1.45fr .43fr .62fr .82fr .82fr;gap:4px}
+}
+@media(max-width:340px){
+  .shf-tb .th,.shf-tb .tr{grid-template-columns:1.35fr .46fr .61fr .85fr .85fr;gap:3px;font-size:10.5px}
+  .shf-tb .th{font-size:8.8px}
+}
 .shf-ins{border-left-color:var(--pc-steel-faint)!important;background:rgba(175,196,228,0.045)!important}
 .shf-ins b{color:var(--pc-steel-bright)!important}
 .shf-ins p{color:var(--pc-steel)!important}
