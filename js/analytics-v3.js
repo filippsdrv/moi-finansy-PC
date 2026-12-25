@@ -426,7 +426,7 @@ const smPl=n=>n%10===1&&n%100!==11?'смена':n%10>=2&&n%10<=4&&(n%100<12||n%1
  const an=()=>(state.analytics=state.analytics||{});
  function evs(){const E=[];
   ALL.forEach(o=>{const a=Number(o.amount)||0,d=o.date,k=o.accountKey||'';
-   if(o.type==='income')E.push({d,k:k||'buffer',v:a,t:a});
+   if(o.type==='income'){if(o.noAccount)return;E.push({d,k:k||'buffer',v:a,t:a})}
    else if(o.type==='allocation'){E.push({d,k,v:a,t:0});E.push({d,k:'buffer',v:-a,t:0})}
    else if(o.type==='expense'||o.type==='debtPayment'||o.type==='lending')E.push({d,k,v:-a,t:-a});
    else if(o.type==='borrowing'||o.type==='debtReceived')E.push({d,k,v:a,t:a});
@@ -991,7 +991,7 @@ window.__coachForecast=function(){try{ALL=ops();const n=new Date(),D=distCalc(ym
   const reserveRec=o=>{const m=/^allocation_([^_]+)_(\d+)_/.exec(String(o.id||''));if(!m)return null;const rec=(state.records||[]).find(r=>String(r.id)===String(m[1]));const it=rec&&Array.isArray(rec.items)?rec.items[Number(m[2])]:null;return it&&it.name==='Возврат в резервы'?rec:null};
   ALL.forEach(o=>{if(!inR(o,R))return;
    if(o.type==='allocation'){if(o.title==='Возврат в резервы'||o.accountKey==='Возврат в резервы'){const rec=reserveRec(o);reserveSplit(o.amount,rec&&rec.reserveAllocation).forEach(([k,v])=>{add(fact,k,v);add(plan,k,v)})}else{add(fact,o.accountKey,o.amount);add(plan,o.accountKey,o.amount)}}
-   else if(o.type==='income'){inc+=o.amount;if(o.simpleIncome){simple+=o.amount;add(fact,o.accountKey,o.amount);planSplit(o.amount,planCtx(o.date,o.eventSeq!=null?o.eventSeq:null)).forEach(([k,v])=>add(plan,k,v))}}});
+   else if(o.type==='income'){if(o.noAccount)return;inc+=o.amount;if(o.simpleIncome){simple+=o.amount;add(fact,o.accountKey,o.amount);planSplit(o.amount,planCtx(o.date,o.eventSeq!=null?o.eventSeq:null)).forEach(([k,v])=>add(plan,k,v))}}});
   const flows=new Map();
   (state.transfers||[]).forEach(x=>{if(x.type!=='transfer'||x.reversedAt||x.cancelledAt||!x.date||x.date<from||x.date>to)return;const a=Number(x.amount)||0;add(fact,x.fromKey,-a);add(fact,x.toKey,a);const k=x.fromKey+'>'+x.toKey;flows.set(k,(flows.get(k)||0)+a)});
   const keys=[...accountOptions().map(o=>o[1]),...Object.keys(plan),...Object.keys(fact)].filter((k,i,a)=>a.indexOf(k)===i).filter(k=>k!=='reserveDebt').filter(k=>Math.abs(plan[k]||0)>=1||Math.abs(fact[k]||0)>=1);

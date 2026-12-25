@@ -998,6 +998,8 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(76%) sepia(11%
 .inc-seg{background:#090D13!important;border-color:var(--pc-line)!important}
 .inc-seg button{color:var(--pc-steel-dim)!important}
 .inc-seg button.active{background:linear-gradient(135deg,var(--pc-orange-light),var(--pc-orange))!important;color:var(--pc-charcoal)!important}
+#incomeSheet.mode-noaccount .inc-account{display:none!important}
+#incomeSheet.mode-noaccount #incomeGrid{grid-template-columns:1fr}
 .tag-choices .tag-chip,.tag-chip,.tag-plus,.tag-choice,.tag-row button{
   border-color:var(--pc-line)!important;
   background:rgba(175,196,228,0.062)!important;

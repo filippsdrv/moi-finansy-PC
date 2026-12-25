@@ -569,7 +569,7 @@
     return '<div class="shh-bonus-row"><div class="shh-bonus-info"><b>+'+money(e.amount)+'</b><small>'+esc(meta)+'</small></div><button type="button" class="shh-bonus-remove" data-shh-remove-bonus="'+esc(token)+'">Убрать</button></div>';
    }).join('')+'</div>';
   }else{
-   html+='<div class="shh-bonus-empty">Бонусов пока нет. «＋ Бонус» создаст доход с источником «Бонус» и привяжет его к смене — дату выплаты можно изменить.</div>';
+   html+='<div class="shh-bonus-empty">Бонусов пока нет. «＋ Бонус» создаст доход с источником «Бонус», привяжет его к смене и не зачислит на счёт — дату выплаты можно изменить.</div>';
   }
   box.innerHTML=html;
  }

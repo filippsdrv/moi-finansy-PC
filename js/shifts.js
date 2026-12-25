@@ -138,7 +138,7 @@
   h+='<div class="shf-sub">Доход за смену</div>';
   h+=incs.length?incs.map(x=>'<label class="shf-pick"><input type="checkbox" data-inc="'+esc(x.key)+'"'+(dr.inc.has(x.key)?' checked':'')+'><div><b>'+esc(x.label)+'</b><small>'+esc(dlab(x.date))+'</small>'+(x.comment?'<small class="shf-cm">'+esc(x.comment)+'</small>':'')+'</div><em>'+rub(x.amount)+'</em></label>').join(''):'<div class="shf-bonus-empty">Подходящих доходов пока нет. Когда деньги придут, внеси доход с датой поступления и привяжи его: Аналитика → Смены → нажми на смену.</div>';
   h+='<div class="shf-sub-row"><div class="shf-sub">Бонусы к смене</div><button type="button" class="shf-bonus-add" id="shfBonusAdd">＋ Бонус</button></div>';
-  h+=bonusCands.length?bonusCands.map(x=>'<label class="shf-pick shf-pick-bonus"><input type="checkbox" data-inc="'+esc(x.key)+'"'+(dr.inc.has(x.key)?' checked':'')+'><div><b>'+esc(x.label)+'</b><small>'+esc(dlab(x.date))+'</small>'+(x.comment?'<small class="shf-cm">'+esc(x.comment)+'</small>':'')+'</div><em>+'+rub(x.amount)+'</em></label>').join(''):'<div class="shf-bonus-empty">Бонусов пока нет. Нажми «＋ Бонус» — доход создастся с источником «Бонус» и привяжется к смене; дату выплаты можно изменить.</div>';
+  h+=bonusCands.length?bonusCands.map(x=>'<label class="shf-pick shf-pick-bonus"><input type="checkbox" data-inc="'+esc(x.key)+'"'+(dr.inc.has(x.key)?' checked':'')+'><div><b>'+esc(x.label)+'</b><small>'+esc(dlab(x.date))+'</small>'+(x.comment?'<small class="shf-cm">'+esc(x.comment)+'</small>':'')+'</div><em>+'+rub(x.amount)+'</em></label>').join(''):'<div class="shf-bonus-empty">Бонусов пока нет. Нажми «＋ Бонус» — доход создастся с источником «Бонус», привяжется к смене и не зачислится на счёт; дату выплаты можно изменить.</div>';
   h+='<div class="shf-sub">Расходы за день · что относится к работе</div>';
   h+=exps.length?exps.map(x=>{const on=dr.exp.has(x.id),am=on?dr.exp.get(x.id):Number(x.amount)||0;return '<label class="shf-pick"><input type="checkbox" data-exp="'+esc(x.id)+'"'+(on?' checked':'')+'><div><b>'+esc(x.categoryName||'Расход')+(x.subName?' · '+esc(x.subName):'')+'</b><small>'+esc(x.comment||x.accountName||'')+' · всего '+rub(x.amount)+'</small></div>'+(on?'<input class="am" type="number" inputmode="numeric" data-expam="'+esc(x.id)+'" value="'+Math.round(am)+'">':'<em>'+rub(x.amount)+'</em>')+'</label>'}).join(''):'<div class="shf-bonus-empty">За эти даты расходов нет.</div>';
   h+='<div class="shf-sub">Ожидание на объекте · необязательно</div><div class="shf-wait"><input id="shfWait" type="number" inputmode="numeric" min="0" step="5" placeholder="0" value="'+(dr.wait||'')+'"><span>мин ждал (не считается работой)</span></div>';
@@ -155,6 +155,7 @@
   const prevPageId=prevPage&&prevPage.id?prevPage.id:'';
   const restorePage=function(){try{if(prevPageId&&typeof window.showPage==='function'){const cur=document.querySelector('.page.active');if(!cur||cur.id!==prevPageId)window.showPage(prevPageId)}}catch(err){}};
   openIncomeModal();
+  if(typeof window.setIncomeNoAccount==='function')window.setIncomeNoAccount(true);else window.__incomeNoAccount=true;
   if(typeof refreshIncomeSourceSelect==='function')refreshIncomeSourceSelect('Бонус');
   const src=$('incomeModalSource');if(src)src.value='Бонус';
   const dt=$('incomeModalDate');if(dt)dt.value=date||localToday();
